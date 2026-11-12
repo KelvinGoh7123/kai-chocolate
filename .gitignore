@@ -1,0 +1,53 @@
+# Original media: keep local, unchanged, and outside application imports.
+/KAI-IMG-*.png
+/dreamina-*.mp4
+/Refined Moments.mp3
+
+# Dependencies and generated application output.
+node_modules/
+.pnpm-store/
+.svelte-kit/
+/build/
+/dist/
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# Environment files and credentials (including local variants).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+.aws/
+.ssh/
+
+# Logs, caches, editor state, and private/generated media.
+*.log
+*.tsbuildinfo
+.eslintcache
+.cache/
+.vite/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.superpowers/
+.taste-skill/
+.worktrees/
+/tmp/
+/media-work/
+/private-media/
+/artifacts/
+*.mov
+*.mkv
+*.avi
+*.wav
+*.aiff
+*.bak
+*.tmp
