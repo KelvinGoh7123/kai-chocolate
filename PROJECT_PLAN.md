@@ -28,34 +28,34 @@
 
 - [x] Compare seven originals to the audit; verify no preexisting repository or application.
 - [x] Initialize `main`; add ignore rules, line-ending rules, and six baseline documents.
-- [ ] Inspect staged files, verify all seven originals are ignored, and run whitespace checks.
-- [ ] Commit baseline on `main`; switch to `feat/phase-0-foundation`.
+- [x] Inspect staged files, verify all seven originals are ignored, and run whitespace checks.
+- [x] Commit baseline on `main`; switch to `feat/phase-0-foundation`.
 
 ## Task 2: Verified dependencies and static configuration
 
-Files: package.json, pnpm-lock.yaml, .npmrc, .node-version, tsconfig.json, svelte.config.js, vite.config.ts, eslint.config.js, .prettierrc.json, .prettierignore, playwright.config.ts, src/app.d.ts, src/app.html, src/routes/+layout.ts.
+Files: package.json, pnpm-lock.yaml, .npmrc, .node-version, tsconfig.json, vite.config.ts, vitest.config.ts, eslint.config.js, .prettierrc.json, .prettierignore, playwright.config.ts, src/app.d.ts, src/app.html, src/routes/+layout.ts, static/.nojekyll. SvelteKit 3 configuration lives in the Vite plugin, not a svelte.config.js file.
 
-- [ ] Query official package metadata and select intersecting peer/engine ranges.
-- [ ] Pin direct versions; install with pnpm and preserve the genuine lockfile.
-- [ ] Configure strict checking, Tailwind's Vite plugin, adapter-static, and prerendering.
-- [ ] Configure a validated deployment base path through `BASE_PATH`, with `/` locally.
-- [ ] Add meaningful scripts for checks, unit tests, build, browser tests, static output, and original integrity.
+- [x] Query official package metadata and select intersecting peer/engine ranges.
+- [x] Pin direct versions; install with pnpm and preserve the genuine lockfile.
+- [x] Configure strict checking, Tailwind's Vite plugin, adapter-static, and prerendering.
+- [x] Configure a validated deployment base path through `BASE_PATH`, with `/` locally.
+- [x] Add meaningful scripts for checks, unit tests, build, browser tests, static output, and original integrity.
 
 ## Task 3: Minimal shell and media boundaries
 
 Files: src/app.css, src/routes/+layout.svelte, src/routes/+page.svelte, src/lib/media/manifest.ts, src/lib/config/base-path.js, tests/unit/base-path.test.ts, tests/unit/media.test.ts, tests/smoke.spec.ts, scripts/verify-originals.mjs, scripts/verify-static.mjs.
 
-- [ ] Write tests for base-path validation and source-media publication boundaries before implementing their behavior.
-- [ ] Run failing tests once required tooling is installed; implement only the tested behavior.
-- [ ] Add brand metadata, one accessible heading, responsive shell, visible focus, and system font fallbacks.
-- [ ] Define seven typed asset records with identity, hashes, intended use, derivative names, focal points, rights, and performance notes.
-- [ ] Verify that the shell imports no original media and contains no video or animation features.
+- [x] Write tests for base-path validation and source-media publication boundaries before implementing their behavior.
+- [x] Run failing tests once required tooling is installed; implement only the tested behavior.
+- [x] Add brand metadata, one accessible heading, responsive shell, visible focus, and system font fallbacks.
+- [x] Define seven typed asset records with identity, hashes, intended use, derivative names, focal points, rights, and performance notes.
+- [x] Verify that the shell imports no original media and contains no video or animation features.
 
 ## Task 4: Verification and focused local commit
 
-- [ ] Run type checking, ESLint, Prettier, unit tests, root and `/kai-chocolate` production builds, static-output checks, and original hash comparison.
-- [ ] Run browser smoke tests if available; otherwise record the exact limitation.
-- [ ] Review the whole branch against the approved scope and resolve material findings.
+- [x] Run type checking, ESLint, Prettier, unit tests, root and `/kai-chocolate` production builds, static-output checks, and original hash comparison.
+- [x] Run browser smoke tests if available; otherwise record the exact limitation.
+- [x] Review the whole branch against the approved scope and resolve material findings.
 - [ ] Update all project records with actual package versions, commands, results, and remaining decisions.
 - [ ] Inspect staged changes; run whitespace checks; commit foundation locally on the feature branch.
 - [ ] Verify branch state, ignored originals, unchanged hashes, and no remotes. Stop.

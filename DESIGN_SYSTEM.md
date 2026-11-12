@@ -19,6 +19,11 @@ Calculated WCAG solid-color contrast: cream/espresso 15.86:1; copper/espresso 5.
 
 Phase 0 uses Georgia/Times serif display fallbacks and a system sans-serif reading stack, with no external font request or font binary. An editorial serif plus restrained sans-serif is the proposed long-term pairing. Open-license candidates require license inspection and browser suitability testing before any font assets are added; no candidate is approved merely by being listed here.
 
+Selected candidates: Cormorant Garamond for display and Manrope for reading. Their upstream license files were checked on 2026-11-12; both state SIL Open Font License 1.1. Keep the copyright notice and license alongside any later redistributed files. Suitability testing of these actual fonts is deferred; Phase 0 tests the system fallbacks only and adds no font assets.
+
+- Cormorant license: https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt
+- Manrope license: https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt
+
 Use fluid display sizing, 16px minimum body size, comfortable line height, and bounded reading measures. Reserve uppercase tracking for the existing brand wordmark, not long passages.
 
 ## Layout and interaction

@@ -69,6 +69,8 @@ All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. T
 
 All seven hashes matched the audit before Git initialization. Derivatives must be separate files created only in an approved phase. Original PNGs total 9,970,086 bytes; responsive WebP variants are proposed to reduce delivery size, with explicit dimensions to prevent layout shifts. No image or video derivatives are generated during Phase 0.
 
+Phase 0 records these facts in `src/lib/media/manifest.ts`, including proposed desktop/tablet/mobile focal positions. All `publicBuildApproved` flags remain false. `pnpm verify:assets` checks all seven exact identities, sizes, and SHA-256 hashes; a missing, duplicate, or dropped identity fails. Root and `/kai-chocolate` build inspections found no original/private media in the generated output. No original was copied to static/ or imported into the application.
+
 IMG-01 and IMG-02 have different packaging artwork; resolve visual continuity before final art direction. Typed manifest focal positions are proposals, not approved crops.
 
 Git ignores are not publication controls or backups. Keep originals outside public build inputs and maintain an independent backup. Git LFS is installed but not configured or needed for this code-only baseline.

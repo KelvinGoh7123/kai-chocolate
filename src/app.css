@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-espresso: #160a07;
+  --color-cocoa: #613621;
+  --color-copper: #c67c48;
+  --color-cream: #f5e6d3;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-body);
+  color: var(--color-cream);
+  background: var(--color-espresso);
+  font-synthesis: none;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --content-width: 90rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+a {
+  color: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 6px;
+}
+::selection {
+  color: var(--color-espresso);
+  background: var(--color-cream);
+}
+
+.site-shell {
+  width: min(100%, var(--content-width));
+  min-height: 100svh;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+}
+.site-header {
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-copper);
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+.foundation {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding-block: clamp(4rem, 12vh, 10rem);
+}
+.intro {
+  max-width: 68rem;
+}
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 8.5vw, 8rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.tagline {
+  margin-block: 2rem 0;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+}
+.project-note {
+  max-width: 34ch;
+  margin-block: 1.25rem 0;
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 2rem;
+}
+.site-footer p {
+  margin: 0;
+}
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 1rem;
+  left: var(--gutter);
+  padding: 0.75rem 1rem;
+  background: var(--color-cream);
+  color: var(--color-espresso);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

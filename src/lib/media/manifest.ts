@@ -1,0 +1,216 @@
+/** Metadata only. These filenames are never imports, public URLs, or build inputs. */
+export interface MediaAsset {
+  readonly id: string;
+  readonly kind: 'image' | 'video' | 'audio';
+  readonly original: {
+    readonly filename: string;
+    readonly format: 'PNG' | 'MP4' | 'MP3';
+    readonly bytes: number;
+    readonly sha256: string;
+    readonly dimensions?: { readonly width: number; readonly height: number };
+    readonly durationSeconds?: number;
+  };
+  readonly intendedUse: string;
+  readonly futureDerivativeNames: readonly string[];
+  readonly focalPosition: Readonly<Record<'desktop' | 'tablet' | 'mobile', string>> | null;
+  readonly presentation: 'crop-review-required' | 'contain-preferred' | 'not-applicable';
+  readonly licensing: {
+    readonly status:
+      | 'pending-provenance-review'
+      | 'user-confirmed-not-independently-verified'
+      | 'private-prototype-pending-review';
+    readonly notes: string;
+  };
+  readonly publicBuildApproved: false;
+  readonly performance: string;
+}
+
+export const mediaManifest = [
+  {
+    id: 'KAI-IMG-01',
+    kind: 'image',
+    original: {
+      filename: 'KAI-IMG-01 — Master Product Reference.png',
+      format: 'PNG',
+      bytes: 2205004,
+      sha256: 'D1C85E996709F3D939FF390D1825442CB5929590CF2AB4A2644682A5CE8FE6E9',
+      dimensions: { width: 1672, height: 941 },
+    },
+    intendedUse: 'Visual reference and final ensemble reveal.',
+    futureDerivativeNames: [
+      'kai-master-640.webp',
+      'kai-master-960.webp',
+      'kai-master-1280.webp',
+      'kai-master-1672.webp',
+    ],
+    focalPosition: { desktop: '50% 50%', tablet: '50% 50%', mobile: '48% 50%' },
+    presentation: 'crop-review-required',
+    licensing: {
+      status: 'pending-provenance-review',
+      notes: 'User-provided image; publication provenance not independently verified.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Generate responsive WebP only in an approved phase; do not upscale; reserve intrinsic dimensions.',
+  },
+  {
+    id: 'KAI-IMG-02',
+    kind: 'image',
+    original: {
+      filename: 'KAI-IMG-02 — Packaging Hero.png',
+      format: 'PNG',
+      bytes: 1932266,
+      sha256: '9FDB52F4046ED741EBC3FC309AE38215E13318ED8504D32212C60A172C1AB247',
+      dimensions: { width: 1672, height: 941 },
+    },
+    intendedUse: 'Packaging introduction and candidate loading poster.',
+    futureDerivativeNames: [
+      'kai-packaging-640.webp',
+      'kai-packaging-960.webp',
+      'kai-packaging-1280.webp',
+      'kai-packaging-1672.webp',
+    ],
+    focalPosition: { desktop: '62% 50%', tablet: '62% 50%', mobile: '64% 50%' },
+    presentation: 'crop-review-required',
+    licensing: {
+      status: 'pending-provenance-review',
+      notes: 'User-provided image; check artwork continuity with IMG-01 before publication.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Future responsive poster should be lightweight and loaded before video; no PNG source import.',
+  },
+  {
+    id: 'KAI-IMG-03',
+    kind: 'image',
+    original: {
+      filename: 'KAI-IMG-03 — Whole Chocolate.png',
+      format: 'PNG',
+      bytes: 1974769,
+      sha256: '6264CF87B32B761065C6771035F5C00323C8EDDAD3B0D2FAD5BF5F8C9295291E',
+      dimensions: { width: 1672, height: 941 },
+    },
+    intendedUse: 'Geometric chocolate-bar study.',
+    futureDerivativeNames: [
+      'kai-whole-640.webp',
+      'kai-whole-960.webp',
+      'kai-whole-1280.webp',
+      'kai-whole-1672.webp',
+    ],
+    focalPosition: { desktop: '58% 60%', tablet: '58% 60%', mobile: '58% 60%' },
+    presentation: 'crop-review-required',
+    licensing: {
+      status: 'pending-provenance-review',
+      notes: 'User-provided image; publication provenance not independently verified.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Future below-fold image should use responsive derivatives, lazy loading, and explicit dimensions.',
+  },
+  {
+    id: 'KAI-IMG-04',
+    kind: 'image',
+    original: {
+      filename: 'KAI-IMG-04 — Chocolate Break.png',
+      format: 'PNG',
+      bytes: 2076313,
+      sha256: 'A339C576BB048FC3F8BEDAA56DF20C8CAC98D4F85DC16D58F6D1FF1DD0CA50E6',
+      dimensions: { width: 1672, height: 941 },
+    },
+    intendedUse: 'Caramel and almond cross-section.',
+    futureDerivativeNames: [
+      'kai-break-640.webp',
+      'kai-break-960.webp',
+      'kai-break-1280.webp',
+      'kai-break-1672.webp',
+    ],
+    focalPosition: { desktop: '50% 50%', tablet: '50% 50%', mobile: '52% 52%' },
+    presentation: 'crop-review-required',
+    licensing: {
+      status: 'pending-provenance-review',
+      notes: 'User-provided image; publication provenance not independently verified.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Protect the caramel bridge when reviewing responsive crops; explicit dimensions prevent layout shifts.',
+  },
+  {
+    id: 'KAI-IMG-05',
+    kind: 'image',
+    original: {
+      filename: 'KAI-IMG-05 — Liquid Chocolate Transition.png',
+      format: 'PNG',
+      bytes: 1781734,
+      sha256: '6E85CFC0DA794CFEB2A90F523834CFDDFE01ECF2B7FED81A8898A7AF4C3480F7',
+      dimensions: { width: 1672, height: 941 },
+    },
+    intendedUse: 'Liquid transition and chocolate texture.',
+    futureDerivativeNames: [
+      'kai-liquid-640.webp',
+      'kai-liquid-960.webp',
+      'kai-liquid-1280.webp',
+      'kai-liquid-1672.webp',
+    ],
+    focalPosition: { desktop: '58% 50%', tablet: '60% 50%', mobile: '62% 50%' },
+    presentation: 'crop-review-required',
+    licensing: {
+      status: 'pending-provenance-review',
+      notes: 'User-provided image; publication provenance not independently verified.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Use a still fallback for future motion; lazy-load below-fold derivatives, never an oversized original.',
+  },
+  {
+    id: 'KAI-FILM-01',
+    kind: 'video',
+    original: {
+      filename: 'dreamina-2026-11-12-7449-The geometric dark chocolate bar slowly ....mp4',
+      format: 'MP4',
+      bytes: 51736214,
+      sha256: '3F9C5835D22BA67724F8F1428EE3789CC42E663C4143335AD2AA19C2DF3FDDEC',
+      dimensions: { width: 1248, height: 704 },
+      durationSeconds: 20.184,
+    },
+    intendedUse: 'Future cinematic fullscreen hero, muted and played once; no playback in Phase 0.',
+    futureDerivativeNames: [
+      'kai-midnight-desktop.mp4',
+      'kai-midnight-mobile.mp4',
+      'kai-film-poster.webp',
+      'kai-film-final.webp',
+    ],
+    focalPosition: { desktop: '50% 50%', tablet: '50% 50%', mobile: '50% 50%' },
+    presentation: 'contain-preferred',
+    licensing: {
+      status: 'user-confirmed-not-independently-verified',
+      notes:
+        'User confirms website presentation and CSS overlay concealment authorization. Preserve original watermark and bytes. No license document supplied; final implementation/publication checks remain.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Silent H.264 High L5.0; 485 frames, VFR ~24.03fps; ~20.5Mb/s; moov before mdat. Future targets: 1248x704 4-8MB desktop, 936x528 2-4MB mobile. Separate poster/final still and overlay components; reduced-motion still before video loading.',
+  },
+  {
+    id: 'KAI-AUDIO-01',
+    kind: 'audio',
+    original: {
+      filename: 'Refined Moments.mp3',
+      format: 'MP3',
+      bytes: 469719,
+      sha256: 'EFDDD8D2C4B96E1DD9B7BA5B0F239ECC7304F3BB470BFB8ED1C46E3DB9C2FC16',
+      durationSeconds: 20.04,
+    },
+    intendedUse: 'Private prototype soundtrack only; excluded from public builds.',
+    futureDerivativeNames: [],
+    focalPosition: null,
+    presentation: 'not-applicable',
+    licensing: {
+      status: 'private-prototype-pending-review',
+      notes:
+        'Suno free-plan asset. No publication clearance; no public derivative and no automatic audio playback.',
+    },
+    publicBuildApproved: false,
+    performance:
+      'Stereo, 48kHz, VBR MPEG-1 Layer III. Do not request, preload, bundle, or copy into public assets.',
+  },
+] as const satisfies readonly MediaAsset[];
