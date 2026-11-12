@@ -56,9 +56,9 @@ Files: src/app.css, src/routes/+layout.svelte, src/routes/+page.svelte, src/lib/
 - [x] Run type checking, ESLint, Prettier, unit tests, root and `/kai-chocolate` production builds, static-output checks, and original hash comparison.
 - [x] Run browser smoke tests if available; otherwise record the exact limitation.
 - [x] Review the whole branch against the approved scope and resolve material findings.
-- [ ] Update all project records with actual package versions, commands, results, and remaining decisions.
-- [ ] Inspect staged changes; run whitespace checks; commit foundation locally on the feature branch.
-- [ ] Verify branch state, ignored originals, unchanged hashes, and no remotes. Stop.
+- [x] Update all project records with actual package versions, commands, results, and remaining decisions.
+- [x] Inspect staged changes; run whitespace checks; commit foundation locally on the feature branch.
+- [x] Verify branch state, ignored originals, unchanged hashes, and no remotes. Stop.
 
 ## Future phases (not authorized)
 
