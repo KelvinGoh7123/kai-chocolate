@@ -1,5 +1,27 @@
 # Project implementation plan
 
+## Phase 3.5B.1 — Luxury visual and editorial refinement
+
+Goal: correct the audited hero breakpoint and sharpen the existing campaign's copy, with only small evidence-supported Perfect Break refinements. Baseline verified clean at f03a08b9a4d71dcf9ed6970703c64c6230849a63; no remote. Work in place on feat/phase-3-5b-visual-editorial. Main is not changed.
+
+Architecture/design: keep the current video components, playback policy, GSAP runtime, fonts, tokens and every original/delivery media byte unchanged. Use one continuous hero headline scale, and test a compact wrapping title/message composition between 701–1000px above the intact landscape film. Keep phones stacked and desktop text over the dark left field. Correct the overlapping h1 media rules rather than introducing a global font change. Copy gives each chapter a distinct purpose; keep established strong headings and the final tagline. Perfect Break retains its full photograph and .985–1 GSAP scale; trial a smaller image/copy gap only.
+
+- [x] Verify branch, HEAD, staged/working tree, remotes,51 baseline tests and seven source hashes. Create requested branch.
+- [x] Capture before hero390/1000/1001/1440, Perfect Break390/1440 and complete pages outside the repository; review Phase 3.5A evidence.
+- [x] Add a failing Chrome regression for1000/1001 headline continuity before changing CSS. Add short/tall viewport coverage at all eight requested widths, including actual control hit-testing and film geometry.
+- [x] Implement local hero CSS and concise copy in StaticHero, Signature, Geometry, PerfectBreak and LiquidIndulgence. Preserve final/footer compositions, no new CTA or features.
+- [x] Inspect after screenshots against before, refine only evidenced issues, and verify wrapping, no-JS/enlarged text, focus, reduced motion and native scroll.
+- [x] Run check/lint/format/unit, production builds/static verification and Chrome suites at both bases sequentially. Verify original SHA-256 and zero diff in all media, manifests, video/motion code and package/lock files.
+- [x] Independent read-only review; document actual results, visuals, unresolved artwork continuity and future audio compatibility. Inspect staged diffs/whitespace; focused implementation and documentation commits, clean tree. No merge, push, remote or deployment.
+
+Ruling: no video logic defect has been demonstrated; none of its implementation is in scope. The film remains the unchanged Phase 2 feature. Audio is documentation only, pending explicit future scope and publication rights. Footer and final reveal are deferred.
+
+Ruling: the initial tablet grid failed enlarged-text visual QA at 768px. A new regression reproduced four title lines instead of two; wrapping flex items now stack with larger rem bases. The regression passes. This small local markup wrapper retains all GSAP selectors and video logic. Independent review found an encoding artifact in the arrow; it was corrected using an HTML entity. No motion change was justified.
+
+Verification complete:51 unit tests;53 Chrome tests at each base; check/lint/format passed; both static builds47 files/46 references; seven originals unchanged. Evidence and complete copy diff are in PROJECT_STATUS.md. Focused local implementation/documentation commits follow staged review; no main integration or publication.
+
+## Archived Phase 3 plan
+
 ## Phase 3 — Cinematic scroll storytelling
 
 Goal: enhance the completed campaign with native-scroll GSAP motion, preserving the video and static design. Work in place on feat/phase-3-cinematic-motion after the authorized clean fast-forward of main to d5a1086990c65658f44a6e478343d5da124ea98d.

@@ -103,3 +103,13 @@ All scrubs use ease none and native ScrollTrigger progress. Desktop is min769px 
 Reduced motion: initial query prevents downloading the motion runtime; when enabled mid-session, matchMedia reverts all GSAP transforms/opacity and removes active effects. Changing back creates the responsive enhancement again while preserving completed entrance intent. Phase 2 independently removes its video source. Content also remains complete if the dynamic import rejects or JavaScript is disabled.
 
 Architecture follows the official [GSAP context](<https://gsap.com/docs/v3/GSAP/gsap.context()/>) and [matchMedia](<https://gsap.com/docs/v3/GSAP/gsap.matchMedia()/>) lifecycle APIs. Import rejection and partial setup failure preserve static content; destroy cancels pending mount, detaches the preference listener and reverts context/media. Motion targets exclude film nodes.
+
+## Phase 3.5B.1 editorial refinement
+
+The hero uses one local headline scale: clamp(4.5rem, 6.5vw, 7rem), with .9 line height. At default text size both 1000px and 1001px now use 72px rather than 128px/72px. The established stacked-film composition remains at <=1000px; desktop keeps the title over the dark left field. Between701–1000px, wrapping flex items give the title and message equal 16rem bases. Enlarged text naturally stacks them; an initially tested fixed two-column grid was rejected because it broke title words at 768px/200% text. No global typography, font, color or film geometry change.
+
+Each chapter now has one editorial purpose: hero identifies the ingredients; Signature describes copper lettering/espresso packaging; Geometry describes light on facets; Perfect Break names the interior; Liquid moves from sharp facets to flowing chocolate; the existing final tagline brings the brand together. Established headings remain except "Liquid indulgence" becomes "From form to flow". Navigation retains its descriptive Liquid indulgence section label. The existing hero anchor is relabeled "Discover the details" without adding a new interaction.
+
+Perfect Break keeps the entire photograph and existing .985–1 reveal. Its image-to-copy gap decreases56→40px on desktop and32→24px on mobile. Browser comparisons show a closer relationship between the photograph and its heading without cropping the caramel bridge. No new motion, masking or retiming was justified. The final reveal and footer remain unchanged.
+
+Before/after static screenshots use reduced motion to compare identical poster states; the live-film controls and natural ending are verified separately. Remaining source-artwork continuity differences are preserved rather than edited around. Audio is deferred pending licensing and a separately approved accessible, explicit-interaction design.

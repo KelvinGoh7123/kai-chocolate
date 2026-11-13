@@ -6,11 +6,13 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-Phase 3 adds restrained GSAP scroll storytelling on `feat/phase-3-cinematic-motion`, preserving the Phase 1 photographic campaign and Phase 2 native muted play-once film. Entrances run once; geometry and liquid images move subtly with native scrolling. No pinning, smooth-scroll replacement, audio or deployment.
+Phase 3.5B.1 refines the hero breakpoint, editorial copy and Perfect Break spacing on `feat/phase-3-5b-visual-editorial`. The photographic campaign, native muted play-once film and GSAP storytelling remain intact. The tablet title/message composition wraps into a stack when enlarged text requires it. No audio or deployment.
 
 Motion is an optional enhancement: `src/lib/motion/action.ts` loads a separate runtime only on the client when motion is allowed, and cancels safely if destroyed before import completes. `runtime.ts` scopes animations through `gsap.context` and `gsap.matchMedia`, reverts on destruction/preference changes and uses reduced travel at <=768px. Static HTML remains visible before load and if the module fails. Initial reduced motion requests neither GSAP runtime nor video. Existing `CinematicVideo`, `CinematicOverlay` and `VideoPlaybackControl` remain independent of scroll progress.
 
 Dreamina presentation/overlay permission is user-reported, not independently verified. Publication rights remain a deployment gate. Suno audio stays private and is never requested.
+
+Future audio remains deferred: publication rights for the private Suno soundtrack are unresolved. Any approved future integration must require explicit user interaction, provide an accessible sound control and coordinate pause/completion with the independent video state. Muted video, reduced-motion behavior and complete silent content remain defaults. No audio element, toggle, dependency or public soundtrack is implemented.
 
 ## Foundation
 

@@ -1,8 +1,68 @@
 # Project status
 
-Updated: 2026-11-13 (Asia/Kuala_Lumpur).
+Updated: 2026-11-14 (Asia/Kuala_Lumpur).
 
-## Phase 3 — cinematic scroll storytelling
+## Phase 3.5B.1 — luxury visual and editorial refinement
+
+Verified starting state: clean feat/phase-3-cinematic-motion at f03a08b9a4d71dcf9ed6970703c64c6230849a63, no remotes. Created feat/phase-3-5b-visual-editorial there. Main remains d5a1086990c65658f44a6e478343d5da124ea98d; no merge, push, history rewrite or deployment.
+
+Implementation commit: `392ab25753debc1b216366f45ea1194a34695846`. Documentation is a separate local commit; see Git log for its final hash.
+
+Implemented only the approved hero responsiveness, chapter copy and small Perfect Break spacing refinement. Instrument Serif, Manrope, palette, seven sections, static architecture, GSAP runtime and every media byte remain unchanged. No dependency install or lockfile change.
+
+Visual findings (actual Chrome screenshots):
+
+- At 1000px/900px height, the old 128px headline and1093.36px hero become 72px and881.69px. At 1001px the headline stays 72px and the hero 800px. The unwanted 56px type jump is gone; the remaining81.69px section-height difference is the deliberate stacked-film/desktop-overlay layout change, not a claimed continuous-height transition.
+- Phone 390px/844px hero remains 716px; heading changes74.1→72px. Desktop 1440px/900px remains93.6px heading/800px hero, and 1920px/1080px uses 112px/980px. Short 1000px/600px hero expands naturally to881.69px rather than clipping; tall 1000px/1100px uses 972px. No overflow or page exceptions in screenshot samples.
+- The first tablet grid trial broke title words at 200% text / 768px. A failing regression reproduced it; wrapping flex with 16rem bases stacks at enlarged text and retains two-line title. Default tablet title/message remains side by side. No global typography change.
+- Full-page390/1440 comparisons show clearer chapter differentiation and fewer repetitive paragraphs. Perfect Break's existing full-width photograph already strongly exposes the caramel/almonds; retained its framing and reveal. Reduced copy gap56→40px desktop/32→24px mobile connects image and text without new effects. Final/footer remain deliberately unchanged.
+
+Editorial changes (line breaks normalized):
+
+- Hero description: "Dark chocolate with caramel & roasted almonds." → "Dark chocolate, caramel and roasted almond pieces."
+- Existing hero anchor: "Explore the chocolate" → "Discover the details"; same destination, no new interaction.
+- Signature: "Midnight Caramel. A dark chocolate bar with caramel and roasted almonds, wrapped in the warmth of copper." → "Copper lettering and espresso tones frame Midnight Caramel." Removed the generic secondary "A contrast, inside and out."
+- Geometry: "Angular planes catch the light. A faceted surface gives the chocolate its distinctive silhouette." → "Faceted dark chocolate, defined by light." Caption "The surface, before the break." → "Before the break."
+- Perfect Break: "A dark chocolate shell opens to caramel and roasted almonds. A closer look at what lies within." → "Beneath the dark chocolate shell: caramel and roasted almond pieces."
+- Liquid heading "Liquid indulgence" → "From form to flow"; body "A different expression of chocolate. Flowing contours and copper-lit highlights, held in a single moment." → "Sharp facets give way to flowing chocolate."
+- Hero product heading, established Signature/Geometry/Break headings, final "Crafted for the Moment." and fictional-brand disclosure are preserved. No manufacturing or commercial claims added.
+
+Changed files:
+
+- src/lib/components/StaticHero.svelte
+- src/lib/components/sections/Signature.svelte
+- src/lib/components/sections/Geometry.svelte
+- src/lib/components/sections/PerfectBreak.svelte
+- src/lib/components/sections/LiquidIndulgence.svelte
+- tests/refinement.spec.ts (new:11 browser regressions)
+- tests/cinematic.spec.ts and tests/smoke.spec.ts (updated text expectations only)
+- AGENTS.md, README.md, PROJECT_PLAN.md, PROJECT_STATUS.md, DESIGN_SYSTEM.md
+
+ASSET_INVENTORY.md remains unchanged because names, hashes, derivatives and rights status have not changed.
+
+Verification:
+
+- The breakpoint regression failed before implementation (56px discontinuity), then passed. Enlarged tablet test failed at 768px before wrapping flex, then passed.
+- pnpm check:0 errors/0 warnings. pnpm lint and pnpm test passed;51 unit tests/5 files. pnpm format:check passed after documentation updates.
+- Root pnpm build and pnpm verify:static passed:47 files/46 asset references, exact approved public hashes/notices, no original/private audio. Final root Chrome suite:53/53 passed in45.3s.
+- Prefixed `pnpm build:pages` and `pnpm verify:static /kai-chocolate` passed: 47 files / 46 references. Prefixed Chrome suite: 53/53 passed in 47.4s, including actual playback, no-JS and correct media URLs.
+- Chrome includes 320/390/768/1000/1001/1024/1440/1920px short/tall control hit-testing and framing;200% tablet text; established focus/keyboard/headings/navigation/no-JS/font fallback; initial/live reduced motion; rapid/reverse native scrolling and GSAP cleanup/failure fallback. Existing natural20.2s ending, pause/resume/replay, rejection/network/timeout/decode/visibility behavior all pass. These are actual playback tests, not video-element existence checks.
+- pnpm verify:assets:all seven original names/sizes/SHA-256 match. Git diff is empty for all static assets, fonts, video components/policy, media configuration, GSAP runtime, package/lock files, global CSS, final reveal and footer. Both unstaged and staged whitespace checks passed before the local commits.
+- Independent read-only review found no scope/logic blocker; it identified an arrow encoding artifact, corrected with an HTML entity. No video/motion redesign was required.
+
+Evidence outside the repository:
+
+<local evidence folder, not in Git>/kai-phase-35b1/
+
+before/:hero390/1000/1001/1440, Perfect Break390/1440, full pages390/1440. after/:all eight requested widths plus short/tall 1000px;200% tablet text; Signature/Liquid/Break390/1440; full390/1440; film390 at 5s and1440 at 15s; natural final state. Static comparisons use reduced motion and the identical poster; live frames are separate evidence. Discarded stale-preview captures were replaced from a fresh production preview; a capture-script section-ID typo was corrected and rerun. Automated test artifacts/logs remain ignored under test-results/ and artifacts/.
+
+Preservation/future scope:
+
+No original or derivative media was generated, replaced, recompressed or edited. Poster/final assets and desktop/mobile film are unchanged. No audio element, music toggle, audio dependency, public soundtrack or audio track was added. Future optional audio requires confirmed Suno publication rights, explicit user activation, accessible sound on/off, separately approved pause/end coordination, and preserved muted video/reduced-motion/silent content. No future behavior is implemented now.
+
+Remaining risks/optional finishing work: source artworks still differ in packaging/bar geometry; final-reveal scale, footer polish and optional return-to-film remain deferred. Dreamina overlay authorization remains user-reported/unverified and publication rights a deployment gate. Chrome viewport/text simulation does not certify Safari/iOS/Firefox, physical touch devices or slow-network performance. No new performance benchmark is claimed. Phase 4 or additional features require approval.
+
+## Archived Phase 3 — cinematic scroll storytelling
 
 Git preflight passed exactly: clean feat/phase-2-cinematic-hero at d5a1086990c65658f44a6e478343d5da124ea98d; main at 9999f515fe7fc8f822ce95e6b99c80fdf0d2edae and confirmed ancestor. Under explicit approval, main was fast-forwarded to Phase 2 without a merge commit and feat/phase-3-cinematic-motion was created there. No Phase 3 merge, remote, push or deployment.
 
