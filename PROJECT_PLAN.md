@@ -1,5 +1,40 @@
 # Project implementation plan
 
+## Phase 3.5B.2 — Signature art direction
+
+Approved specification: the user's Phase 3.5B.2 brief in this chat. Execute in place on feat/phase-3-5b2-signature-art-direction, using the existing documented photographic direction (seed1920725742), not a new brand system. Baseline exactly322cbc6f0ab700ae7522cb1eb5ffaad6ad2f6fc5, clean; main d5a1086990c65658f44a6e478343d5da124ea98d, no remotes. Baseline51 unit tests and seven original hashes pass.
+
+Idea: the bar's facets become a tightly framed surface study, then open into the caramel bridge; the complete ensemble and tagline share one closing composition. Every image is existing approved material. No new assets, dependencies, audio, hero/player/nav/footer changes or publication.
+
+Section objectives and risks:
+
+- Hero: retain the working film and responsive typography. Risk: downstream changes must not affect playback or initial loading.
+- Signature: retain offset packaging; it already gives the label sufficient prominence. No change justified by the baseline screenshots.
+- Geometry: mirror the packaging chapter with an image-left/text-right study on wide screens and a shallow2.15:1 window trimming only empty background/stone. Preserve the bar silhouette and existing subtle parallax. Mobile uses the complete landscape frame. Risks: crop boundaries, image sharpness, tiny columns or clipped text at enlarged sizes.
+- Perfect Break: place the heading in the photograph's empty upper-left field only where the container is wide enough, with a localized neutral legibility scrim; full-width caramel remains the central focus. Phones/tablets/enlarged text put heading above the complete photograph and description below. Risks: contrast and product obstruction; reject an overlay that reaches the chocolate. Keep existing scale reveal unless visuals demonstrate a need to change it.
+- Liquid: retain cocoa color-block pause and existing native-scroll motion. No extra lighting or repetitive copy needed.
+- Final: pair tagline and complete ensemble side by side in a wrapping layout; stacked on smaller/enlarged-text screens. Reduce separated vertical stages without cropping the photo. Risks: product too small, forced word breaks, inflated gaps.
+- Footer: unchanged fictional disclosure and working anchors.
+
+Implementation sequence / ledger (inline execution; one fresh-context review at the end):
+
+- [x] Read project records/code, verify clean Git baseline, source hashes and51 unit tests; inspect real Chrome scrolling at320/390/768/1024/1440/1920 and capture before evidence outside repo.
+- [x] Add failing browser regressions for connected Break title, differentiated Geometry frame and cohesive final shot. Run against baseline build; confirm intended failures.
+- [x] Change only PerfectBreak.svelte, Geometry.svelte and FinalReveal.svelte; preserve selectors and motion/runtime/media. Look-and-fix screenshots at six widths; reject weak trials.
+- [x] Verify short heights/200% text, no-JS, reduced motion/live changes, scroll reversal, crop landmarks, contrast and focus; retain/add meaningful browser regressions.
+- [x] Run check/lint/format/unit; root and prefixed production/static checks and complete Chrome suites sequentially. Verify original hashes and zero diff in protected media/video/hero/nav/motion/package files.
+- [x] Independent read-only review, resolve material issues; update README/STATUS/DESIGN/PLAN and inventory only if warranted. Inspect staged files/diffs/whitespace; separate local implementation/documentation commits and clean tree. No merge, push, remote or deployment.
+
+Ruling: use native CSS container queries for any wide photographic title treatment so enlarged rem text returns to a normal-flow layout. No new motion is the default; existing restrained GSAP already provides the intended reveal without risk to the film. The user has already authorized these visual refinements and defined scope; no additional design-approval pause is needed.
+
+Ruling: the first Break scrim had a visible rectangular edge; replaced it with a radial neutral text-legibility fade that reaches transparency before its boundaries. Geometry retains full-bleed mobile framing. All existing GSAP values/selectors stay unchanged. Reviewer-requested live scrolling exposed clipping at the newly framed image edge; a browser regression failed with geometry-window as the clipping ancestor. Removing the unnecessary overflow clipping lets the existing image transform move intact; object-fit alone supplies the intended static crop.
+
+Testing note: Chrome no-JavaScript contexts stalled on Playwright addStyleTag load events. Diagnostic showed fonts/images already loaded; synchronous root font-size assignment corrected the test harness. No application workaround or test weakening was needed.
+
+Verification ledger:51 unit tests passed; final root Chrome69/69 in46.3s, prefixed Chrome69/69 in41.5s; both production/static builds47 files/46 references; check/lint/format passed; all seven original hashes and approved derivatives unchanged. Inspector0 failures/3 reviewed warnings. Independent review identified no blocker; its motion concern was reproduced and fixed with a failing-then-passing test, and crop fallback coverage strengthened. Exact files, visual measurements, limitations and evidence paths are in PROJECT_STATUS.md. Focused local commits follow staged inspection; retain the feature branch and main unchanged.
+
+## Archived Phase 3.5B.1 plan
+
 ## Phase 3.5B.1 — Luxury visual and editorial refinement
 
 Goal: correct the audited hero breakpoint and sharpen the existing campaign's copy, with only small evidence-supported Perfect Break refinements. Baseline verified clean at f03a08b9a4d71dcf9ed6970703c64c6230849a63; no remote. Work in place on feat/phase-3-5b-visual-editorial. Main is not changed.

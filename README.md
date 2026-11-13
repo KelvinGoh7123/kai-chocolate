@@ -6,7 +6,7 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-Phase 3.5B.1 refines the hero breakpoint, editorial copy and Perfect Break spacing on `feat/phase-3-5b-visual-editorial`. The photographic campaign, native muted play-once film and GSAP storytelling remain intact. The tablet title/message composition wraps into a stack when enlarged text requires it. No audio or deployment.
+Phase 3.5B.2 refines three photographic chapters on `feat/phase-3-5b2-signature-art-direction`: Perfect Break's title shares the empty upper-left photographic field on wide screens; Geometry becomes a shallow image-left study; the final tagline and intact ensemble share one wrapping composition. Small screens and enlarged text use normal-flow layouts. The established film, GSAP values, media bytes, copy, Signature/Liquid chapters and navigation remain intact. No audio, dependencies or deployment were added.
 
 Motion is an optional enhancement: `src/lib/motion/action.ts` loads a separate runtime only on the client when motion is allowed, and cancels safely if destroyed before import completes. `runtime.ts` scopes animations through `gsap.context` and `gsap.matchMedia`, reverts on destruction/preference changes and uses reduced travel at <=768px. Static HTML remains visible before load and if the module fails. Initial reduced motion requests neither GSAP runtime nor video. Existing `CinematicVideo`, `CinematicOverlay` and `VideoPlaybackControl` remain independent of scroll progress.
 

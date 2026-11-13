@@ -2,6 +2,70 @@
 
 Updated: 2026-11-14 (Asia/Kuala_Lumpur).
 
+## Phase 3.5B.2 — signature art direction
+
+Baseline verified exactly: clean feat/phase-3-5b-visual-editorial at322cbc6f0ab700ae7522cb1eb5ffaad6ad2f6fc5; main remains d5a1086990c65658f44a6e478343d5da124ea98d. Created feat/phase-3-5b2-signature-art-direction from that HEAD. No remote, merge, push, history rewrite or deployment.
+
+Implementation commit: `0589897cb25ddc9a1a7c26c3a91b7c61b78fbc84`. Documentation is a separate local commit; its final hash is available in Git log and the handoff.
+
+Actual changes:
+
+- Perfect Break: the existing title now shares the empty upper-left photographic field on containers>=68rem, with a localized neutral radial scrim. The caramel bridge/almonds remain unobstructed; the whole source composition remains visible. Narrow/enlarged-text layouts place the title above the complete image and the description below. DOM heading/description/image order remains logical. The first linear scrim trial had a visible rectangular boundary and was rejected; the final radial fade is transparent at its edges.
+- Geometry: a>=56rem container switches to an image-left/copy-right study. A2.15:1 image box trims empty background/stone while preserving full horizontal coverage and the bar's vertical bounds. Smaller containers use the entire original landscape composition; mobile stays full bleed. Existing focal metadata, source files and±3/8px motion remain unchanged. Live scrolling exposed clipping in the first overflow-hidden frame; a failing regression reproduced it, and removing unnecessary frame clipping restored intact image movement.
+- Final Reveal: a wrapping20rem/30rem flex composition pairs the tagline with the complete product ensemble. A local smaller heading scale and balanced padding replace two separated desktop stages. No absolute-positioned text, crop, CTA or new interaction. At1440x900 the section is642.59px rather than1286.34px; at1920x1080 it is811.30px rather than1618.25px. The complete closing composition now fits those viewport heights. At390x844 it is531.27px versus505.77px; mobile was deliberately not forced shorter.
+- Signature and Liquid retain their existing image scale/color-block treatments after browser review. Hero, header, video components, navigation, footer, GSAP runtime, global styles, fonts and brand colors are unchanged.
+- Editorial changes:none. Every visible heading/body/label is retained. The final em dash uses an equivalent HTML entity; rendered wording remains "KAI Chocolate — Midnight Caramel". The fictional disclosure remains unchanged. No developer/technology content or fabricated claims were added.
+
+Observed browser evidence and design assessment:
+
+Chrome was inspected at320x740,390x844,768x1024,1024x768,1440x900 and1920x1080, plus600px-high layouts at100%/200% text. Normal motion was inspected through actual wheel scrolling, reversal and captured parallax states; static comparisons use reduced motion. No horizontal overflow or page exceptions appeared in the six final screenshot samples. The16 new regressions verify three composition outcomes,12 no-JavaScript normal/enlarged-text combinations and a live parallax-edge case. Geometry's full-frame fallback is explicitly asserted when its desktop query is inactive. Existing keyboard/focus/native-navigation and initial/live reduced-motion behavior remains covered.
+
+Author judgement: the Break title and caramel now form one memorable image rather than an image followed by a caption block. Geometry changes visual perspective without pretending the available source is a new macro photograph. The final image and tagline read together as a closing advertisement. Mobile remains deliberately simpler. Those aesthetic judgements are supported by screenshots, not claimed as objective scores or external approval. Full visual rubric/limits are in DESIGN_SYSTEM.md.
+
+A conservative1440px background sample over the entire Break heading rectangle measured at least8.16:1 cream contrast. Existing solid palette contrast is unchanged. Narrow320px/200% text can wrap long words under the existing overflow policy, but headings remain visible and scrollable with no clipping; this is not a claim of perfect two-line wrapping at every text enlargement. One element screenshot included a displaced fixed skip-link; an actual viewport capture and DOM inspection confirmed the unfocused link remained offscreen (bottom−75.39px), not a live heading obstruction.
+
+Verification (completed results):
+
+- Baseline pnpm test:51/51 unit tests. Final pnpm check:0 errors/0 warnings; pnpm lint and pnpm format:check passed; pnpm test:51 tests in5 files passed.
+- Three layout tests were observed failing against the baseline, then passing after implementation. The parallax-edge test failed with geometry-window as its clipping ancestor, then passed after the scoped correction. No existing assertions were removed or weakened.
+- The first new no-JavaScript test harness timed out on Playwright addStyleTag's load event despite loaded fonts/images. A focused diagnosis confirmed the harness issue; synchronous root font-size assignment corrected it. No application workaround was added.
+- Root pnpm build and pnpm verify:static:passed,47 files/46 asset references. Final root pnpm test:e2e --workers=3:69/69 passed in46.3s.
+- Prefixed pnpm build:pages and pnpm verify:static /kai-chocolate:passed,47 files/46 asset references. Final prefixed Chrome suite:69/69 passed in41.5s.
+- Video regressions actually execute muted inline autoplay, pause/resume/replay, full-duration natural completion/final still, poster/autoplay-rejection/network/decode/timeout fallbacks, visibility/user-intent protection, reduced-motion no-download and no-JavaScript fallback. All passed in both final root and prefixed suites; video implementation/source/delivery bytes were not changed.
+- Frontend inspector:0 failures/3 reviewed warnings with approved palette and photo-legibility treatment. Mandated cream is retained;12 measured fluid sizes serve existing roles plus the Break/closing hierarchy; the proper-name h1 has the explicit18px ingredient description. Static taste lint separately flags the radial gradient; its documented neutral-photo-legibility exception applies. It is not a decorative background. Seven inspector sheets were opened and reviewed.
+- pnpm verify:assets:all seven exact original names/sizes/SHA-256 match. Static verification also validates all approved derivative/font hashes and notices, and excludes original/private soundtrack files. Git diff is empty for static/, media/manifest/policy metadata, font binaries, video components, GSAP runtime, hero/header/footer, Signature/Liquid, package/lock files and global CSS.
+- Git whitespace and staged name/text review passed before the local commits. No original, binary, secret, generated output or test evidence is included.
+
+Performance observations (local, not a device/network benchmark):
+
+No dependencies, runtime effects or media bytes were added. Route JS is16.74KB raw/6.57KB gzip versus Phase3.5B.1's16.40/6.53; page CSS is9.04/2.38KB. The separate GSAP chunk remains116.02/45.61KB. During actual wheel scrolling/reversal,390px recorded CLS0.0001723,383 sampled frame intervals, median6.1ms/p95 6.1ms/max18.2ms;1440px recorded CLS0.00002854,396 intervals, median6.1ms/p95 6.2ms/max24.1ms. Both preserved the explicit video pause and had no overflow. These single local samples cannot establish causal speed improvements or certify low-power phones or slow networks.
+
+Exact modified files (nine):
+
+- AGENTS.md
+- src/lib/components/sections/PerfectBreak.svelte
+- src/lib/components/sections/Geometry.svelte
+- src/lib/components/sections/FinalReveal.svelte
+- tests/art-direction.spec.ts (new)
+- README.md
+- PROJECT_PLAN.md
+- PROJECT_STATUS.md
+- DESIGN_SYSTEM.md
+
+ASSET_INVENTORY.md stays unchanged: no media/rights metadata changed. Original and optimized image/video/poster/final assets remain byte-for-byte intact. No soundtrack, audio element/control, playback coordination or audio dependency was added. Future optional user-enabled audio remains deferred pending licensing and separately approved behavior.
+
+Evidence outside repository:
+
+<local evidence folder, not in Git>/kai-phase-35b2/
+
+- before/:affected sections at six requested widths, full390/1440, metrics.json; captured after actual motion/scroll inspection. Earlier Phase3.5A/B.1 records remain alongside this directory.
+- after/:three affected sections at each width, corresponding text200-short captures, full390/1440, normal-motion Geometry frames, contrast background/region and scroll-observations.json. Actual enlarged-text viewport evidence distinguishes element-capture artifacts from application behavior.
+- inspector/:desktop/tablet/mobile folds, four page sheets and report.json. Root/prefixed build and Chrome logs remain ignored in artifacts/.
+
+Remaining limits: Chrome only; no physical Safari/iOS/Android/Firefox validation, controlled low-bandwidth test or formal assistive-technology audit. Existing packaging/bar artwork continuity differences remain; no source alteration was authorized. Dreamina presentation authorization remains user-reported/not independently verified, and publication clearance remains a deployment gate. Suno soundtrack rights remain unresolved. No Phase4/5, audio or publishing work is authorized by this completion.
+
+## Archived Phase 3.5B.1
+
 ## Phase 3.5B.1 — luxury visual and editorial refinement
 
 Verified starting state: clean feat/phase-3-cinematic-motion at f03a08b9a4d71dcf9ed6970703c64c6230849a63, no remotes. Created feat/phase-3-5b-visual-editorial there. Main remains d5a1086990c65658f44a6e478343d5da124ea98d; no merge, push, history rewrite or deployment.
