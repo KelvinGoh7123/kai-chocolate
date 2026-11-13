@@ -1,5 +1,29 @@
 # Project implementation plan
 
+## Phase 3 — Cinematic scroll storytelling
+
+Goal: enhance the completed campaign with native-scroll GSAP motion, preserving the video and static design. Work in place on feat/phase-3-cinematic-motion after the authorized clean fast-forward of main to d5a1086990c65658f44a6e478343d5da124ea98d.
+
+Architecture: a Svelte action owns asynchronous client-only loading and cancellation. A separate lazy runtime imports GSAP/ScrollTrigger and creates scoped context plus matchMedia variants. No SSR browser access, global hiding, pinning, scroll replacement or video seeking. Once-only entrances start from readable opacity; scrubs use only small transforms. Revert contexts and listeners on destruction or preference changes. Keep all source and derivative media unchanged.
+
+Implementation/checklist:
+
+- [x] Verify exact Git preflight, main ancestry, authorized fast-forward and clean new branch.
+- [x] Verify/install one exact GSAP release from official npm registry with genuine lockfile.
+- [x] Add failing lifecycle tests for async cancellation, loader failure, disposal and reduced-motion handling; implement the action and lazy runtime.
+- [x] Add hero/nav entrance, packaging editorial reveal, geometry parallax, break macro reveal, liquid flow and final reveal. Keep footer static. Retain section-specific compositions; use existing selectors rather than rewriting components.
+- [x] Add real-browser motion coverage: initialization, media changes, rapid/reverse scroll, resize, mid-page reload, failure/no-JS, keyboard and video regression. Capture actual screenshot sequences.
+- [x] Verify check/lint/format/unit, both production bases/static output, Chrome at six widths, original/derivative integrity and whitespace. Compare bundle sizes against Phase 2 and enabled/blocked-runtime video-start observations without claiming controlled performance benchmarks.
+- [x] Independent read-only review; fix material findings; document behavior/evidence/limits. Commit implementation and documentation separately after staging inspection. Stop at Phase 3; no merge/push/deploy.
+
+Motion specification: hero/nav opacity .85–1 and 4–10px travel, under .7s; packaging image/headline/supporting text .78–1 and 8–18px stagger; geometry image vertical travel at most 8px each direction; break scale .985–1 with text entrance; liquid image vertical travel 18px each direction desktop / 6px mobile, slight scale down to 1; final image .99–1 plus 8px mobile /18px desktop lift and calm typography. Entrances remain readable and do not replay on reverse scroll or breakpoint rebuilding. Scrubs use ease none and normal document flow. Desktop threshold 769px, mobile at most768px. Reduced motion reverts every GSAP effect; initial reduced motion avoids the runtime download until preference changes.
+
+Ruling: constrain Tailwind source discovery to src/. Adding test fixtures changed generated global CSS despite unchanged application styles (7.46KB to7.93KB), because default discovery scanned non-application text. The explicit source base prevents test/documentation text from changing shipped utility CSS; fonts, brand tokens and component CSS stay intact. Verified against official Tailwind 4 source-detection documentation.
+
+Final output ruling: preserve dependency legal comments through Rolldown output.comments.legal=true; default Vite stripping removed GSAP notices. Add public-output regression/checks to prevent unnoticed notice loss. App motion/media behavior is unchanged.
+
+## Archived Phase 2 plan
+
 ## Phase 2 — Cinematic hero (approved 2026-11-13)
 
 Goal: replace only the hero media presentation with a modular native-video experience. Preserve all Phase 1 chapters, fonts, static HTML and original media. No audio, player library, GSAP or deployment.

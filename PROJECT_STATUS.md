@@ -2,7 +2,57 @@
 
 Updated: 2026-11-13 (Asia/Kuala_Lumpur).
 
-## Phase 2 — cinematic hero
+## Phase 3 — cinematic scroll storytelling
+
+Git preflight passed exactly: clean feat/phase-2-cinematic-hero at d5a1086990c65658f44a6e478343d5da124ea98d; main at 9999f515fe7fc8f822ce95e6b99c80fdf0d2edae and confirmed ancestor. Under explicit approval, main was fast-forwarded to Phase 2 without a merge commit and feat/phase-3-cinematic-motion was created there. No Phase 3 merge, remote, push or deployment.
+
+Implementation:
+
+- Added only GSAP 3.15.1 from https://registry.npmjs.org, with exact package pin and genuine pnpm-generated lockfile integrity. ScrollTrigger is bundled in GSAP; no smooth-scroll library, UI framework or transitive package was added. Frozen offline install passed from the verified package cache.
+- A client Svelte action gates dynamic import by reduced-motion preference and cancels pending mounting on destroy. A separate runtime owns scoped gsap.context and matchMedia. Destruction removes its listener and reverts media/context. Setup exceptions revert partial work; import rejection leaves static content.
+- Hero/nav entrance is .55s,4–8px,.85–1 opacity, only if enhancement arrives within1.2s at the top. It never targets the video or controls. Packaging image/headline/supporting copy enter with a small stagger; geometry scrubs3px mobile/8px desktop each way; break scales .985–1; liquid translates6px mobile/18px desktop each way and scales .99–1; final ensemble/tagline enter calmly. Footer stays static.
+- All entrances stay readable, start on viewport entry and run once. A scoped WeakSet preserves completed entrance intent through reverse scrolling and breakpoint rebuilds. Native scrolling/anchors/document flow are unchanged. No pinning, snapping, scroll seeking, canvas, blur, loops, global will-change or animation of layout properties.
+- Mobile threshold <=768px, desktop >=769px. Live reduced motion reverts transformations/opacity; initial reduced motion avoids the runtime request entirely. Phase 2 independently retains its no-source static alternative. No source media or derivative bytes changed; asset inventory/licensing records are preserved.
+- Final publication inspection caught stripped upstream license comments in Vite output. Enabled Rolldown legal-comment retention and added a failing-then-passing public-output regression. Static verification now requires GSAP/ScrollTrigger/Observer publisher notices in the bundled runtime; direct version pins and notice checks must be reviewed together on upgrades. No additional notice asset or media was introduced.
+- Ruling: explicit Tailwind source('./') confines utility discovery to app src. Non-application test text was generating unrelated utilities and changing CSS between checks. Final global CSS is7.23KB versus7.93KB during broad detection. This is build isolation, with no font/token/layout redesign.
+- Independent read-only review found no blocking defect. Suggested coverage for completed entrances across breakpoints, cleanup after actual resize/scroll, and preferences during pending import was added. Browser sampling checks multiple frames after each breakpoint for unwanted opacity replay.
+
+## Phase 3 verification evidence
+
+- `pnpm check`: zero errors/warnings. `pnpm lint`, `pnpm format:check` and `pnpm test` passed; 51 unit tests in 5 files. The lifecycle suite was observed failing before implementation, then passed, including pending import disposal, cleanup idempotence, reduced-motion download avoidance, rejection fallback and deduplication.
+- Root production build and `pnpm verify:static`: passed,47 files and46 checked references. Prefixed `pnpm build:pages` and `pnpm verify:static /kai-chocolate`: passed with the same counts and exact public-media allowlist.
+- Chrome root suite:42/42 passed. The strengthened multi-frame no-replay assertions passed at root; final root and prefixed runs also passed after notice retention was enabled. Final prefixed suite:42/42 passed, including those multi-frame assertions.
+- Browser coverage includes320/390/768/1024/1440/1920px, actual down/up/rapid scrolling, transformation progress, mid-page reload, responsive changes, initial/live reduced motion, runtime fetch rejection, real GSAP context cleanup and inertness after real resize/scroll, keyboard navigation, no-JavaScript content, enlarged text/font fallback, and no console errors/overflow in normal scenarios.
+- All Phase 2 film regressions passed: native muted inline autoplay, pause/keyboard resume/replay, poster/error/timeout/decode fallbacks, no reduced-motion requests, visibility/user-intent protection, overlay geometry, final still and uninterrupted full-duration20.2s playback. No video seek/restart is triggered by the motion runtime.
+- `pnpm verify:assets`: all7 exact original names, sizes and SHA-256 hashes match. Public-media static verification checks derivative hashes and font notices. No original or private audio appears in output; no media/manifest/inventory change is staged.
+- Visual evidence: native-scroll captures at six widths; geometry/liquid at25/50/75% progress for390/768/1440px; film frames0/5/10/15/20s and final state; inspector desktop/tablet/mobile fold and full-page sheets. Ignored evidence paths: artifacts/phase3-screenshots/, artifacts/phase3-review/ and .taste-skill/phase-3-review/.
+- Frontend inspector reports0 failures,2 reviewed warnings: ten fluid measured text sizes retained from the editorial system, and a proper-name heading with an explicit visible18px chocolate description. Existing palette and user-required film gradients remain documented exceptions. No scroll-motion exception was used in Phase 3.
+
+## Phase 3 performance observations and limits
+
+Production motion runtime including GSAP/ScrollTrigger and retained upstream notices is 116.02 KB raw /45.61 KB gzip in a separate dynamic chunk. Route node is 16.64 KB /6.63 KB gzip versus Phase 2's 15.96 KB /6.38 KB: about 0.68 KB raw /0.25 KB gzip growth outside the optional runtime. Initial reduced motion skips the runtime request; no-JavaScript uses static HTML. Module work occurs after mounting rather than blocking SSR or film setup.
+
+Observed local film-playing times across successive Chrome runs varied with concurrent workload:312ms enabled vs300ms blocked;530ms vs403ms;264ms vs271ms. This is not a controlled causal benchmark and does not prove zero overhead. One root native-scroll sample recorded median6.3ms,95th12.8ms and maximum35.3ms frame intervals with motion, versus6.1/9.8/15ms blocked. A prefixed sample recorded6.0/6.9/9ms versus6.1/6.6/7.4ms. Both recorded CLS about0.000045; the small value was identical with/without motion. Samples use this desktop Chrome/display, a short90-frame native-scroll loop and local files; they cannot certify lower-powered phones, CPU throttling or network performance. Raw observations are retained with screenshots.
+
+A later busy-host run observed1855ms enabled vs986ms blocked; scroll95th intervals19.6ms vs26.1ms, maxima52.1ms vs41.9ms, CLS0.000581 vs0.000045. This variability is retained in root-post-review evidence rather than discarded. It reinforces that the optional chunk has real download/CPU cost and needs controlled constrained-device profiling in Phase 4; no claim of zero regression or guaranteed startup timing is made.
+
+The full photographic campaign and film remain dominant; imagery framing and text readability survive the sampled transitions. Author visual assessment: design8, usability8, creativity7, content8, weighted7.8/10. Motion is intentionally restrained rather than a reason to prolong scrolling; footer effects were omitted. Physical Safari/iOS/Android and controlled constrained-device profiling remain outstanding. Existing Dreamina publication-rights gate and private Suno status remain unresolved; no deployment is authorized.
+
+## Phase 3 files
+
+Created (4): src/lib/motion/action.ts; src/lib/motion/runtime.ts; tests/motion.spec.ts; tests/unit/motion.test.ts.
+
+Modified (12): AGENTS.md; DESIGN_SYSTEM.md; PROJECT_PLAN.md; PROJECT_STATUS.md; README.md; package.json; pnpm-lock.yaml; src/app.css; src/routes/+page.svelte; vite.config.ts; scripts/verify-static.mjs; tests/unit/media.test.ts.
+
+Implementation commit: `16b813ee0d14bd23a3372c021c98060f77383116`. Documentation is committed separately after staged inspection/whitespace checks; exact hashes and final clean branch are reported in the handoff. main stays at d5a1086990c65658f44a6e478343d5da124ea98d.
+
+## Recommended Phase 4 — proposal only
+
+With separate approval: inspect physical Safari/iOS/Android and keyboard/screen-reader behavior; profile CPU/network/paint on constrained devices and compare optional-runtime scheduling; assess font/LCP/CLS and video request policies; review remaining source/artwork/publication rights; make only evidence-based polish adjustments. No audio, deployment or new features should be inferred from this proposal.
+
+## Archived prior progress
+
+## Archived Phase 2 — cinematic hero
 
 - Preflight matched clean `feat/phase-1-static-design` at 9999f515fe7fc8f822ce95e6b99c80fdf0d2edae. Confirmed main ancestry, fast-forwarded main without a merge commit under explicit authorization, and created `feat/phase-2-cinematic-hero` from it. Phase 2 does not merge back into main.
 - Preserved the five photographic chapters, footer, fonts and package pins. Added native silent play-once film, poster/final still, separate overlay and accessible Play/Pause/Replay control. No video-player library, audio, GSAP, remote or deployment.

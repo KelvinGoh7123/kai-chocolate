@@ -86,3 +86,20 @@ Visual review: real Chrome captures at 320/390/768/1024/1440/1920px, plus film s
 Phase 2 inspector exceptions: `gradient` is explicitly authorized by the user's cinematic-overlay requirement, not decorative styling; `palette-claude` reflects the mandated espresso/copper palette; `still-page` preserves the Phase 2 boundary against scroll animations. The title remains immediately visible static HTML; removing pointer-event passthrough from the content restored selection/hit-testing while elevating the playback control independently. Decorative KAI branding was enlarged and moved to the page gutter after the mobile edge-text finding. The full static product description remains visible beside the proper-name headline.
 
 Final Phase 2 render assessment (author review, not an external award): design 8, usability 8, creativity 7, content 8; weighted 7.8/10. Strongest feature: the product's faceted geometry and caramel opening carry a continuous photographic campaign, with film becoming a distinct first chapter. Remaining trade-offs: tablet copy/media can extend beyond a single viewport; ten measured fluid text sizes are retained from the established editorial hierarchy; some campaign copy is conventional. The one live interaction is a controllable play-once film, supplemented by native chapter navigation. Neither measured warning indicates hidden content or overflow in the executed browser checks.
+
+## Phase 3 motion language
+
+The film remains the strongest visual moment. Scroll motion is a quiet second layer over the existing asymmetrical compositions, never a new layout or forced journey. Native anchors and normal document flow are unchanged. There is no pinned hero, scroll seeking, custom scroller, snapping or infinite decorative motion. Footer identity/project information stays static.
+
+- Hero: optional .55s power2.out entrance, 4px mobile /8px desktop, opacity .85–1; .035s stagger across heading, tagline and selected header links. Skip if loaded later than1.2s or the visitor is already down-page. No playback-control animation.
+- Signature: image .99–1 scale with8px/18px lift and .9–1 opacity; headline/supporting text .78–1 with shorter lift, .75s power2.out, .035s/.07s supporting stagger. Start only when entering; never hide pending content.
+- Geometry: vertical image travel +3 to−3px mobile, +8 to−8px desktop, linked linearly across the section. No rotation, distortion or mobile crop expansion. Text enters once.
+- Perfect break: image scale .985–1 as the section passes through view, retaining the full caramel bridge; copy enters once. No physics or crop animation.
+- Liquid: image translation +6 to−6px mobile or +18 to−18px desktop, with scale .99–1. The gentle opposing vertical movement makes the existing flowing contour drift without layers, masks, blur or canvas. Copy enters once.
+- Final reveal: complete ensemble scale .99–1,8px/18px lift, .9–1 opacity; tagline enters with the text pattern. End at the original static composition.
+
+All scrubs use ease none and native ScrollTrigger progress. Desktop is min769px and mobile max768px. At live breakpoint changes, matchMedia reverts old transforms before rebuilding. A scoped WeakSet remembers already-started entrances so reverse scrolling/resizing does not restart or flash the text. No persistent global will-change is used.
+
+Reduced motion: initial query prevents downloading the motion runtime; when enabled mid-session, matchMedia reverts all GSAP transforms/opacity and removes active effects. Changing back creates the responsive enhancement again while preserving completed entrance intent. Phase 2 independently removes its video source. Content also remains complete if the dynamic import rejects or JavaScript is disabled.
+
+Architecture follows the official [GSAP context](<https://gsap.com/docs/v3/GSAP/gsap.context()/>) and [matchMedia](<https://gsap.com/docs/v3/GSAP/gsap.matchMedia()/>) lifecycle APIs. Import rejection and partial setup failure preserve static content; destroy cancels pending mount, detaches the preference listener and reverts context/media. Motion targets exclude film nodes.
