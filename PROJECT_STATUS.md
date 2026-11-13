@@ -2,7 +2,71 @@
 
 Updated: 2026-11-13 (Asia/Kuala_Lumpur).
 
-## Phase 1 — current ledger
+## Phase 2 — cinematic hero
+
+- Preflight matched clean `feat/phase-1-static-design` at 9999f515fe7fc8f822ce95e6b99c80fdf0d2edae. Confirmed main ancestry, fast-forwarded main without a merge commit under explicit authorization, and created `feat/phase-2-cinematic-hero` from it. Phase 2 does not merge back into main.
+- Preserved the five photographic chapters, footer, fonts and package pins. Added native silent play-once film, poster/final still, separate overlay and accessible Play/Pause/Replay control. No video-player library, audio, GSAP, remote or deployment.
+- A motion/support/visibility gate attaches one viewport-appropriate MP4 only on the client. Reduced-motion, unsupported and no-JavaScript sessions attach no video source. Film starts muted inline, has no native controls or loop, and holds its final still. Errors/autoplay rejection/timeouts leave usable static content and an explicit retry control.
+- Automatic document/intersection suspension is separate from explicit user pause; the latter survives visibility and motion preference changes. Async play completions are guarded on detach/disposal. Initial source selection is mobile up to 768px and remains stable during a viewing session.
+- Downloaded the official-linked Gyan portable FFmpeg 9.0.2 archive into ignored artifacts and verified its provider checksum. No global installation, PATH, registry, network configuration or package dependency changes. Encoded 7,618,528-byte desktop and 3,800,719-byte mobile Main-profile H.264 files, CFR24, yuv420p, fast-start; extracted 53,438-byte poster and 90,954-byte final WebPs. Source/derivative comparisons and metadata are in ASSET_INVENTORY.md and the typed public manifest.
+- Actual source-contact sheets showed top-left AI badge and lower-right Dreamina mark. Separate CSS gradients/branding align with the complete rendered film rectangle at every tested width. Encoded video and still pixels retain the original marks; CSS presentation authorization is user-reported, not independently verified. Publication rights remain an open deployment gate. Suno remains private.
+- Browser verification discovered and fixed replay readiness after seeking; screenshot review corrected control/signature overlap, contrast backing and mobile signature margin. Independent read-only review found no blocker and one minor ended/preference Replay-label defect; a new browser test was observed failing before the fix and passes afterward.
+
+## Phase 2 verification evidence
+
+- `pnpm check`: 0 errors, 0 warnings.
+- `pnpm lint`, `pnpm format:check`, `pnpm test`: passed; 45 tests across 4 unit files. Playback-policy and exact-hash MP4 publication regressions are included.
+- `pnpm build` and `pnpm verify:static`: passed at `/`, 46 files and 46 checked references; exact allowlist, font notices and original/private-media exclusion checked.
+- Root Chrome suite: 29/29 passed, including natural uninterrupted 20.2s play-once completion; 320/390/768/1024/1440/1920px; pause, keyboard resume, replay, autoplay rejection, network/decode/15s timeout failures, unsupported codec, reduced motion and live preference changes, visibility/intersection behavior, no-JavaScript, enlarged text, fallback fonts and navigation.
+- `pnpm build:pages` and `pnpm verify:static /kai-chocolate`: passed, same 46 files/references. Final prefixed Chrome suite: 29/29 passed, including the full-duration film and all regressions.
+- Final visual inspector: 0 failures, 2 reviewed warnings (fluid typography generates ten measured sizes; the proper-name heading has an explicit visible 18px product description). Requested gradients, approved palette and deferred scroll animation are documented exceptions. A preview-inspector attempt used a mismatched base configuration and rendered a 404; it was discarded and rerun against the matching root build. Final desktop/tablet/mobile fold and full-page sheets were inspected.
+- Rendered sequences at 0/5/10/15/20s were reviewed at 390/768/1440px. Full-width/end-state screenshots cover all six requested widths. Evidence is retained under ignored `artifacts/phase2-screenshots/`, `artifacts/phase2-review/` and `.taste-skill/`.
+- Both derivatives verified by ffprobe: exactly one H.264 stream, no audio, Main level3.1, yuv420p, 485 frames at24fps. MP4 atom checks verified moov precedes mdat. All seven original filenames/sizes/SHA-256 hashes match before and after implementation.
+- Initial failing browser runs and temporary formatting failures were investigated and corrected; they are not counted as successful checks. Browser rejection/visibility/unsupported cases use deterministic injected conditions; native successful playback and full-duration completion run against actual Chrome decoding.
+
+## Phase 2 changed files
+
+Created (12):
+
+- scripts/optimize-video.py
+- src/lib/components/CinematicVideo.svelte
+- src/lib/components/CinematicOverlay.svelte
+- src/lib/components/VideoPlaybackControl.svelte
+- src/lib/media/playback-policy.ts
+- src/lib/media/video-derivatives.json
+- static/media/video/kai-midnight-desktop.mp4
+- static/media/video/kai-midnight-mobile.mp4
+- static/media/video/kai-film-poster.webp
+- static/media/video/kai-film-final.webp
+- tests/cinematic.spec.ts
+- tests/unit/playback-policy.test.ts
+
+Modified (12):
+
+- AGENTS.md
+- ASSET_INVENTORY.md
+- DESIGN_SYSTEM.md
+- PROJECT_PLAN.md
+- PROJECT_STATUS.md
+- README.md
+- playwright.config.ts
+- scripts/verify-static.mjs
+- src/lib/components/StaticHero.svelte
+- src/lib/media/manifest.ts
+- tests/smoke.spec.ts
+- tests/unit/media.test.ts
+
+No original asset, font, package manifest or lockfile changed. Local commit hash and final clean branch state are reported in the handoff; main stays at the verified Phase 1 commit. No Phase 3 work is authorized.
+
+## Phase 2 limitations and next boundary
+
+Chrome desktop automation is real, but physical Safari/iOS/Android, native OS tab/background behavior and constrained-network devices are not certified. No independent Dreamina license document or Suno publication clearance exists. The landscape source has finite 1248px resolution; preserve composition rather than claiming 4K fidelity. Screenshots are samples, not proof of every intermediate generated frame. Perceptual image quality was visually reviewed, not measured as lossless.
+
+Phase 3 proposal only: plan GSAP chapter entrances and restrained geometry/break/liquid transitions, install GSAP only when approved, keep text/static compositions available before enhancement, use matchMedia/reduced-motion cleanup, and verify keyboard, performance and both base paths. Do not implement Phase 3 or publish without the next instruction.
+
+## Archived prior progress
+
+## Archived Phase 1 ledger
 
 - User approved static visual storytelling only. Reused the clean `feat/phase-1-static-design` branch already created in the preceding authorized Git handoff, at 17d6fea94c3d93d6242f1caed393d5e961c97b61. main and feat/phase-0-foundation remain at that foundation HEAD; this phase does not merge or rewrite history.
 - Read all six project documents, inspected existing config/tests and ran the unchanged baseline suite: 26/26 tests passed. All seven original source hashes matched before implementation.

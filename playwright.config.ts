@@ -4,7 +4,7 @@ import { normalizeBasePath } from './src/lib/config/base-path.js';
 const base = normalizeBasePath(process.env.BASE_PATH);
 export default defineConfig({
   testDir: './tests',
-  testMatch: 'smoke.spec.ts',
+  testMatch: '*.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

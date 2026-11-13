@@ -6,7 +6,11 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-Phase 1 implements a complete static photographic campaign on `feat/phase-1-static-design`: a full-viewport hero, signature, geometry, break, liquid, final reveal, and portfolio footer. Original assets stay unchanged and private at the project root. Video/audio playback, watermark overlays, GSAP, and deployment remain deferred.
+Phase 2 adds a native muted, play-once cinematic hero on `feat/phase-2-cinematic-hero`. The Phase 1 photographic chapters, typography and navigation remain intact. Desktop and mobile delivery copies are separate from the untouched private source. Reduced motion, unsupported video and no JavaScript use a lightweight still; playback errors preserve the static campaign. Audio, GSAP and deployment remain deferred.
+
+Playback and presentation live in `CinematicVideo`, `CinematicOverlay` and `VideoPlaybackControl`. Visibility suspension preserves an explicit pause. A finished film holds a final still until the visitor chooses Replay. Motion-disabled visitors receive no attached video source. The media selection uses the initial viewport (mobile up to 768px) and does not swap files during a viewing session.
+
+Dreamina presentation/overlay permission is user-reported, not independently verified. Publication rights remain a deployment gate. Suno audio stays private and is never requested.
 
 ## Foundation
 
@@ -99,13 +103,13 @@ project root
   [node_modules/, .svelte-kit/, build/, test-results/, ignored]
 ```
 
-The typed manifest has separate original-audit and public-derivative exports. Components use only public image definitions; original metadata is unused/tree-shaken from the browser bundle. Future video, overlay, and playback-control components remain separate planned responsibilities; none is implemented.
+The typed manifest has separate original-audit and public-derivative exports. Components use only public delivery definitions; original metadata is unused/tree-shaken from the browser bundle. CinematicVideo, CinematicOverlay and VideoPlaybackControl implement separate playback, presentation and accessible-control responsibilities.
 
 ## Phase 1 visual and media implementation
 
 The campaign follows the bar's geometry into caramel and liquid chocolate, ending with the original complete product composition. Espresso and cream carry the reading experience, with a cocoa chapter and restrained copper accents. Desktop and mobile compositions differ deliberately; the mobile hero places text above the image and keeps visible anchor navigation without a menu script.
 
-`src/lib/components/` contains SiteHeader, StaticHero, ProductImage and SiteFooter. `sections/` contains five individually composed chapters. ProductImage owns srcset/sizes, intrinsic dimensions, loading priority, alt text, focal position and the configurable base path. The hero has an independent media slot for a later cinematic component; no video code is present.
+`src/lib/components/` contains SiteHeader, StaticHero, ProductImage and SiteFooter. `sections/` contains five individually composed chapters. ProductImage owns srcset/sizes, intrinsic dimensions, loading priority, alt text, focal position and the configurable base path. The hero has an independent media slot now occupied by the Phase 2 cinematic component.
 
 Image definitions are centralized in `src/lib/media/manifest.ts`, with exact file metadata in image-derivatives.json and font-assets.json. Twenty WebPs (480/800/1200/1672px) occupy 1,449,166 bytes in `static/media/images`. The hero and signature reuse the same packaging set; no duplicated binary sets. The SVG favicon is authored from the existing K wordmark.
 
@@ -136,3 +140,18 @@ Seven original assets stay untouched at the project root and are ignored by Git.
 - ASSET_INVENTORY.md: original assets, rights, derivative plans, and preservation evidence.
 
 Git ignore rules are not a backup. Preserve a separate backup of the original media before relying on this repository for source-code recovery.
+
+## Phase 2 video delivery
+
+No package dependencies were added. A checksum-verified portable FFmpeg 9.0.2 build was obtained from [Gyan](https://www.gyan.dev/ffmpeg/builds/), a Windows provider linked by the [official FFmpeg download page](https://ffmpeg.org/download.html). It lives only in ignored `artifacts/phase2-tools/`; no global installation or PATH change was made. Neither the tool nor its archive is distributed with the website.
+
+Optional regeneration from the private original:
+
+```powershell
+python scripts/optimize-video.py --bin artifacts/phase2-tools/ffmpeg-9.0.2-essentials_build/bin
+pnpm exec prettier --write src/lib/media/video-derivatives.json
+```
+
+The script checks the source SHA-256 before encoding and after completion, writes only named derivatives, and generates exact public metadata. Encoding settings, hashes, sizes and licensing gates are documented in ASSET_INVENTORY.md and video-derivatives.json. Normal app builds require neither FFmpeg, Python nor originals. Do not regenerate derivatives without reviewing and committing their updated metadata.
+
+The Chrome suite now covers real media playback and failure states in addition to static layout. Build the requested base first, then run `pnpm test:e2e`; for a prefixed build set `$env:BASE_PATH='/kai-chocolate'` in that test shell. Screenshots and traces are ignored test artifacts. Actual Safari/iOS/Android device behavior remains a future manual verification requirement.

@@ -4,7 +4,7 @@ Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment
 
 ## Intent
 
-A sophisticated, cinematic, minimalist editorial presentation. Phase 1 now implements a still campaign: packaging, geometric chocolate, caramel break, liquid transition, finished-product reveal. Photography supplies the drama; typography and layout carry the story without animation.
+A sophisticated, cinematic, minimalist editorial presentation. The preserved Phase 1 still campaign includes: packaging, geometric chocolate, caramel break, liquid transition, finished-product reveal. Photography supplies the drama; typography and layout carry the story without animation.
 
 ## Color tokens
 
@@ -38,7 +38,7 @@ Respect reduced-motion preferences. No animation is required or implemented in P
 
 ## Future media components
 
-Keep CinematicVideo, CinematicOverlay, and playback controls separate. Source selection belongs in typed media configuration. No video component or watermark overlay is implemented in Phase 1. StaticHero's media slot can later be replaced while preserving the independent semantic content.
+Keep CinematicVideo, CinematicOverlay, and playback controls separate. Source selection belongs in typed media configuration. Phase 2 implements those components in StaticHero's media slot while preserving independent semantic content; Phase 1 originally reserved the slot without playback.
 
 ## Implemented composition and responsive rules
 
@@ -70,3 +70,19 @@ Scores: design 7.8, usability 8.0, creativity 7.0, content 8.0, weighted overall
 Top problems found and fixed: tablet hero source under-resolution; overly numerous small type sizes; footer overflow at 200% text. Full desktop/mobile pages, desktop/tablet/mobile fold and page sheets, and individual responsive captures were inspected. A visual inspector reports 0 failures and one name-only-title warning; the warning is manually rejected because the visible 18px description explicitly says dark chocolate with caramel and roasted almonds. The approved palette and explicitly deferred motion/video checks are documented exceptions, not hidden implementation failures.
 
 Limitations: the two packaging source artworks differ; their continuity is a source-asset decision preserved here. Static art direction intentionally lacks the later film/motion layer. Native zoom UI and non-Chrome engines remain outside the completed browser coverage.
+
+## Phase 2 cinematic hero
+
+The film is a landscape composition, not a portrait crop. A full-height espresso stage contains the entire 1248:704 rectangle. Desktop places restrained editorial copy over the darker left field; tablet/mobile move the copy above the landscape film and controls below it. Extreme wide screens retain espresso side space rather than stretching. This deliberately favors product preservation over `object-fit: cover`.
+
+The same rectangle holds the poster, native film, final still and independent CinematicOverlay. Edge treatment combines a top-left radial espresso fade and a lower espresso fade reaching full opacity in the bottom 10%; integrated KAI branding sits in the lower right. It covers the two observed source marks within the user-reported authorization while leaving central packaging, chocolate geometry and caramel visible. It does not alter either source or encoded pixels. Any replacement export must receive a fresh framing/overlay review.
+
+The readable heading, product description and exploration link remain static HTML. Desktop copy is slightly smaller than Phase 1 so the packaging and caramel bridge remain dominant. Playback control has a 44px minimum target, visible focus, explicit Play/Pause/Replay labels, and a dark backing for contrast over changing film highlights. It occupies the upper-right stage on desktop and a reserved row below the film on tablet/mobile; it never overlaps the integrated film signature.
+
+The 400ms readiness fade is the only new transition. Reduced motion removes video sources and transition; no essential content depends on motion or JavaScript. Poster and video reserve the same geometry, preventing a playback-triggered layout shift. The final still matches the source's last composition; no automatic looping or sound.
+
+Visual review: real Chrome captures at 320/390/768/1024/1440/1920px, plus film sequences at 0/5/10/15/20 seconds for 390/768/1440px. Initial control/signature overlap and weak edge concealment were corrected after screenshot review. Instrument Serif/Manrope assets and OFL notices are unchanged. Physical device/browser-specific codec and playback policies remain a verification limit.
+
+Phase 2 inspector exceptions: `gradient` is explicitly authorized by the user's cinematic-overlay requirement, not decorative styling; `palette-claude` reflects the mandated espresso/copper palette; `still-page` preserves the Phase 2 boundary against scroll animations. The title remains immediately visible static HTML; removing pointer-event passthrough from the content restored selection/hit-testing while elevating the playback control independently. Decorative KAI branding was enlarged and moved to the page gutter after the mobile edge-text finding. The full static product description remains visible beside the proper-name headline.
+
+Final Phase 2 render assessment (author review, not an external award): design 8, usability 8, creativity 7, content 8; weighted 7.8/10. Strongest feature: the product's faceted geometry and caramel opening carry a continuous photographic campaign, with film becoming a distinct first chapter. Remaining trade-offs: tablet copy/media can extend beyond a single viewport; ten measured fluid text sizes are retained from the established editorial hierarchy; some campaign copy is conventional. The one live interaction is a controllable play-once film, supplemented by native chapter navigation. Neither measured warning indicates hidden content or overflow in the executed browser checks.

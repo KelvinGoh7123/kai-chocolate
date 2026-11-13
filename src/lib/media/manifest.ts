@@ -1,3 +1,4 @@
+import videoDerivatives from './video-derivatives.json' with { type: 'json' };
 import imageDerivatives from './image-derivatives.json' with { type: 'json' };
 
 /** Original metadata only. These filenames are never imports, public URLs, or build inputs. */
@@ -174,7 +175,7 @@ export const mediaManifest = [
       dimensions: { width: 1248, height: 704 },
       durationSeconds: 20.184,
     },
-    intendedUse: 'Future cinematic fullscreen hero, muted and played once; no playback in Phase 1.',
+    intendedUse: 'Cinematic hero, muted and played once, with static poster and final frame.',
     futureDerivativeNames: [
       'kai-midnight-desktop.mp4',
       'kai-midnight-mobile.mp4',
@@ -258,3 +259,6 @@ export function imageAttributes(image: ProductImageKey, base: string) {
     height: largest.height,
   };
 }
+
+/** Approved delivery copies only; publication rights remain a deployment gate. */
+export const cinematicFilm = videoDerivatives;

@@ -1,0 +1,78 @@
+{
+  "desktop": {
+    "src": "/media/video/kai-midnight-desktop.mp4",
+    "width": 1248,
+    "height": 704,
+    "bytes": 7618528,
+    "sha256": "22C54A1A9808D19D1E5FBF5E908FA30C5F088C1D74BC410CA3C05569A5C06CFB",
+    "duration": 20.208333,
+    "encoding": [
+      "-map",
+      "0:v:0",
+      "-an",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "fps=24,scale=1248:704:flags=lanczos",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      "22",
+      "-profile:v",
+      "main",
+      "-level:v",
+      "3.1",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart"
+    ]
+  },
+  "mobile": {
+    "src": "/media/video/kai-midnight-mobile.mp4",
+    "width": 936,
+    "height": 528,
+    "bytes": 3800719,
+    "sha256": "0DC94832893BCD2337737B907E7ED8D3CB83F8491846FBF203124C1F222F1A2F",
+    "duration": 20.208333,
+    "encoding": [
+      "-map",
+      "0:v:0",
+      "-an",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "fps=24,scale=936:528:flags=lanczos",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      "23",
+      "-profile:v",
+      "main",
+      "-level:v",
+      "3.1",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart"
+    ]
+  },
+  "poster": {
+    "src": "/media/video/kai-film-poster.webp",
+    "width": 1248,
+    "height": 704,
+    "bytes": 53438,
+    "sha256": "279EA648D13313D48DEDF12381949C05527220282D44985EC3E4CE239E3985B2"
+  },
+  "final": {
+    "src": "/media/video/kai-film-final.webp",
+    "width": 1248,
+    "height": 704,
+    "bytes": 90954,
+    "sha256": "CD73A42224F0FE289DAEE64A6B0E0975EC4956E955F3809545D87DDB533D7FBE"
+  }
+}

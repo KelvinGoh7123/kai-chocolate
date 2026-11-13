@@ -1,5 +1,24 @@
 # Project implementation plan
 
+## Phase 2 — Cinematic hero (approved 2026-11-13)
+
+Goal: replace only the hero media presentation with a modular native-video experience. Preserve all Phase 1 chapters, fonts, static HTML and original media. No audio, player library, GSAP or deployment.
+
+Git preflight passed: clean Phase 1 branch at 9999f515fe7fc8f822ce95e6b99c80fdf0d2edae; main was an ancestor and was fast-forwarded without a merge commit. Phase 2 branch starts at that commit.
+
+Design: landscape film inside a full-height espresso stage; preserve its entire composition at portrait/tablet ratios. Keep editorial typography outside the film on mobile. Overlay edge gradients and small KAI branding inside the actual film rectangle, separately from playback. Poster and final-frame stills share the film geometry. Use a restrained 400ms readiness fade only; reduced motion has no source attached.
+
+Completed implementation sequence (verification evidence in PROJECT_STATUS.md):
+
+- Verify originals; download/checksum a portable FFmpeg build from the official-linked provider into ignored artifacts. No global install or PATH edits.
+- Encode separate desktop/mobile H.264, 24fps, yuv420p, fast-start files. Extract poster/final images; visually compare source/outputs before selecting quality settings. Record exact commands, sizes, hashes and provenance.
+- Add targeted playback-policy tests before implementation. Isolate user intent from visibility suspension; reject stale asynchronous play results. Mount video only after motion/support/visibility checks. Keep no-JavaScript still and accessible play/pause/replay.
+- Extend exact-hash publication allowlist and typed public manifest. Keep source metadata private and Suno excluded.
+- Verify unit/check/lint/format, both production bases and static output, real Chrome playback/failure/accessibility/responsive scenarios and screenshots. Review visuals and request independent code review; correct material findings.
+- Update five project documents and engineering scope, inspect staged diff and whitespace, verify all seven source hashes, commit locally on Phase 2. Do not merge back to main.
+
+## Archived Phase 1 plan
+
 ## Phase 1 — Static campaign (approved 2026-11-13)
 
 **Goal:** Develop a complete, responsive photographic campaign for Midnight Caramel on the existing verified stack; no video, overlays, GSAP, deployment, or new framework.

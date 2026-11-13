@@ -113,6 +113,21 @@ describe('public output boundary', () => {
     expect(inspect(directory).status).toBe(0);
   });
 
+  it('accepts an exact approved video delivery copy, but rejects replacement bytes', () => {
+    const directory = outputFixture();
+    mkdirSync(join(directory, 'media/video'), { recursive: true });
+    const destination = join(directory, 'media/video/kai-midnight-mobile.mp4');
+    copyFileSync(
+      fileURLToPath(new URL('../../static/media/video/kai-midnight-mobile.mp4', import.meta.url)),
+      destination,
+    );
+    expect(inspect(directory).status).toBe(0);
+    writeFileSync(destination, 'unapproved replacement video');
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Unapproved or changed public media');
+  });
+
   it('rejects changed bytes under an approved derivative filename', () => {
     const directory = outputFixture();
     mkdirSync(join(directory, 'media/images'), { recursive: true });

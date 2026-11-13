@@ -129,3 +129,29 @@ The favicon is a small original SVG rendering of the established K wordmark on e
 Hero and signature reuse the same packaging derivative set. All other photographs appear once. Mobile packaging crops remove empty background rather than logos; whole-bar, break, liquid and final compositions preserve the full source frame. Wide heroes contain the frame, and portrait/tablet hero source hints account for cover scaling to preserve sharpness.
 
 Dreamina and Suno status is unchanged. No MP4/MP3, video/audio derivative, player, watermark-concealing overlay, or stock photograph is included.
+
+## Phase 2 approved delivery copies
+
+All seven audited originals remain private and unchanged. The following four derivatives are deliberate local application build inputs, not independent publication-rights clearance. Exact SHA-256, dimensions, bytes and encoding flags are centralized in `src/lib/media/video-derivatives.json`, which the output checker uses as an exact-hash allowlist.
+
+- `static/media/video/kai-midnight-desktop.mp4`: 1248 × 704, 7,618,528 bytes; silent H.264 Main, level 3.1, yuv420p, CFR 24 fps, 485 frames, 20.208333s. CRF 22.
+- `static/media/video/kai-midnight-mobile.mp4`: 936 × 528, 3,800,719 bytes; same codec/profile/pixel format/frame rate/duration; CRF 23.
+- `static/media/video/kai-film-poster.webp`: 1248 × 704, 53,438 bytes; first source frame, WebP quality 86.
+- `static/media/video/kai-film-final.webp`: 1248 × 704, 90,954 bytes; source frame extracted 0.1s before end, WebP quality 86.
+
+Total delivery copies: 11,563,639 bytes. A viewport requests one MP4, not both; reduced-motion, unsupported and no-JavaScript sessions request no MP4. The first-frame still is always available. No soundtrack or audio derivative is included.
+
+Tool: `ffmpeg version 9.0.2-essentials_build-www.gyan.dev`, portable ZIP from https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip. Provider linked by https://ffmpeg.org/download.html. Download verified against the provider's SHA-256: `60F467265B1E312373DBCD92200C2618A74850F98D3D078E94296BB3FA2047BA`. This verifies archive integrity against that provider, not an independent upstream signature. No global network, system PATH or package configuration was changed. Tools/archive remain ignored and outside public output.
+
+Exact video transform, applied to the private source (the script supplies literal filenames safely):
+
+```text
+ffmpeg -i SOURCE -map 0:v:0 -an -map_metadata -1 -vf fps=24,scale=1248:704:flags=lanczos -c:v libx264 -preset slow -crf 22 -profile:v main -level:v 3.1 -pix_fmt yuv420p -movflags +faststart DESKTOP
+ffmpeg -i SOURCE -map 0:v:0 -an -map_metadata -1 -vf fps=24,scale=936:528:flags=lanczos -c:v libx264 -preset slow -crf 23 -profile:v main -level:v 3.1 -pix_fmt yuv420p -movflags +faststart MOBILE
+ffmpeg -i SOURCE -frames:v 1 -c:v libwebp -quality 86 POSTER
+ffmpeg -sseof -0.1 -i SOURCE -frames:v 1 -c:v libwebp -quality 86 FINAL
+```
+
+The 24fps conversion rounds duration to 485/24 seconds. Both files have `moov` at byte 32, before `mdat` (desktop 6521, mobile 6709). ffprobe verified one H.264 video stream and no audio; full-frame contact sheets and rendered 0/5/10/15/20s samples were visually reviewed. Initial CRF20/22 copies were 10.08/4.37MB; the reviewed final CRF22/23 copies meet the suggested ranges without visible loss of key caramel/packaging detail in sampled captures. This is visual assessment, not a claim of mathematically lossless compression.
+
+The encoding process does not crop, mask or remove watermarks: both video copies and extracted stills retain their source pixels. Concealment is performed only by the separately replaceable CSS presentation layer under user-confirmed authorization. No license document has been supplied; publication verification remains open. Suno free-plan audio remains excluded from the website and production output.

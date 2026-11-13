@@ -1,18 +1,9 @@
 <script lang="ts">
-  import ProductImage from './ProductImage.svelte';
+  import CinematicVideo from './CinematicVideo.svelte';
 </script>
 
 <section id="hero" class="hero" aria-labelledby="hero-title">
-  <!-- Phase 2 may replace only this media slot; content is readable independently. -->
-  <div class="hero-media">
-    <ProductImage
-      image="packaging"
-      sizes="(max-width: 700px) 180vw, (min-aspect-ratio: 2/1) 90vw, max(100vw, calc((100svh - 6.25rem) * 1.777))"
-      priority
-      fit="cover"
-      wideContain
-    />
-  </div>
+  <div class="hero-media"><CinematicVideo /></div>
   <div class="hero-content frame">
     <div class="hero-copy">
       <h1 id="hero-title">Midnight<br />Caramel</h1>
@@ -35,13 +26,13 @@
   .hero-media {
     position: absolute;
     inset: 0;
-    z-index: -2;
+    z-index: auto;
   }
   .hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: 1;
     background: linear-gradient(
       90deg,
       rgb(22 10 7 / 0.88),
@@ -51,17 +42,19 @@
     pointer-events: none;
   }
   .hero-content {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
+    justify-content: flex-end;
     padding-block: 4rem 2.25rem;
   }
   .hero-copy {
-    max-width: 48%;
+    max-width: 43%;
   }
   h1 {
-    font-size: clamp(6rem, 10.8vw, 12rem);
+    font-size: clamp(4.5rem, 6.5vw, 7rem);
     line-height: 0.87;
     letter-spacing: -0.035em;
   }
@@ -75,6 +68,7 @@
     font-size: 1.125rem;
   }
   .explore {
+    pointer-events: auto;
     display: flex;
     gap: 1.5rem;
     align-items: center;
@@ -95,7 +89,7 @@
       font-size: 5rem;
     }
   }
-  @media (max-width: 700px) {
+  @media (max-width: 1000px) {
     .hero {
       display: flex;
       flex-direction: column;
@@ -108,6 +102,7 @@
       display: contents;
     }
     .hero-copy {
+      pointer-events: auto;
       order: 0;
       max-width: none;
       padding: 2.5rem var(--gutter) 1rem;
@@ -132,7 +127,9 @@
       z-index: 0;
       margin-top: 0.75rem;
       width: 100%;
-      aspect-ratio: 1.12;
+      aspect-ratio: 1248 / 704;
+      padding-bottom: 3.5rem;
+      box-sizing: content-box;
     }
     .explore {
       order: 2;

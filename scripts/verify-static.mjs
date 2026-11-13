@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizeBasePath } from '../src/lib/config/base-path.js';
 import { mediaManifest } from '../src/lib/media/manifest.ts';
 import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
+import videoDerivatives from '../src/lib/media/video-derivatives.json' with { type: 'json' };
 import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
 
 const root = process.argv[3]
@@ -25,6 +26,7 @@ const originalHashes = new Set(mediaManifest.map((asset) => asset.original.sha25
 const approvedImages = new Map(
   Object.values(imageDerivatives)
     .flat()
+    .concat(Object.values(videoDerivatives))
     .map((image) => [image.src.slice(1), image.sha256]),
 );
 let files = 0;
@@ -122,5 +124,5 @@ for (const match of html.matchAll(/srcset="([^"]+)"/g)) {
 }
 assert(referencesChecked > 0, 'No generated application assets were verified.');
 console.log(
-  `Static output verified: ${files} files, ${referencesChecked} asset references, base ${base || '/'}, only approved images/fonts and no original/private media.`,
+  `Static output verified: ${files} files, ${referencesChecked} asset references, base ${base || '/'}, only exact approved images/video/fonts and no original/private media.`,
 );

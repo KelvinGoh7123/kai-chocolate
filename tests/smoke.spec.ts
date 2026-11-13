@@ -21,6 +21,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
     });
     page.on('request', (request) => requests.push(request.url()));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     await expect(page).toHaveTitle('KAI Chocolate — Midnight Caramel');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('MidnightCaramel');
@@ -50,12 +51,6 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         .poll(() => breakImage.evaluate((el) => (el as HTMLImageElement).currentSrc))
         .toMatch(new RegExp(`-${width === 320 ? 480 : 1672}\\.webp$`));
     }
-    if (width === 768) {
-      const heroImage = page.locator('#hero img');
-      await expect
-        .poll(() => heroImage.evaluate((el) => (el as HTMLImageElement).currentSrc))
-        .toMatch(/-1672\.webp$/);
-    }
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded();
       await expect
@@ -66,10 +61,11 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         )
         .toBe(true);
       expect(await image.getAttribute('alt')).toBeTruthy();
-      expect(await image.getAttribute('srcset')).toContain('480w');
+      if (!(await image.getAttribute('class'))?.includes('poster'))
+        expect(await image.getAttribute('srcset')).toContain('480w');
       expect(
         await image.evaluate((el) => new URL((el as HTMLImageElement).currentSrc).pathname),
-      ).toContain(new URL(baseURL!).pathname + 'media/images/');
+      ).toContain(new URL(baseURL!).pathname + 'media/');
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
