@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import { normalizeBasePath } from './src/lib/config/base-path.js';
 
 export default defineConfig({
+  build: { rolldownOptions: { output: { comments: { legal: true } } } },
   plugins: [
     tailwindcss(),
     sveltekit({

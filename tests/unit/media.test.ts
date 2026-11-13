@@ -93,6 +93,14 @@ describe('public output boundary', () => {
     },
   );
 
+  it('rejects bundled GSAP code without its upstream notices', () => {
+    const directory = outputFixture();
+    writeFileSync(join(directory, '_app/app.js'), 'const _gsap = {};');
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Missing GSAP license notices');
+  });
+
   it('rejects a private soundtrack file even when its filename was changed', () => {
     const directory = outputFixture();
     writeFileSync(join(directory, 'renamed.mp3'), 'synthetic test fixture, not original media');

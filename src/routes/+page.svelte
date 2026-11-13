@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cinematicMotion } from '../lib/motion/action';
   import SiteHeader from '../lib/components/SiteHeader.svelte';
   import StaticHero from '../lib/components/StaticHero.svelte';
   import Signature from '../lib/components/sections/Signature.svelte';
@@ -26,13 +27,21 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<SiteHeader />
-<main id="main" tabindex="-1">
-  <StaticHero />
-  <Signature />
-  <Geometry />
-  <PerfectBreak />
-  <LiquidIndulgence />
-  <FinalReveal />
-</main>
-<SiteFooter />
+<div class="campaign" use:cinematicMotion>
+  <SiteHeader />
+  <main id="main" tabindex="-1">
+    <StaticHero />
+    <Signature />
+    <Geometry />
+    <PerfectBreak />
+    <LiquidIndulgence />
+    <FinalReveal />
+  </main>
+  <SiteFooter />
+</div>
+
+<style>
+  .campaign {
+    display: contents;
+  }
+</style>

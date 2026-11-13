@@ -94,6 +94,17 @@ async function inspect(directory) {
       );
       if (['.html', '.css', '.js', '.json'].includes(extname(path))) {
         const content = bytes.toString('utf8');
+        if (extname(path) === '.js' && /\b_gsap\b/.test(content)) {
+          assert(
+            ['GSAP', 'ScrollTrigger', 'Observer'].every((name) =>
+              content.includes(`* ${name} 3.15.1`),
+            ) &&
+              content.includes('@license Copyright 2008-2026, GreenSock.') &&
+              content.includes('https://gsap.com/standard-license'),
+            `Missing GSAP license notices: ${publishedPath}`,
+          );
+        }
+
         assert(
           !/data:\s*(?:audio|video|image)\//i.test(content),
           `Inline media in ${relative(root, path)}`,
