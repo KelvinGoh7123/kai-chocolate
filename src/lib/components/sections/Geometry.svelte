@@ -3,47 +3,67 @@
 </script>
 
 <section id="geometry" class="geometry chapter" aria-labelledby="geometry-title">
-  <div class="geometry-copy frame">
-    <h2 id="geometry-title">The geometry</h2>
-    <p>Faceted dark chocolate, defined by light.</p>
+  <div class="geometry-layout frame">
+    <div class="geometry-copy">
+      <h2 id="geometry-title">The geometry</h2>
+      <p>Faceted dark chocolate, defined by light.</p>
+    </div>
+    <figure class="geometry-image">
+      <div class="geometry-window">
+        <ProductImage image="whole" sizes="(max-width: 895px) 100vw, 65vw" fit="cover" />
+      </div>
+      <figcaption>Before the break.</figcaption>
+    </figure>
   </div>
-  <figure class="geometry-image frame">
-    <ProductImage image="whole" sizes="90vw" />
-    <figcaption>Before the break.</figcaption>
-  </figure>
 </section>
 
 <style>
   .geometry {
+    container-type: inline-size;
     padding-top: 0;
   }
-  .geometry-copy {
+  .geometry-layout {
     display: grid;
-    grid-template-columns: 7fr 3fr;
-    gap: 8%;
-    align-items: end;
+    gap: 2.5rem;
+    align-items: center;
   }
   .geometry-copy p {
-    max-width: 32ch;
+    margin-top: 1.5rem;
+    max-width: 26ch;
   }
-  .geometry-image {
-    margin-top: 4rem;
+  .geometry-window {
+    aspect-ratio: 1672 / 941;
   }
   figcaption {
     font-size: 1rem;
     margin-top: 1.25rem;
   }
-  @media (max-width: 700px) {
-    .geometry-copy {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+  @container (max-width: 43.75rem) {
     .geometry-image {
-      margin-top: 2.5rem;
-      padding-inline: 0;
+      margin-inline: calc(-1 * var(--gutter));
     }
     figcaption {
       padding-inline: var(--gutter);
+    }
+  }
+  @container (min-width: 56rem) {
+    .geometry-layout {
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: 5cqi;
+    }
+    .geometry-image {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .geometry-copy {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    h2 {
+      max-width: 8ch;
+    }
+    .geometry-window {
+      aspect-ratio: 2.15;
     }
   }
 </style>

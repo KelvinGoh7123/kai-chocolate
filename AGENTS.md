@@ -2,8 +2,8 @@
 
 ## Scope and authorization
 
-- Work in focused, explicitly approved implementation phases. Current authorization is Phase 3.5B.1 hero responsiveness, editorial storytelling and small evidenced Perfect Break refinements only.
-- Preserve all video components/playback policy, original and delivery media bytes, fonts, palette, seven sections, GSAP foundation and static/base-path behavior. No video replacement, re-encoding, playback changes, audio, footer redesign, major final-reveal changes, new interactions, deployment or later phases. Add no developer/technology content to the brand website.
+- Work in focused, explicitly approved implementation phases. Current authorization is Phase 3.5B.2 art direction: Perfect Break, Geometry and final reveal; secondary Signature/Liquid refinements only when supported by browser evidence.
+- Preserve all video components/playback policy, original and delivery media bytes, fonts, palette, seven sections, GSAP foundation and static/base-path behavior. No video replacement, re-encoding, playback changes, audio, hero/navigation/footer redesign, new dependencies, deployment or later phases. Keep section IDs and existing copy unless a demonstrated layout need warrants a concise revision. Add no developer/technology content to the brand website.
 - Use feature branches. Keep `main` stable; the initial documentation baseline is explicitly approved on `main`.
 - Do not create remotes, push, merge, rebase, delete branches, destructively reset, or deploy without explicit permission.
 - Implement directly in this project directory as requested; do not relocate the project into another worktree.
