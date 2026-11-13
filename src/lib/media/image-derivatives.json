@@ -1,0 +1,152 @@
+{
+  "master": [
+    {
+      "src": "/media/images/kai-master-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 22880,
+      "sha256": "36BA3ED0E3079C54677A1B4A8DEEF823DE4E7C02398895360AC700E985897C27"
+    },
+    {
+      "src": "/media/images/kai-master-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 56282,
+      "sha256": "A89661953C5711606D024A987367F4F83F5DCC22BEE511F3A3C69257A85F5E8D"
+    },
+    {
+      "src": "/media/images/kai-master-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 110556,
+      "sha256": "785C583A2826830B1CF2DC0DCB727C0C3F21DB5F2DF1BF073C8216DBFDDAEE8E"
+    },
+    {
+      "src": "/media/images/kai-master-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 177862,
+      "sha256": "D7F44D774C7A03D58407E5B10F990FAFE0EB83908017FB137D93BDF1BCF2E3C2"
+    }
+  ],
+  "packaging": [
+    {
+      "src": "/media/images/kai-packaging-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 11204,
+      "sha256": "6D420A265E74AF9C6E825D801CAC4CDB51663066775680F358C0395E5E12BFB3"
+    },
+    {
+      "src": "/media/images/kai-packaging-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 27364,
+      "sha256": "DA0651E4E7237C03DF2B9D9854370B7E2935809A5D7F8F81AD767274445785B0"
+    },
+    {
+      "src": "/media/images/kai-packaging-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 55688,
+      "sha256": "F0B80D8D509561A58491B468CCE7909F77FCDDC50F34EF397509D1BECD877344"
+    },
+    {
+      "src": "/media/images/kai-packaging-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 95710,
+      "sha256": "C0C52EEA28D89CB890D75E7C85AD502728F1BCA8D09A66A173A35A201537AC40"
+    }
+  ],
+  "whole": [
+    {
+      "src": "/media/images/kai-whole-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 20612,
+      "sha256": "4F7ACF2660FEEEFD092C7FCDB78CC776AF22C4A7228B992F5C34E0FACF77D7F6"
+    },
+    {
+      "src": "/media/images/kai-whole-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 47672,
+      "sha256": "3DDB0783E511DB3AB749C3CB07C5D76F4B48E08674D1648EA15420C0177FC023"
+    },
+    {
+      "src": "/media/images/kai-whole-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 87966,
+      "sha256": "89D95793C7B6744044B6DBB4296DBA87BB54ECA5A40B15CBA4C7D9A0E0F07DFA"
+    },
+    {
+      "src": "/media/images/kai-whole-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 137692,
+      "sha256": "664D47F9FF397287D81C0D9ACCA4EFCAF3C904C122FD187E7A8EDBB9F1D2AF4F"
+    }
+  ],
+  "break": [
+    {
+      "src": "/media/images/kai-break-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 27626,
+      "sha256": "837ECCDFF75C910C9304E0E3EE0249E15F80AE7B62DECBD9EAE525BE327DF9AC"
+    },
+    {
+      "src": "/media/images/kai-break-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 61448,
+      "sha256": "2F370307FA45CB88CAC41368FF0448D41653BC2CB34AC7B29136E4A6415C16E2"
+    },
+    {
+      "src": "/media/images/kai-break-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 111406,
+      "sha256": "BCA911A636477D8A85E8D53593036CBE210FE3DC950CF5D098820CEF4828C25F"
+    },
+    {
+      "src": "/media/images/kai-break-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 170504,
+      "sha256": "4D95E06027B90EDCC5C0C41CE96F671772063D4F6C387564A0755DF78EFE3B6C"
+    }
+  ],
+  "liquid": [
+    {
+      "src": "/media/images/kai-liquid-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 20064,
+      "sha256": "EF3B369CD11466E8275A0F9BEC87D099DB3E31673B5995F4DFE2A518080E08A2"
+    },
+    {
+      "src": "/media/images/kai-liquid-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 39946,
+      "sha256": "35C3FB8982299852640977B3A52CF50A12DD25ADC7F0A4A3B96612C14D54B9E4"
+    },
+    {
+      "src": "/media/images/kai-liquid-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 67174,
+      "sha256": "6C01D4DDE82F0C86F2A5D35B1136F1D1448E165D508EEB4FC1A880A994C6AA4B"
+    },
+    {
+      "src": "/media/images/kai-liquid-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 99510,
+      "sha256": "B4722911400B4D8EEFCFDBBB40FD88BC15022C1548BE1EB1FB3F88BDF49E3640"
+    }
+  ]
+}

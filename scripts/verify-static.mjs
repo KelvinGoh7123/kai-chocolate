@@ -5,13 +5,16 @@ import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeBasePath } from '../src/lib/config/base-path.js';
 import { mediaManifest } from '../src/lib/media/manifest.ts';
+import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
+import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
 
 const root = process.argv[3]
   ? resolve(process.argv[3])
   : fileURLToPath(new URL('../build/', import.meta.url));
 const base = normalizeBasePath(process.argv[2] ?? process.env.BASE_PATH);
 const html = await readFile(join(root, 'index.html'), 'utf8');
-assert.match(html, /<h1[^>]*>Midnight Caramel<\/h1>/);
+const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
+assert.match(heading.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), /Midnight\s+Caramel/);
 assert.match(html, /<title>KAI Chocolate — Midnight Caramel<\/title>/);
 assert.match(html, /Crafted for the Moment\./);
 assert.doesNotMatch(html, /<(?:video|audio)\b/i);
@@ -19,7 +22,28 @@ assert.equal((await stat(join(root, '.nojekyll'))).isFile(), true);
 
 /** @type {Set<string>} */
 const originalHashes = new Set(mediaManifest.map((asset) => asset.original.sha256));
+const approvedImages = new Map(
+  Object.values(imageDerivatives)
+    .flat()
+    .map((image) => [image.src.slice(1), image.sha256]),
+);
 let files = 0;
+let referencesChecked = 0;
+/** @param {string | undefined} reference @param {string} documentPath */
+async function verifyReference(reference, documentPath = 'index.html', allowExternal = false) {
+  if (!reference || reference.startsWith('#')) return;
+  if (allowExternal && /^https?:/.test(reference)) return;
+  assert(!/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference), `Nonlocal resource: ${reference}`);
+  const url = new URL(reference, `https://static.invalid${base}/${documentPath}`);
+  assert(
+    !base || url.pathname.startsWith(`${base}/`),
+    `Reference escapes deployment base: ${reference}`,
+  );
+  const localPath = decodeURIComponent(url.pathname.slice(base.length)).replace(/^\//, '');
+  const target = join(root, localPath || 'index.html');
+  assert((await stat(target)).isFile(), `Missing generated asset: ${reference}`);
+  referencesChecked++;
+}
 /** @param {string} directory */
 async function inspect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -27,15 +51,41 @@ async function inspect(directory) {
     if (entry.isDirectory()) await inspect(path);
     else {
       files++;
-      assert(
-        !/\.(?:png|jpe?g|webp|avif|mp4|mp3|webm|woff2?|mov)$/i.test(entry.name),
-        `Unapproved Phase 0 media: ${path}`,
-      );
       const bytes = await readFile(path);
-      assert(
-        !originalHashes.has(createHash('sha256').update(bytes).digest('hex').toUpperCase()),
-        `Original bytes published: ${path}`,
+      const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
+      const publishedPath = relative(root, path).replaceAll('\\', '/');
+      const approvedImage = approvedImages.get(publishedPath) === sha256;
+      const approvedFont = fontAssets.find(
+        (font) =>
+          publishedPath.startsWith('_app/immutable/assets/') &&
+          entry.name.startsWith(font.filename.replace('.woff2', '.')) &&
+          entry.name.endsWith('.woff2') &&
+          font.sha256 === sha256,
       );
+      const ordinaryBuildFile =
+        publishedPath === 'index.html' ||
+        publishedPath === '.nojekyll' ||
+        publishedPath === 'favicon.svg' ||
+        /^fonts\/(?:instrumentserif|manrope)-OFL\.txt$/.test(publishedPath) ||
+        /^_app\/.*\.(?:js|css|json)$/.test(publishedPath);
+      assert(
+        approvedImage || approvedFont || ordinaryBuildFile,
+        `Unapproved or changed public media: ${path}`,
+      );
+      if (approvedFont) {
+        let notice;
+        try {
+          notice = await readFile(join(root, approvedFont.licenseFile));
+        } catch {
+          assert.fail(`Missing or changed OFL notice: ${approvedFont.licenseFile}`);
+        }
+        assert(
+          createHash('sha256').update(notice).digest('hex').toUpperCase() ===
+            approvedFont.licenseSha256,
+          `Missing or changed OFL notice: ${approvedFont.licenseFile}`,
+        );
+      }
+      assert(!originalHashes.has(sha256), `Original bytes published: ${path}`);
       assert(
         !mediaManifest.some((asset) => asset.original.filename === entry.name),
         `Original filename published: ${path}`,
@@ -51,29 +101,26 @@ async function inspect(directory) {
             !content.includes(asset.original.filename),
             `Source media reference in ${relative(root, path)}`,
           );
+        if (extname(path) === '.css') {
+          for (const match of content.matchAll(/url\(["']?([^"')]+)["']?\)/g))
+            await verifyReference(match[1], publishedPath);
+        }
       }
     }
   }
 }
 await inspect(root);
 
-const references = [...html.matchAll(/(?:href|src)="([^"]+)"|import\("([^"]+)"\)/g)];
-let appAssets = 0;
-for (const match of references) {
-  const reference = match[1] ?? match[2];
-  if (!reference || reference.startsWith('#') || /^(?:https?:|data:)/.test(reference)) continue;
-  const url = new URL(reference, `https://static.invalid${base}/`);
-  assert(
-    !base || url.pathname.startsWith(`${base}/`),
-    `Reference escapes deployment base: ${reference}`,
-  );
-  const localPath = decodeURIComponent(url.pathname.slice(base.length)).replace(/^\//, '');
-  if (localPath.includes('_app/')) {
-    assert((await stat(join(root, localPath))).isFile(), `Missing generated asset: ${reference}`);
-    appAssets++;
-  }
+for (const tag of html.matchAll(/<([a-z]+)\b[^>]*>/gi)) {
+  for (const attribute of tag[0].matchAll(/(?:href|src)="([^"]+)"/g))
+    await verifyReference(attribute[1], 'index.html', tag[1] === 'a');
 }
-assert(appAssets > 0, 'No generated application assets were verified.');
+for (const match of html.matchAll(/import\("([^"]+)"\)/g)) await verifyReference(match[1]);
+for (const match of html.matchAll(/srcset="([^"]+)"/g)) {
+  for (const candidate of (match[1] ?? '').split(','))
+    await verifyReference(candidate.trim().split(/\s+/)[0]);
+}
+assert(referencesChecked > 0, 'No generated application assets were verified.');
 console.log(
-  `Static output verified: ${files} files, ${appAssets} asset references, base ${base || '/'}, no original/private media.`,
+  `Static output verified: ${files} files, ${referencesChecked} asset references, base ${base || '/'}, only approved images/fonts and no original/private media.`,
 );

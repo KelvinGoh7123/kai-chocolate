@@ -1,4 +1,41 @@
-# Phase 0 Foundation Implementation Plan
+# Project implementation plan
+
+## Phase 1 — Static campaign (approved 2026-11-13)
+
+**Goal:** Develop a complete, responsive photographic campaign for Midnight Caramel on the existing verified stack; no video, overlays, GSAP, deployment, or new framework.
+
+**Git preflight:** Clean `feat/phase-1-static-design` already exists at 17d6fea94c3d93d6242f1caed393d5e961c97b61 from the user's previous explicit handoff. main and the Phase 0 branch also point there. Reuse this correct branch rather than recreate it. Foundation tests 26/26 and original hashes 7/7 matched before changes.
+
+**Design:** KAI's faceted bar, opening caramel bridge, and liquid wave become an editorial sequence of differently scaled photographic compositions. Predominantly espresso with a cocoa texture chapter, cream reading text, copper accents, Instrument Serif display and Manrope body. The single live interaction is navigation through the implemented chapters. No animation or invented commerce.
+
+Direction reference: `uneven-photographs`, seed 1920725742. Adapt the dealt three-print hero to the explicitly required single-image full-viewport hero. Replace unsupported multi-frame galleries and pinned scenes with the five supplied photographs and static chapters; no stock imagery, shutter animation, or empty CTA. Keep asymmetrical placement and varied picture scales. The approved dark palette overrides the sheet's pale-ground suggestion.
+
+### Task A — Deliberate public assets and boundaries
+
+- [x] Verify branch/history, baseline tests, source hashes, existing stack, and image tooling.
+- [x] Inspect font licenses, styles and weights; test WOFF2 specimens at desktop/mobile before integration.
+- [x] Generate 480/800/1200/1672px WebP derivatives with installed Pillow, no upscaling or source writes. Record file sizes/dimensions/hashes in generated metadata.
+- [x] Integrate only the two reviewed Latin WOFF2 files and their OFL licenses, recording origin and hashes. Font binaries live under src/lib/assets/fonts for Vite's base-aware hashing; notices are in static/fonts. This avoids duplicate static/imported binaries. No unused italic or font package.
+- [x] Extend the central typed manifest with responsive image sources. Original records remain private; application imports only the public derivative definitions.
+- [x] Add failing output-policy tests for an approved derivative, a corrupted/unapproved derivative, responsive/base-path references and fonts; update verification to permit only exact approved public files while rejecting originals/audio/video/inline media.
+
+### Task B — Static visual composition
+
+Files: src/app.css, src/routes/+layout.svelte, src/routes/+page.svelte, src/lib/components/SiteHeader.svelte, StaticHero.svelte, ProductImage.svelte, SiteFooter.svelte, src/lib/components/sections/Signature.svelte, Geometry.svelte, PerfectBreak.svelte, LiquidIndulgence.svelte, FinalReveal.svelte.
+
+- [x] Build the full-viewport static hero, five distinct photographic chapters, and minimal portfolio footer.
+- [x] Use image srcset/sizes and intrinsic dimensions; preload only essential fonts and prioritize only the hero image. Keep every product logo and meaningful piece visible.
+- [x] Build mobile compositions explicitly; navigation stays visible without a menu script. All content and anchors remain usable without JavaScript.
+- [x] Use semantic h1/h2 structure, useful alt text, visible focus and reduced-motion-safe styling. Reserve separate hero media/content slots for future video without creating video code.
+
+### Task C — Verification, visual review and local commits
+
+- [x] Run check, lint, formatting, unit tests, original integrity, root and /kai-chocolate builds, static publication verification and Git whitespace checks.
+- [x] Browser-check 320/390/768/1024/1440/1920px, enlarged text, 200% text and zoom-equivalent reflow, keyboard anchors, fonts, images, console/HTTP errors, reduced motion and no-JavaScript reading. Capture and inspect screenshots, correcting material visual problems.
+- [x] Obtain an independent read-only review, resolve material findings, update all six project documents with evidence/limitations and inspect staged files.
+- [ ] Commit locally on the Phase 1 branch, leave main unchanged, recheck hashes and clean status, then stop.
+
+## Archived Phase 0 Foundation Implementation Plan
 
 **Goal:** Create a verified, minimal static SvelteKit application and protected local Git history without implementing the homepage.
 

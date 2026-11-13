@@ -4,7 +4,7 @@ Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment
 
 ## Intent
 
-A sophisticated, cinematic, minimalist editorial presentation. Product photography should carry the eventual story: geometric chocolate, caramel break, liquid transition, finished-product reveal. Phase 0 contains only a small application shell, not these finished sections.
+A sophisticated, cinematic, minimalist editorial presentation. Phase 1 now implements a still campaign: packaging, geometric chocolate, caramel break, liquid transition, finished-product reveal. Photography supplies the drama; typography and layout carry the story without animation.
 
 ## Color tokens
 
@@ -17,12 +17,16 @@ Calculated WCAG solid-color contrast: cream/espresso 15.86:1; copper/espresso 5.
 
 ## Typography strategy
 
-Phase 0 uses Georgia/Times serif display fallbacks and a system sans-serif reading stack, with no external font request or font binary. An editorial serif plus restrained sans-serif is the proposed long-term pairing. Open-license candidates require license inspection and browser suitability testing before any font assets are added; no candidate is approved merely by being listed here.
+Phase 1 selects **Instrument Serif** regular 400 for expressive editorial display and **Manrope** variable 400–600 for navigation/body text. The narrower serif supports two-line product headlines without crowding the photography; the sans keeps small reading/navigation text clear. Both actual WOFF2 files were tested in Chrome at desktop/mobile before integration. Georgia/Times and system sans remain graceful fallbacks, with a blocked-font regression check.
 
-Selected candidates: Cormorant Garamond for display and Manrope for reading. Their upstream license files were checked on 2026-11-12; both state SIL Open Font License 1.1. Keep the copyright notice and license alongside any later redistributed files. Suitability testing of these actual fonts is deferred; Phase 0 tests the system fallbacks only and adds no font assets.
+This supersedes the Phase 0 Cormorant candidate after visual comparison with the Phase 1 proposal. Instrument Serif has normal and italic styles at weight 400; only normal is needed and downloaded. Manrope's upstream variable normal face supports 200–800, and this English-language campaign requests only 400–600. It has no italic face in the inspected upstream metadata. No synthetic bold/italic is used (`font-synthesis: none`). Latin subsets and `font-display: swap` keep the font payload to 45,160 bytes. The two essential font files are preloaded; no unused styles or weights are downloaded.
 
-- Cormorant license: https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/OFL.txt
+- Instrument Serif license: https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt
+- Instrument Serif metadata: https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/METADATA.pb
 - Manrope license: https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt
+- Manrope metadata: https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/METADATA.pb
+
+Both actual licenses were rechecked on 2026-11-13 and state SIL Open Font License 1.1. Their complete copyright/license notices ship in `static/fonts/`; no license text is replaced with an invented summary. Exact font download URLs, byte sizes, SHA-256 and notice hashes are in font-assets.json. Font binaries live in src/lib/assets/fonts so Vite can emit one hashed, base-aware copy, avoiding duplicate static/imported copies.
 
 Use fluid display sizing, 16px minimum body size, comfortable line height, and bounded reading measures. Reserve uppercase tracking for the existing brand wordmark, not long passages.
 
@@ -30,8 +34,39 @@ Use fluid display sizing, 16px minimum body size, comfortable line height, and b
 
 Use shared responsive gutters, a bounded content width, generous spacing, semantic landmarks, one clear h1, visible keyboard focus, and comfortable touch targets. Preserve content at 320px widths and browser zoom. Avoid storefront navigation, product cards, checkout controls, decorative motion, and preloader gates.
 
-Respect reduced-motion preferences. No animation is required or implemented in Phase 0. Future GSAP work must be a client-only enhancement with cleanup and static readable fallbacks.
+Respect reduced-motion preferences. No animation is required or implemented in Phase 1. Native anchor navigation, visible focus, and all images/text work without JavaScript. Future GSAP work must be a client-only enhancement with cleanup and static readable fallbacks.
 
 ## Future media components
 
-Keep CinematicVideo, CinematicOverlay, and playback controls separate. Source selection belongs in typed media configuration. No video component or overlay is implemented in Phase 0.
+Keep CinematicVideo, CinematicOverlay, and playback controls separate. Source selection belongs in typed media configuration. No video component or watermark overlay is implemented in Phase 1. StaticHero's media slot can later be replaced while preserving the independent semantic content.
+
+## Implemented composition and responsive rules
+
+- Hero: large two-line name, product description and tagline, packaging photograph, and a real chapter link. A neutral espresso text-legibility scrim affects only the still's empty left background; it is not a watermark-concealing overlay. At mobile widths the text and image are separate, without a scrim. Wide landscapes contain the image to preserve the package; portrait/tablet srcset hints account for cover scaling rather than selecting a blurry 800px source.
+- Signature: text at left, offset portrait-style packaging at right; mobile image is deliberately right aligned. Crops remove empty source background, not the label or packaging.
+- Geometry: wide, intact bar beneath an asymmetric heading/note row.
+- Perfect break: full-width cross-section first, heading and short copy beneath. No pieces are cropped away.
+- Liquid: cocoa field, landscape image left and text right; mobile places the heading before the full wave photograph.
+- Final reveal: the one centered typographic pause followed by the intact ensemble image. Footer carries clear portfolio context and real anchors only.
+
+Shared gutters scale from 20px, with chapter spacing 80–176px. Body text is 18px on desktop and 16px on mobile; utility text stays at least 16px. Display, chapter heading, lead, body and utility roles plus the separate wordmark role produce six measured sizes. The header never depends on a collapsing script menu. Footer columns and brand sizing reflow at 200% text without horizontal overflow.
+
+## Visual review record
+
+Direction reference: Photographs at uneven sizes, seed 1920725742. The prescribed multi-print hero, unsupported gallery frames, pale ground and shutter/pinned motion were adapted to the user's single-image full-viewport hero, five actual source photographs, approved dark palette and static-only phase. No external images were used. The geometric surface becoming caramel and then a liquid wave is the campaign device; navigation through those photographic chapters is the live interaction.
+
+ROUND 1
+
+Seen in one second: copper packaging and the Midnight Caramel name.
+
+Idea: the rigid facets open into caramel and flowing chocolate before returning to the complete product.
+
+Live thing: native navigation through the campaign chapters.
+
+Layout words: hero=immersive / signature=offset portrait / geometry=wide study / break=full-bleed close-up / liquid=reversed split / reveal=centered ensemble / footer=identity and anchors.
+
+Scores: design 7.8, usability 8.0, creativity 7.0, content 8.0, weighted overall 7.7 (author assessment, not an external award).
+
+Top problems found and fixed: tablet hero source under-resolution; overly numerous small type sizes; footer overflow at 200% text. Full desktop/mobile pages, desktop/tablet/mobile fold and page sheets, and individual responsive captures were inspected. A visual inspector reports 0 failures and one name-only-title warning; the warning is manually rejected because the visible 18px description explicitly says dark chocolate with caramel and roasted almonds. The approved palette and explicitly deferred motion/video checks are documented exceptions, not hidden implementation failures.
+
+Limitations: the two packaging source artworks differ; their continuity is a source-asset decision preserved here. Static art direction intentionally lacks the later film/motion layer. Native zoom UI and non-Chrome engines remain outside the completed browser coverage.

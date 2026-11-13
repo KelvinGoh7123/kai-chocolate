@@ -1,0 +1,28 @@
+[
+  {
+    "family": "Instrument Serif",
+    "filename": "instrument-serif-latin-400.woff2",
+    "url": "https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "bytes": 21032,
+    "sha256": "5EB09B5AC0E28B67C2F041C8BA6D244604CA0C0980D65912AB2D47FED84DDC31",
+    "weight": "400",
+    "style": "normal",
+    "subset": "latin",
+    "license": "OFL-1.1",
+    "licenseFile": "fonts/instrumentserif-OFL.txt",
+    "licenseSha256": "129ED7618959716959F2941FDD5B49E0AD6E6C1D78726761786A00253D865521"
+  },
+  {
+    "family": "Manrope",
+    "filename": "manrope-latin-variable.woff2",
+    "url": "https://fonts.gstatic.com/l/font?kit=xn7KYHE41ni1AdIRqAuZuw1Bx9mbZk79FI3O0Ugp5H3HH7ex10yFoFRh&skey=c397ded15edc0853&v=v23",
+    "bytes": 24128,
+    "sha256": "9F2C247555605140C2E2824EAF0389AE310775C0CD35EB25EE0960BF462819A0",
+    "weight": "400 600",
+    "style": "normal",
+    "subset": "latin",
+    "license": "OFL-1.1",
+    "licenseFile": "fonts/manrope-OFL.txt",
+    "licenseSha256": "58172E0C0FAC2CDA8A37B348164BB55E44B0E69051E557E92B1D3F6910141F7B"
+  }
+]

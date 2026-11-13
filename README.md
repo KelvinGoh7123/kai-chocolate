@@ -6,7 +6,7 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-Phase 0 application foundation is implemented on `feat/phase-0-foundation`. The route is a minimal branded placeholder, with no product storytelling, video playback, audio, overlays, or animation. Original assets stay unchanged and private at the project root.
+Phase 1 implements a complete static photographic campaign on `feat/phase-1-static-design`: a full-viewport hero, signature, geometry, break, liquid, final reveal, and portfolio footer. Original assets stay unchanged and private at the project root. Video/audio playback, watermark overlays, GSAP, and deployment remain deferred.
 
 ## Foundation
 
@@ -39,7 +39,7 @@ git diff --check
 git diff --cached --check
 ```
 
-`pnpm format` formats project text. `pnpm preview` previews the latest production build. Unit tests do not require original media. `verify:assets` deliberately fails if an original is missing or changed; do not run it as a prerequisite in a source-only CI clone. `verify:static` rejects media files, original hashes/names, and inline image/audio/video data URLs in the Phase 0 output. An optional second script argument supplies an alternate output directory for fixtures.
+`pnpm format` formats project text. `pnpm preview` previews the latest production build. Unit tests and builds do not require original media. `verify:assets` deliberately fails if an original is missing or changed; do not run it as a prerequisite in a source-only CI clone. `verify:static` accepts only deliberate build artifacts and exact approved image/font bytes, requires the fonts' OFL notices, resolves image src/srcset and CSS font references under the selected base, and rejects original hashes/names, unapproved media formats, remote resources and inline media data URLs. An optional second script argument supplies an alternate output directory for fixtures.
 
 Playwright uses an already-installed Google Chrome (`channel: chrome`), so no browser download was needed here. Browser coverage is a smoke check, not a full cross-browser audit. On a machine without Chrome, install an approved browser or deliberately adjust this configuration. Screenshots, traces, and results are ignored by Git.
 
@@ -75,21 +75,53 @@ project root
     build-pages.mjs
     verify-originals.mjs
     verify-static.mjs
+    optimize-images.py
+    test_optimize_images.py
   src/
     app.css, app.d.ts, app.html
     lib/config/base-path.js
     lib/media/manifest.ts
+    lib/media/image-derivatives.json, font-assets.json
+    lib/assets/fonts/ [two reviewed WOFF2 files]
+    lib/components/ [header, hero, responsive image, footer]
+    lib/components/sections/ [signature, geometry, break, liquid, reveal]
     routes/+layout.svelte, +layout.ts, +page.svelte
   static/.nojekyll
+  static/favicon.svg
+  static/fonts/ [two OFL 1.1 notices]
+  static/media/images/ [twenty approved WebP derivatives]
   tests/
     smoke.spec.ts
     unit/base-path.test.ts
     unit/media.test.ts
+    unit/responsive-images.test.ts
   [seven untouched original media files, ignored]
   [node_modules/, .svelte-kit/, build/, test-results/, ignored]
 ```
 
-The typed manifest is metadata only and is not imported by the route. No derivative name in it implies that the file exists or is cleared for publication. Future video, overlay, and playback-control components remain separate planned responsibilities; none is implemented.
+The typed manifest has separate original-audit and public-derivative exports. Components use only public image definitions; original metadata is unused/tree-shaken from the browser bundle. Future video, overlay, and playback-control components remain separate planned responsibilities; none is implemented.
+
+## Phase 1 visual and media implementation
+
+The campaign follows the bar's geometry into caramel and liquid chocolate, ending with the original complete product composition. Espresso and cream carry the reading experience, with a cocoa chapter and restrained copper accents. Desktop and mobile compositions differ deliberately; the mobile hero places text above the image and keeps visible anchor navigation without a menu script.
+
+`src/lib/components/` contains SiteHeader, StaticHero, ProductImage and SiteFooter. `sections/` contains five individually composed chapters. ProductImage owns srcset/sizes, intrinsic dimensions, loading priority, alt text, focal position and the configurable base path. The hero has an independent media slot for a later cinematic component; no video code is present.
+
+Image definitions are centralized in `src/lib/media/manifest.ts`, with exact file metadata in image-derivatives.json and font-assets.json. Twenty WebPs (480/800/1200/1672px) occupy 1,449,166 bytes in `static/media/images`. The hero and signature reuse the same packaging set; no duplicated binary sets. The SVG favicon is authored from the existing K wordmark.
+
+Instrument Serif regular 400 and Manrope variable 400–600 are locally hosted Latin WOFF2 fonts, 45,160 bytes total. Both licenses were inspected, the actual files were browser-tested at desktop/mobile before integration, and their OFL 1.1 notices are published with the site. No Google Fonts request occurs at runtime. Georgia and system sans fallbacks remain available; actual font-failure rendering is tested. See DESIGN_SYSTEM.md for source links, licensing and typography decisions.
+
+Optional image maintenance uses the existing Python/Pillow environment, not a JavaScript runtime dependency:
+
+```powershell
+python scripts/optimize-images.py --check
+python scripts/test_optimize_images.py
+python scripts/optimize-images.py
+```
+
+The last command writes **only** approved derivative outputs and their JSON inventory after validating all five exact audited PNG names and SHA-256 hashes. It needs Pillow 12.3.0 with WebP support to reproduce the current encodings. The read-only preflight and source-protection tests use Python's standard library; app builds consume committed derivatives and need neither Python nor the originals. After deliberately regenerating images, inspect quality, inventory changes, public-output checks and all seven original hashes before committing.
+
+Responsive browser coverage includes 320/390/768/1024/1440/1920px, 125% and 200% text, reduced motion, no JavaScript, keyboard anchors, font failure, original-media exclusion, and actual narrow/tablet/desktop image selection. Half-width 512px reflow is checked as a zoom-equivalent layout; this is not a claim that every browser's native zoom UI was exercised. Browser coverage is Chrome, not a full Firefox/WebKit or physical-device audit.
 
 ## Media and rights
 

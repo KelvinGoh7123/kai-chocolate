@@ -98,6 +98,71 @@ describe('public output boundary', () => {
     writeFileSync(join(directory, 'renamed.mp3'), 'synthetic test fixture, not original media');
     const result = inspect(directory);
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain('Unapproved Phase 0 media');
+    expect(result.stderr).toContain('Unapproved or changed public media');
+  });
+
+  it('accepts an exact approved WebP derivative and its responsive reference', () => {
+    const directory = outputFixture(
+      '<img alt="KAI packaging" src="/media/images/kai-packaging-480.webp" srcset="/media/images/kai-packaging-480.webp 480w" width="480" height="270">',
+    );
+    mkdirSync(join(directory, 'media/images'), { recursive: true });
+    copyFileSync(
+      fileURLToPath(new URL('../../static/media/images/kai-packaging-480.webp', import.meta.url)),
+      join(directory, 'media/images/kai-packaging-480.webp'),
+    );
+    expect(inspect(directory).status).toBe(0);
+  });
+
+  it('rejects changed bytes under an approved derivative filename', () => {
+    const directory = outputFixture();
+    mkdirSync(join(directory, 'media/images'), { recursive: true });
+    writeFileSync(
+      join(directory, 'media/images/kai-packaging-480.webp'),
+      'corrupted derivative fixture',
+    );
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Unapproved or changed public media');
+  });
+
+  it.each(['gif', 'm4a', 'ogg', 'mkv'])('rejects an unapproved %s file', (extension) => {
+    const directory = outputFixture();
+    writeFileSync(join(directory, `private.${extension}`), 'synthetic private media');
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Unapproved or changed public media');
+  });
+
+  it('rejects a remote image resource', () => {
+    const result = inspect(
+      outputFixture('<img alt="Unapproved" src="https://example.invalid/image.webp">'),
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Nonlocal resource');
+  });
+
+  it('rejects a remote CSS font resource', () => {
+    const directory = outputFixture('<link rel="stylesheet" href="./_app/app.css">');
+    writeFileSync(
+      join(directory, '_app/app.css'),
+      '@font-face{font-family:remote;src:url(https://example.invalid/font.woff2)}',
+    );
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Nonlocal resource');
+  });
+
+  it('requires the OFL notice when an approved font is published', () => {
+    const directory = outputFixture();
+    mkdirSync(join(directory, '_app/immutable/assets'), { recursive: true });
+    copyFileSync(
+      fileURLToPath(
+        new URL('../../src/lib/assets/fonts/instrument-serif-latin-400.woff2', import.meta.url),
+      ),
+      join(directory, '_app/immutable/assets/instrument-serif-latin-400.test.woff2'),
+    );
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Missing or changed OFL notice');
   });
 });

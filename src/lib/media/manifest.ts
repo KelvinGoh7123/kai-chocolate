@@ -1,4 +1,6 @@
-/** Metadata only. These filenames are never imports, public URLs, or build inputs. */
+import imageDerivatives from './image-derivatives.json' with { type: 'json' };
+
+/** Original metadata only. These filenames are never imports, public URLs, or build inputs. */
 export interface MediaAsset {
   readonly id: string;
   readonly kind: 'image' | 'video' | 'audio';
@@ -38,9 +40,9 @@ export const mediaManifest = [
     },
     intendedUse: 'Visual reference and final ensemble reveal.',
     futureDerivativeNames: [
-      'kai-master-640.webp',
-      'kai-master-960.webp',
-      'kai-master-1280.webp',
+      'kai-master-480.webp',
+      'kai-master-800.webp',
+      'kai-master-1200.webp',
       'kai-master-1672.webp',
     ],
     focalPosition: { desktop: '50% 50%', tablet: '50% 50%', mobile: '48% 50%' },
@@ -65,9 +67,9 @@ export const mediaManifest = [
     },
     intendedUse: 'Packaging introduction and candidate loading poster.',
     futureDerivativeNames: [
-      'kai-packaging-640.webp',
-      'kai-packaging-960.webp',
-      'kai-packaging-1280.webp',
+      'kai-packaging-480.webp',
+      'kai-packaging-800.webp',
+      'kai-packaging-1200.webp',
       'kai-packaging-1672.webp',
     ],
     focalPosition: { desktop: '62% 50%', tablet: '62% 50%', mobile: '64% 50%' },
@@ -92,9 +94,9 @@ export const mediaManifest = [
     },
     intendedUse: 'Geometric chocolate-bar study.',
     futureDerivativeNames: [
-      'kai-whole-640.webp',
-      'kai-whole-960.webp',
-      'kai-whole-1280.webp',
+      'kai-whole-480.webp',
+      'kai-whole-800.webp',
+      'kai-whole-1200.webp',
       'kai-whole-1672.webp',
     ],
     focalPosition: { desktop: '58% 60%', tablet: '58% 60%', mobile: '58% 60%' },
@@ -119,9 +121,9 @@ export const mediaManifest = [
     },
     intendedUse: 'Caramel and almond cross-section.',
     futureDerivativeNames: [
-      'kai-break-640.webp',
-      'kai-break-960.webp',
-      'kai-break-1280.webp',
+      'kai-break-480.webp',
+      'kai-break-800.webp',
+      'kai-break-1200.webp',
       'kai-break-1672.webp',
     ],
     focalPosition: { desktop: '50% 50%', tablet: '50% 50%', mobile: '52% 52%' },
@@ -146,9 +148,9 @@ export const mediaManifest = [
     },
     intendedUse: 'Liquid transition and chocolate texture.',
     futureDerivativeNames: [
-      'kai-liquid-640.webp',
-      'kai-liquid-960.webp',
-      'kai-liquid-1280.webp',
+      'kai-liquid-480.webp',
+      'kai-liquid-800.webp',
+      'kai-liquid-1200.webp',
       'kai-liquid-1672.webp',
     ],
     focalPosition: { desktop: '58% 50%', tablet: '60% 50%', mobile: '62% 50%' },
@@ -172,7 +174,7 @@ export const mediaManifest = [
       dimensions: { width: 1248, height: 704 },
       durationSeconds: 20.184,
     },
-    intendedUse: 'Future cinematic fullscreen hero, muted and played once; no playback in Phase 0.',
+    intendedUse: 'Future cinematic fullscreen hero, muted and played once; no playback in Phase 1.',
     futureDerivativeNames: [
       'kai-midnight-desktop.mp4',
       'kai-midnight-mobile.mp4',
@@ -214,3 +216,45 @@ export const mediaManifest = [
       'Stereo, 48kHz, VBR MPEG-1 Layer III. Do not request, preload, bundle, or copy into public assets.',
   },
 ] as const satisfies readonly MediaAsset[];
+
+/** Deliberate Phase 1 WebP derivatives. No original metadata is used by the route. */
+export const productImages = {
+  packaging: {
+    sources: imageDerivatives.packaging,
+    alt: 'Copper-lettered KAI Midnight Caramel packaging standing upright on a dark stone surface.',
+    focal: '63% 50%',
+  },
+  whole: {
+    sources: imageDerivatives.whole,
+    alt: 'An unwrapped dark chocolate bar with angular, faceted segments catching warm light.',
+    focal: '58% 60%',
+  },
+  break: {
+    sources: imageDerivatives.break,
+    alt: 'Two broken chocolate pieces reveal a bridge of caramel and roasted almonds inside.',
+    focal: '50% 50%',
+  },
+  liquid: {
+    sources: imageDerivatives.liquid,
+    alt: 'A curling wave of glossy liquid chocolate with suspended droplets.',
+    focal: '58% 50%',
+  },
+  master: {
+    sources: imageDerivatives.master,
+    alt: 'The complete KAI Midnight Caramel composition: packaging, geometric bar, caramel-filled pieces and almonds.',
+    focal: '50% 50%',
+  },
+} as const;
+
+export type ProductImageKey = keyof typeof productImages;
+
+export function imageAttributes(image: ProductImageKey, base: string) {
+  const sources = productImages[image].sources;
+  const largest = sources[sources.length - 1]!;
+  return {
+    src: `${base}${largest.src}`,
+    srcset: sources.map((source) => `${base}${source.src} ${source.width}w`).join(', '),
+    width: largest.width,
+    height: largest.height,
+  };
+}

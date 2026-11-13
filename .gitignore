@@ -51,3 +51,5 @@ Thumbs.db
 *.aiff
 *.bak
 *.tmp
+__pycache__/
+*.pyc

@@ -8,3 +8,5 @@
 *.webm binary
 *.mp3 binary
 *.woff2 binary
+# Preserve upstream OFL notices verbatim, including their single trailing space.
+static/fonts/*-OFL.txt whitespace=-blank-at-eol
