@@ -33,7 +33,7 @@ Files: src/app.css, src/routes/+layout.svelte, src/routes/+page.svelte, src/lib/
 - [x] Run check, lint, formatting, unit tests, original integrity, root and /kai-chocolate builds, static publication verification and Git whitespace checks.
 - [x] Browser-check 320/390/768/1024/1440/1920px, enlarged text, 200% text and zoom-equivalent reflow, keyboard anchors, fonts, images, console/HTTP errors, reduced motion and no-JavaScript reading. Capture and inspect screenshots, correcting material visual problems.
 - [x] Obtain an independent read-only review, resolve material findings, update all six project documents with evidence/limitations and inspect staged files.
-- [ ] Commit locally on the Phase 1 branch, leave main unchanged, recheck hashes and clean status, then stop.
+- [x] Commit implementation locally on the Phase 1 branch and leave main unchanged. Hashes rechecked; final clean-tree verification follows the documentation closeout. Stop at Phase 1.
 
 ## Archived Phase 0 Foundation Implementation Plan
 

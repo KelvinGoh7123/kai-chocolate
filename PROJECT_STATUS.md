@@ -1,8 +1,109 @@
 # Project status
 
-Updated: 2026-11-12 (Asia/Kuala_Lumpur).
+Updated: 2026-11-13 (Asia/Kuala_Lumpur).
 
-## Phase 0 ledger
+## Phase 1 — current ledger
+
+- User approved static visual storytelling only. Reused the clean `feat/phase-1-static-design` branch already created in the preceding authorized Git handoff, at 17d6fea94c3d93d6242f1caed393d5e961c97b61. main and feat/phase-0-foundation remain at that foundation HEAD; this phase does not merge or rewrite history.
+- Read all six project documents, inspected existing config/tests and ran the unchanged baseline suite: 26/26 tests passed. All seven original source hashes matched before implementation.
+- Implemented a still hero, five individually composed product chapters and minimal footer; navigation is native and all content works without JavaScript. The route imports only public derivative definitions from the central typed manifest. There is no video/audio element, playback, watermark overlay, GSAP, backend, store, payment action or deployment.
+- Ruling: replace the Phase 0 Cormorant font proposal with the user's Phase 1 Instrument Serif proposal after license/weight inspection and actual desktop/mobile font specimens. Instrument Serif 400 plus Manrope variable 400–600, Latin WOFF2, 45,160 bytes total. OFL 1.1 notices and exact font/notice hashes are retained. Georgia/system fallbacks are tested; unused italic is not downloaded.
+- Used existing Pillow 12.3.0/WebP support, with no added package or system dependency. Generated 20 WebPs at 480/800/1200/1672px, quality 88, method 6 and Lanczos resize: 1,449,166 bytes total. No source image, MP4 or MP3 was changed or copied into public assets. All actual derivative dimensions, sizes and SHA-256 hashes are in image-derivatives.json.
+- Image generator protection now validates all five exact audited PNG filenames/hashes before creating output directories or metadata. Changed and renamed synthetic fixture sources were observed failing before the fix, then passed the two source-protection regressions. `--check` verifies real sources without writing anything. App builds/tests consume committed derivatives and do not require the private originals or Python.
+- Independent review findings were addressed in one fix pass: tablet hero sources now account for cover scaling (768x900 selects 1672px, not 800px); publication checks permit only deliberate exact-hash media and known build paths, reject all unapproved formats/remote resource URLs/inline media, and require correct OFL notices. Seven targeted publication regressions were first observed failing, then passed.
+- Visual review corrected enlarged-text footer overflow, tablet image softness and excess small type sizes. All five requested widths plus 1920px are represented by actual Chrome screenshots. The inspector at 1440/768/390 reported 0 failures and one manually reviewed name-only-title warning: the visible 18px product description explicitly names dark chocolate, caramel and roasted almonds. Approved palette and static-only exceptions are documented in DESIGN_SYSTEM.md. No stock or generated product imagery was introduced.
+- A small code-authored K favicon fixes the browser's missing-icon request without adding an external logo or icon package.
+- Package versions and pnpm-lock.yaml are unchanged from the verified foundation. Original-source licensing statements are preserved; Phase 1 local-build permission applies only to the deliberate derivatives, not independent ownership clearance or deployment approval.
+
+## Phase 1 verification evidence
+
+- `pnpm test`: 37/37 tests passed in 3 files, including source preservation, exact public media, source-size prefixes, font notices and nonlocal-resource regressions.
+- `python scripts/test_optimize_images.py`: 2/2 source-protection tests passed using synthetic files in isolated temporary directories.
+- `python scripts/optimize-images.py --check`: five exact audited source names/hashes verified; no files written.
+- `pnpm check`: 0 errors and 0 warnings after implementation/review corrections.
+- Root production build and `pnpm verify:static`: passed, 42 files and 50 checked references, no original/private media. OFL notices accompany both fonts.
+- Final root `pnpm test:e2e`: 9/9 Chrome tests passed, including 320/390/768/1024/1440/1920px; actual 480px narrow/1672px tablet-cover/1672px wide source selection; missing-font fallback; keyboard anchors; no console/HTTP errors; no JavaScript/reduced motion; 20px/32px root text at 320/512/1024px.
+- GitHub Pages-prefixed production build and `pnpm verify:static /kai-chocolate`: passed, 42 files and 50 checked references. Final prefixed Chrome suite: 9/9 passed, including the same responsive, accessibility, font and actual image-selection checks as root.
+- Final `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test`, Python source-protection tests and `pnpm verify:assets` passed. All seven original hashes remain unchanged; package.json and pnpm-lock.yaml have no changes.
+- All root responsive captures are retained in ignored `artifacts/phase1-screenshots/`; frontend inspector fold/page sheets and logs are under ignored `.taste-skill/`. No test artifact will be committed.
+- Initial browser errors were investigated rather than suppressed: missing favicon; Playwright style injection in a JavaScript-disabled context (split into separate tests); and real 200% footer overflow (fixed). An early preview attempt started before an ongoing build finished and did not run tests; the completed root build was subsequently tested successfully. These attempts are not counted as passing tests.
+
+## Phase 1 remaining decisions and limits
+
+- Chrome coverage only, including simulated mobile widths; native browser zoom UI, physical devices, Firefox and WebKit are not claimed tested. Half-width 512px reflow and 200% text are tested separately.
+- The Latin font subsets suit the English campaign; expanding language/italic coverage needs a deliberate font review.
+- IMG-01/IMG-02 packaging artwork differs; preserve the supplied assets rather than silently editing branding. Public provenance/rights are not independently verified.
+- Dreamina watermark/presentation authorization stays user-confirmed; review publication and mobile safe regions in Phase 2. Suno remains private pending licensing review. FFmpeg is still unavailable on PATH and was not needed in this phase.
+- Phase 2 proposal: optimize separate video derivatives after tooling/rights checks, replace only StaticHero's media slot with a modular muted inline video, separate overlays and accessible pause control, poster/final-frame fallback, play-once state, and reduced-motion still-first behavior. No Phase 2 work is authorized by this record.
+- Implementation committed as `1f8cb0b3f6ff352bb0080df247d8c6cca0e0f348` after staged review and verification. This documentation closeout records the results. Final clean-tree verification follows its commit and is reported in chat. main remains 17d6fea94c3d93d6242f1caed393d5e961c97b61; no merge, remote, push or deployment occurred. Phase 1 is complete; Phase 2 has not started.
+- The protected image generator was rerun after review fixes and reproduced all 20 original derivative dimensions, sizes and hashes exactly. The production build was restored to `/`; final static output and original-media checks passed again.
+- Both upstream OFL notices contain one trailing-space line. They are preserved byte-for-byte, with a narrowly scoped .gitattributes blank-at-eol exception only for those notices; all remaining whitespace checks passed. No legal notice or font bytes were silently modified.
+
+## Phase 1 exact file changes
+
+39 added files and 15 modified files relative to the approved foundation; 73 tracked files total, including 22 deliberate WebP/WOFF2 binaries. package.json and pnpm-lock.yaml are unchanged. Generated builds, dependencies, test artifacts/screenshots, font specimens and all seven originals are excluded from Git; source tests are committed.
+
+### Added
+
+- `scripts/optimize-images.py`
+- `scripts/test_optimize_images.py`
+- `src/lib/assets/fonts/instrument-serif-latin-400.woff2`
+- `src/lib/assets/fonts/manrope-latin-variable.woff2`
+- `src/lib/components/ProductImage.svelte`
+- `src/lib/components/SiteFooter.svelte`
+- `src/lib/components/SiteHeader.svelte`
+- `src/lib/components/StaticHero.svelte`
+- `src/lib/components/sections/FinalReveal.svelte`
+- `src/lib/components/sections/Geometry.svelte`
+- `src/lib/components/sections/LiquidIndulgence.svelte`
+- `src/lib/components/sections/PerfectBreak.svelte`
+- `src/lib/components/sections/Signature.svelte`
+- `src/lib/media/font-assets.json`
+- `src/lib/media/image-derivatives.json`
+- `static/favicon.svg`
+- `static/fonts/instrumentserif-OFL.txt`
+- `static/fonts/manrope-OFL.txt`
+- `static/media/images/kai-break-1200.webp`
+- `static/media/images/kai-break-1672.webp`
+- `static/media/images/kai-break-480.webp`
+- `static/media/images/kai-break-800.webp`
+- `static/media/images/kai-liquid-1200.webp`
+- `static/media/images/kai-liquid-1672.webp`
+- `static/media/images/kai-liquid-480.webp`
+- `static/media/images/kai-liquid-800.webp`
+- `static/media/images/kai-master-1200.webp`
+- `static/media/images/kai-master-1672.webp`
+- `static/media/images/kai-master-480.webp`
+- `static/media/images/kai-master-800.webp`
+- `static/media/images/kai-packaging-1200.webp`
+- `static/media/images/kai-packaging-1672.webp`
+- `static/media/images/kai-packaging-480.webp`
+- `static/media/images/kai-packaging-800.webp`
+- `static/media/images/kai-whole-1200.webp`
+- `static/media/images/kai-whole-1672.webp`
+- `static/media/images/kai-whole-480.webp`
+- `static/media/images/kai-whole-800.webp`
+- `tests/unit/responsive-images.test.ts`
+
+### Modified
+
+- `.gitattributes`
+- `.gitignore`
+- `AGENTS.md`
+- `ASSET_INVENTORY.md`
+- `DESIGN_SYSTEM.md`
+- `PROJECT_PLAN.md`
+- `PROJECT_STATUS.md`
+- `README.md`
+- `scripts/verify-static.mjs`
+- `src/app.css`
+- `src/lib/media/manifest.ts`
+- `src/routes/+layout.svelte`
+- `src/routes/+page.svelte`
+- `tests/smoke.spec.ts`
+- `tests/unit/media.test.ts`
+
+## Archived Phase 0 ledger (historical state at completion)
 
 - Read-only audit reviewed; Phase 0 implementation approved.
 - Pre-implementation verification: exactly seven original files, no directories, no Git repository; all seven audited SHA-256 hashes matched.
@@ -66,6 +167,6 @@ Foundation also updated README.md, DESIGN_SYSTEM.md, ASSET_INVENTORY.md, PROJECT
 - Suno soundtrack publication remains unapproved and excluded from public builds.
 - Choose the actual GitHub Pages repository/base path and deployment workflow only when deployment is authorized.
 
-## Phase boundary
+## Archived Phase 0 boundary
 
 Phase 0 implementation and verification are complete. Keep `feat/phase-0-foundation` unmerged and preserve this working directory. The in-place branch and requested project documents were used as authorized; no extra worktree or workflow-artifact cleanup is required. Phase 1 proposal is limited to approving typography and static responsive art direction, then separately authorized image derivatives and image-led sections. Do not begin until instructed.
