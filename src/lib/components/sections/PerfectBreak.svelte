@@ -6,10 +6,7 @@
   <figure class="break-image"><ProductImage image="break" sizes="100vw" /></figure>
   <div class="break-copy frame">
     <h2 id="break-title">The perfect break</h2>
-    <p>
-      A dark chocolate shell opens to caramel and roasted almonds. A closer look at what lies
-      within.
-    </p>
+    <p>Beneath the dark chocolate shell: caramel and roasted almond pieces.</p>
   </div>
 </section>
 
@@ -22,7 +19,7 @@
     grid-template-columns: 7fr 3fr;
     gap: 8%;
     align-items: end;
-    padding-top: 3.5rem;
+    padding-top: 2.5rem;
   }
   h2 {
     max-width: 12ch;
@@ -34,7 +31,7 @@
     .break-copy {
       grid-template-columns: 1fr;
       gap: 1.5rem;
-      padding-top: 2rem;
+      padding-top: 1.5rem;
     }
     h2 {
       max-width: 10ch;

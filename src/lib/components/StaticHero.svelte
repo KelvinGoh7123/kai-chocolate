@@ -7,12 +7,16 @@
   <div class="hero-content frame">
     <div class="hero-copy">
       <h1 id="hero-title">Midnight<br />Caramel</h1>
-      <p class="hero-tagline">Crafted for the Moment.</p>
-      <p class="hero-description">
-        Dark chocolate with caramel<br class="desktop-break" /> & roasted almonds.
-      </p>
+      <div class="hero-message">
+        <p class="hero-tagline">Crafted for the Moment.</p>
+        <p class="hero-description">
+          Dark chocolate, caramel<br class="desktop-break" /> and roasted almond pieces.
+        </p>
+      </div>
     </div>
-    <a class="explore" href="#signature">Explore the chocolate <span aria-hidden="true">↓</span></a>
+    <a class="explore" href="#signature"
+      >Discover the details <span aria-hidden="true">&#8595;</span></a
+    >
   </div>
 </section>
 
@@ -55,7 +59,7 @@
   }
   h1 {
     font-size: clamp(4.5rem, 6.5vw, 7rem);
-    line-height: 0.87;
+    line-height: 0.9;
     letter-spacing: -0.035em;
   }
   .hero-tagline {
@@ -84,11 +88,6 @@
     text-decoration: underline;
     text-underline-offset: 0.35em;
   }
-  @media (min-width: 701px) and (max-width: 1000px) {
-    h1 {
-      font-size: 5rem;
-    }
-  }
   @media (max-width: 1000px) {
     .hero {
       display: flex;
@@ -106,10 +105,6 @@
       order: 0;
       max-width: none;
       padding: 2.5rem var(--gutter) 1rem;
-    }
-    h1 {
-      font-size: clamp(4.5rem, 19vw, 8rem);
-      line-height: 0.92;
     }
     .hero-tagline {
       margin-top: 1.75rem;
@@ -135,6 +130,26 @@
       order: 2;
       margin: 0.5rem var(--gutter) 1.25rem;
       justify-content: space-between;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 1000px) {
+    .hero-copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 2rem;
+      padding-block: 2rem 1rem;
+    }
+    h1,
+    .hero-message {
+      flex: 1 1 16rem;
+    }
+    .hero-tagline {
+      margin: 0;
+    }
+    .hero-description {
+      margin-top: 0.5rem;
+      max-width: 25ch;
     }
   }
 </style>

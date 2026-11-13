@@ -5,11 +5,7 @@
 <section id="signature" class="signature chapter frame" aria-labelledby="signature-title">
   <div class="signature-copy">
     <h2 id="signature-title">The signature</h2>
-    <p>
-      Midnight Caramel. A dark chocolate bar with caramel and roasted almonds, wrapped in the warmth
-      of copper.
-    </p>
-    <p class="quiet-note">A contrast, inside and out.</p>
+    <p>Copper lettering and espresso tones frame Midnight Caramel.</p>
   </div>
   <figure class="signature-image">
     <ProductImage image="packaging" sizes="(max-width: 700px) 160vw, 75vw" fit="cover" />
@@ -32,10 +28,6 @@
   p {
     margin-top: 2rem;
     max-width: 32ch;
-  }
-  .quiet-note {
-    color: var(--color-copper);
-    font-size: 1rem;
   }
   .signature-image {
     grid-column: 6 / 13;

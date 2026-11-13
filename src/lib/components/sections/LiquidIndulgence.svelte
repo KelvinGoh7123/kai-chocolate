@@ -5,11 +5,8 @@
 <section id="liquid" class="liquid chapter" aria-labelledby="liquid-title">
   <div class="liquid-layout frame">
     <div class="liquid-copy">
-      <h2 id="liquid-title">Liquid indulgence</h2>
-      <p>
-        A different expression of chocolate. Flowing contours and copper-lit highlights, held in a
-        single moment.
-      </p>
+      <h2 id="liquid-title">From form to flow</h2>
+      <p>Sharp facets give way to flowing chocolate.</p>
     </div>
     <figure class="liquid-image">
       <ProductImage image="liquid" sizes="(max-width: 700px) 100vw, 60vw" />

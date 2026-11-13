@@ -5,14 +5,11 @@
 <section id="geometry" class="geometry chapter" aria-labelledby="geometry-title">
   <div class="geometry-copy frame">
     <h2 id="geometry-title">The geometry</h2>
-    <p>
-      Angular planes catch the light. A faceted surface gives the chocolate its distinctive
-      silhouette.
-    </p>
+    <p>Faceted dark chocolate, defined by light.</p>
   </div>
   <figure class="geometry-image frame">
     <ProductImage image="whole" sizes="90vw" />
-    <figcaption>The surface, before the break.</figcaption>
+    <figcaption>Before the break.</figcaption>
   </figure>
 </section>
 

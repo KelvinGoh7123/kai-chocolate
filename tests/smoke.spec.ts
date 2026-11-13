@@ -4,7 +4,7 @@ const headings = [
   'The signature',
   'The geometry',
   'The perfect break',
-  'Liquid indulgence',
+  'From form to flow',
   'Crafted for the Moment.',
 ];
 

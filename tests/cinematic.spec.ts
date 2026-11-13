@@ -150,7 +150,7 @@ test('no JavaScript has a complete still hero and no film requests', async ({
   await page.goto(baseURL!);
   await expect(page.locator('.poster')).toBeVisible();
   await expect(page.locator('video, audio, button')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Explore the chocolate' }).click();
+  await page.getByRole('link', { name: 'Discover the details' }).click();
   await expect(page).toHaveURL(/#signature$/);
   expect(requests).toEqual([]);
   await context.close();
