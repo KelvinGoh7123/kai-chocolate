@@ -130,7 +130,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   }
 }
 
-test('geometry parallax does not clip the translated photograph at its frame edges', async ({
+test('geometry discovery settles without clipping the photograph at its frame edges', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -143,13 +143,8 @@ test('geometry parallax does not clip the translated photograph at its frame edg
     const top = section.getBoundingClientRect().top + scrollY;
     scrollTo(0, top - innerHeight + (innerHeight + section.offsetHeight) * 0.25);
   });
-  await expect
-    .poll(() =>
-      page
-        .locator('#geometry img')
-        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42),
-    )
-    .toBeGreaterThan(2);
+  await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
+  await expect(page.locator('#geometry img')).toHaveCSS('clip-path', 'none');
   const clipping = await page.locator('#geometry img').evaluate((image) => {
     const rect = image.getBoundingClientRect();
     const clipped: string[] = [];

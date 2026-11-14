@@ -79,9 +79,12 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test('new sensory notes remain static while established motion runs', async ({ page }) => {
+test('sensory notes restore static presentation through motion preference changes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'reduced');
   await page.locator('.sensory-notes').scrollIntoViewIfNeeded();
   for (const node of await page
     .locator('.sensory-notes, .sensory-note, .sensory-note dt, .sensory-note dd')
@@ -93,7 +96,17 @@ test('new sensory notes remain static while established motion runs', async ({ p
       })),
     ).toEqual({ opacity: '1', transform: 'none' });
   }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  for (const note of await page.locator('.sensory-note').all()) {
+    await note.scrollIntoViewIfNeeded();
+    await expect(note).toHaveAttribute('data-reveal', 'complete');
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'reduced');
+  for (const note of await page.locator('.sensory-note').all()) {
+    await expect(note).toHaveCSS('opacity', '1');
+    await expect(note).toHaveCSS('transform', 'none');
+  }
   await expect(page.getByRole('list', { name: 'Sensory notes' })).toBeVisible();
 });

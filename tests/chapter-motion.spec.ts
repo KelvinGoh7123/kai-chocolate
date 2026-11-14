@@ -1,0 +1,345 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+const manifest = JSON.parse(
+  readFileSync(
+    new URL('../.svelte-kit/output/client/.vite/manifest.json', import.meta.url),
+    'utf8',
+  ),
+) as Record<string, { file: string }>;
+const runtimeFile = manifest['src/lib/motion/runtime.ts']!.file;
+
+test('geometry discovery reveals its edge and clears its mask at rest', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page
+    .locator('.geometry-image')
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  await page.mouse.wheel(0, 600);
+  await expect
+    .poll(() => page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).clipPath))
+    .not.toBe('none');
+  await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
+  await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+});
+
+test('sensory list items reveal once as paired readable units', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page
+    .locator('.sensory-list')
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  await page.mouse.wheel(0, 600);
+  const notes = page.locator('.sensory-note');
+  await expect(notes.first()).toHaveAttribute('data-reveal', 'running');
+  for (const note of await notes.all())
+    await expect(note).toHaveAttribute('data-reveal', 'complete');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.sensory-list').scrollIntoViewIfNeeded();
+  for (const note of await notes.all()) await expect(note).toHaveCSS('opacity', '1');
+});
+
+for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+  test(`chapter motion settles and stays completed after reversal and resize ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await page.getByRole('button', { name: 'Pause film' }).click();
+    for (const selector of [
+      '.signature-image',
+      '.geometry-image',
+      '.break-image',
+      '.sensory-intro',
+      '.sensory-note',
+      '.reveal-image',
+    ]) {
+      for (const node of await page.locator(selector).all()) {
+        await node.evaluate((el) =>
+          scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.45),
+        );
+        await expect(node).toHaveAttribute('data-reveal', 'complete');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+      }
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('.sensory-list').scrollIntoViewIfNeeded();
+    await page.setViewportSize({ width: width <= 768 ? 1440 : 390, height: 600 });
+    for (const note of await page.locator('.sensory-note').all()) {
+      await expect(note).toHaveAttribute('data-reveal', 'complete');
+      await expect(note).toHaveCSS('opacity', '1');
+      expect(await note.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(
+        0,
+      );
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'reduced');
+    await expect(page.locator('[data-reveal]')).toHaveCount(0);
+    await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+    await expect(page.locator('video')).toHaveCount(0);
+    await expect(page.locator('.film')).toHaveAttribute('data-playback', 'static');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.getByRole('button', { name: 'Play film', exact: true })).toBeVisible();
+    await expect(page.locator('video')).toHaveCount(0);
+  });
+}
+
+test('sensory stagger has distinct starts while terms stay paired with descriptions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page
+    .locator('.sensory-list')
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  const recording = page.locator('.sensory-note').evaluateAll(
+    (elements) =>
+      new Promise<number[]>((resolve) => {
+        const start = performance.now();
+        const observed = elements.map(() => -1);
+        let initialTravel = 0;
+        const sample = () => {
+          const travel = elements.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+          initialTravel = Math.max(initialTravel, ...travel);
+          travel.forEach((value, index) => {
+            if (observed[index] === -1 && value > 0.01 && value < initialTravel - 0.2)
+              observed[index] = performance.now() - start;
+          });
+          if (performance.now() - start < 1400) requestAnimationFrame(sample);
+          else resolve(observed);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  await page.mouse.wheel(0, 600);
+  const starts = await recording;
+  expect(starts.every((time) => time >= 0)).toBe(true);
+  expect(starts[1]! - starts[0]!).toBeGreaterThan(20);
+  expect(starts[2]! - starts[1]!).toBeGreaterThan(20);
+  for (const note of await page.locator('.sensory-note').all()) {
+    await expect(note).toHaveAttribute('data-reveal', 'complete');
+    const pair = await note.evaluate((el) => [
+      getComputedStyle(el.querySelector('dt')!).transform,
+      getComputedStyle(el.querySelector('dd')!).transform,
+    ]);
+    expect(pair).toEqual(['none', 'none']);
+  }
+});
+
+test('enlarged mobile notes wait for their own viewport entry', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.route(baseURL!, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    expect(html).toContain('<head>');
+    await route.fulfill({
+      response,
+      body: html.replace('<head>', '<head><style>html{font-size:200%}</style>'),
+    });
+  });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  const notes = page.locator('.sensory-note');
+  await notes
+    .first()
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  await page.mouse.wheel(0, 230);
+  await expect(notes.first()).toHaveAttribute('data-reveal', 'complete');
+  expect((await notes.last().boundingBox())!.y).toBeGreaterThan(600);
+  await expect(notes.last()).toHaveAttribute('data-reveal', 'pending');
+  await expect(notes.last()).toHaveCSS('opacity', '1');
+  await expect(notes.last()).toHaveCSS('transform', 'none');
+  await notes.last().scrollIntoViewIfNeeded();
+  await expect(notes.last()).toHaveAttribute('data-reveal', 'complete');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('partial initialization failure restores content and removes pending state', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  const result = await page.evaluate(async (url) => {
+    const { mountMotion } = (await import(url)) as {
+      mountMotion: (root: HTMLElement) => () => void;
+    };
+    const fixture = document.createElement('div');
+    fixture.innerHTML =
+      document.querySelector('#signature')!.outerHTML +
+      document.querySelector('#geometry')!.outerHTML;
+    for (const node of fixture.querySelectorAll('[data-reveal]'))
+      node.removeAttribute('data-reveal');
+    document.body.append(fixture);
+    const query = fixture.querySelectorAll.bind(fixture);
+    fixture.querySelectorAll = ((selector: string) => {
+      if (selector === '.geometry-image') throw new Error('simulated setup failure');
+      return query(selector);
+    }) as typeof fixture.querySelectorAll;
+    let failed = false;
+    try {
+      mountMotion(fixture);
+    } catch {
+      failed = true;
+    }
+    const restored = Array.from(fixture.querySelectorAll<HTMLElement>('[style]')).every(
+      (el) => !el.style.transform && !el.style.opacity && !el.style.clipPath,
+    );
+    const pending = fixture.querySelectorAll('[data-reveal]').length;
+    fixture.remove();
+    return { failed, restored, pending };
+  }, new URL(runtimeFile, baseURL!).href);
+  expect(result).toEqual({ failed: true, restored: true, pending: 0 });
+});
+
+test('fast scrolling and repeated chapter navigation leave no partial reveals', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page.getByRole('button', { name: 'Pause film' }).click();
+  await page.mouse.wheel(0, 100000);
+  await page.waitForTimeout(1200);
+  await page.mouse.wheel(0, -100000);
+  await page.getByRole('link', { name: 'Geometry', exact: true }).first().click();
+  await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
+  await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+  await page.getByRole('link', { name: 'Back to top' }).click();
+  await page.getByRole('link', { name: 'The break', exact: true }).first().click();
+  for (const note of await page.locator('.sensory-note').all()) {
+    await note.scrollIntoViewIfNeeded();
+    await expect(note).toHaveAttribute('data-reveal', 'complete');
+    await expect(note).toHaveCSS('opacity', '1');
+  }
+  await expect(page.locator('.pin-spacer')).toHaveCount(0);
+  await expect(page.locator('.film')).toHaveAttribute('data-playback', 'paused');
+});
+
+test('repeated real mounts clean up masks, styles and callbacks after destroy', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  const result = await page.evaluate(async (url) => {
+    const { mountMotion } = (await import(url)) as {
+      mountMotion: (root: HTMLElement) => () => void;
+    };
+    const results: boolean[] = [];
+    for (let cycle = 0; cycle < 4; cycle++) {
+      const fixture = document.createElement('div');
+      fixture.innerHTML =
+        document.querySelector('#geometry')!.outerHTML +
+        document.querySelector('#break')!.outerHTML;
+      // Clone only markup; the fixture must not inherit active inline animation state.
+      for (const node of fixture.querySelectorAll<HTMLElement>('[style]')) {
+        node.style.removeProperty('transform');
+        node.style.removeProperty('opacity');
+        node.style.removeProperty('clip-path');
+      }
+      document.body.append(fixture);
+      const stop = mountMotion(fixture);
+      fixture.scrollIntoView();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      stop();
+      stop();
+      let writes = 0;
+      const observer = new MutationObserver((entries) => {
+        writes += entries.length;
+      });
+      observer.observe(fixture, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'data-reveal'],
+      });
+      window.dispatchEvent(new Event('resize'));
+      scrollBy(0, -120);
+      await new Promise((r) => setTimeout(r, 300));
+      const clean = Array.from(fixture.querySelectorAll<HTMLElement>('[style]')).every(
+        (el) => !el.style.transform && !el.style.opacity && !el.style.clipPath,
+      );
+      results.push(
+        clean &&
+          writes === 0 &&
+          fixture.querySelectorAll('[data-reveal]').length === 0 &&
+          !fixture.dataset.motion,
+      );
+      observer.disconnect();
+      fixture.remove();
+    }
+    return results;
+  }, new URL(runtimeFile, baseURL!).href);
+  expect(result).toEqual([true, true, true, true]);
+});
+
+test('stagger prepares delayed notes together before their movement begins', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page
+    .locator('.sensory-list')
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  const sample = page.locator('.sensory-note').evaluateAll(
+    (nodes) =>
+      new Promise<number[]>((resolve) => {
+        const read = () => {
+          if (nodes.every((node) => (node as HTMLElement).dataset.reveal === 'running'))
+            resolve(nodes.map((node) => Number(getComputedStyle(node).opacity)));
+          else requestAnimationFrame(read);
+        };
+        requestAnimationFrame(read);
+      }),
+  );
+  await page.mouse.wheel(0, 600);
+  const opacity = await sample;
+  expect(opacity.every((value) => value >= 0.75 && value < 1)).toBe(true);
+});
+
+for (const change of ['resize', 'reduce'] as const) {
+  test(`active Geometry mask restores immediately on ${change}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await page
+      .locator('.geometry-image')
+      .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+    await page.mouse.wheel(0, 600);
+    await expect
+      .poll(() =>
+        page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).clipPath),
+      )
+      .not.toBe('none');
+    if (change === 'resize') await page.setViewportSize({ width: 390, height: 600 });
+    else await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+    if (change === 'resize')
+      await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
+    else await expect(page.locator('[data-reveal]')).toHaveCount(0);
+  });
+}
+
+test('a pending sensory stagger reverts on reduced motion and never replays', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page
+    .locator('.sensory-list')
+    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator('.sensory-note').first()).toHaveAttribute('data-reveal', 'running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'reduced');
+  for (const note of await page.locator('.sensory-note').all()) {
+    await expect(note).toHaveCSS('opacity', '1');
+    await expect(note).toHaveCSS('transform', 'none');
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  for (const note of await page.locator('.sensory-note').all())
+    await expect(note).toHaveAttribute('data-reveal', 'complete');
+});

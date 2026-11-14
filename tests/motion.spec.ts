@@ -53,16 +53,25 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.locator('video').evaluate((el) => (el as HTMLVideoElement).currentTime),
     ).toBeCloseTo(pausedTime, 1);
     await page.locator('#geometry').scrollIntoViewIfNeeded();
-    const before = await page
+    await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
+    await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+    const geometryRest = await page
       .locator('.geometry-image img')
+      .evaluate((el) => getComputedStyle(el).transform);
+    await page.evaluate(() => scrollBy(0, 150));
+    expect(
+      await page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).transform),
+    ).toBe(geometryRest);
+    await page.locator('#liquid').scrollIntoViewIfNeeded();
+    const flowBefore = await page
+      .locator('.liquid-image img')
       .evaluate((el) => getComputedStyle(el).transform);
     await page.evaluate(() => scrollBy(0, 150));
     await expect
       .poll(() =>
-        page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).transform),
+        page.locator('.liquid-image img').evaluate((el) => getComputedStyle(el).transform),
       )
-      .not.toBe(before);
-    await page.locator('#liquid').scrollIntoViewIfNeeded();
+      .not.toBe(flowBefore);
     await page.screenshot({ path: info.outputPath(`motion-liquid-${width}.png`) });
     await page.reload();
     await expect(campaign).toHaveAttribute('data-motion', 'ready');
@@ -166,16 +175,18 @@ test('real GSAP context cleanup removes styles and remains inert on resize', asy
     const stop = mountMotion(fixture);
     fixture.scrollIntoView();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const animated = Boolean(fixture.querySelector('img')!.style.transform);
+    const animated = Boolean(
+      fixture.querySelector('img')!.style.transform || fixture.querySelector('img')!.style.clipPath,
+    );
     stop();
     stop();
     const restored = Array.from(fixture.querySelectorAll<HTMLElement>('[style]')).every(
-      (el) => !el.style.transform && !el.style.opacity,
+      (el) => !el.style.transform && !el.style.opacity && !el.style.clipPath,
     );
     window.dispatchEvent(new Event('resize'));
     await new Promise((resolve) => setTimeout(resolve, 300));
     const inert = Array.from(fixture.querySelectorAll<HTMLElement>('[style]')).every(
-      (el) => !el.style.transform && !el.style.opacity,
+      (el) => !el.style.transform && !el.style.opacity && !el.style.clipPath,
     );
     fixture.id = 'cleanup-fixture';
     return { animated, restored, inert };
