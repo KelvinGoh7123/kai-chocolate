@@ -1,5 +1,29 @@
 # Project implementation plan
 
+## Phase 3.6A — Sensory storytelling
+
+Spec: user's approved Phase 3.6A brief in this chat. Work in place on feat/phase-3-6a-sensory-storytelling. Verified clean baseline f10bc2f788f71dad0760f3e8b62186de6c65d51b; main d5a1086990c65658f44a6e478343d5da124ea98d unchanged; no remotes. Baseline 51 unit tests and seven original hashes pass. Reuse the established art direction, media, fonts, palette and all seven sections.
+
+Narrative: hero establishes anticipation/product identity; packaging introduces the midnight mood and copper contrast; facets encourage discovery before the snap; the break reveals texture and filling through a sensory portrait; liquid prolongs the moment; the existing ensemble/tagline closes the idea. Keep headings, navigation, hero, final and footer wording. Change only supporting copy in Signature/Geometry/PerfectBreak/Liquid. No ingredient, manufacturing or certification claims beyond established dark chocolate, caramel and roasted almonds.
+
+Design: extend the existing Break caption area into a wrapping editorial band. The primary sensory sentence sits beside a native ordered list, with Dark Cocoa/Caramel/Roasted Almond terms and descriptions. Explicitly label the profile imagined. Use decimal-leading-zero markers in copper and cream text; no cards/icons/new panel/section. Mobile uses compact label/description rows; sufficiently wide note containers use three columns. Make actual section-height growth attributable to useful content, not added spacers. Keep the full photograph/title overlay intact.
+
+Architecture: retain .break-copy h2/p selectors, but use semantic dt/dd inside the ordered notes so they do not accidentally inherit existing paragraph entrances. New .sensory-note hooks remain unanimated for Phase 3.6B. No motion/runtime/player/global CSS/media/package changes. Content is SSR HTML, with native list semantics and visible normal-flow fallbacks.
+
+- [x] Read current records/code and verify exact clean Git state; inspect Chrome/wheel scrolling and capture before images/section heights at all six required widths outside repo. Verify baseline unit tests/original hashes and create requested branch.
+- [x] Add meaningful content/list/reading-order/no-JS/200% text browser regressions; observe missing-note test fail against baseline.
+- [x] Implement four concise chapter paragraphs and the typed three-note list within Perfect Break. Preserve strong headings and protected components/assets. Inspect actual wrap/height/contrast at all six widths and short/enlarged-text layouts; refine only evidenced problems.
+- [x] Run check/lint/format/unit; root and prefixed production/static builds and full Chrome suites sequentially. Preserve all existing assertions/video tests. Check no incidental note animations, source/derivative hashes and zero diff in protected code/media/dependencies.
+- [x] Fresh-context read-only review; document copy before/after, narrative, height changes, browser evidence, licensing/audio deferral and Phase 3.6B recommendations. Inspect staged names/text/whitespace; separate focused local implementation/documentation commits. Clean tree; main unchanged, no merge/push/remote/deployment.
+
+Ruling: no extra approval interview is needed for the user's detailed approved editorial/content brief. Keep the existing photographic layouts; only the caption band must adapt to real new information. Numerical sequencing is an explicit content requirement, implemented as a real ordered list rather than decorative section numbering. No new animation is authorized.
+
+Ruling: the first fixed-column mobile note rows failed the320/390px enlarged-text regressions and visibly overlapped. Replace those rows with wrapping rem-based flex items so labels and descriptions stack naturally when required. Keep the same semantic list and all assertions. Initial1440px Break height is1106.39px versus1052.19px before: only54.20px additional height for the complete new sensory treatment.
+
+Verification ledger:51 unit tests;77 Chrome tests at root and 77 at /kai-chocolate; strengthened sensory suite8/8 at root; check/lint/format and both47-file/46-reference static builds passed. Seven original hashes and all delivery media unchanged. Inspector0 failures/3 reviewed warnings; final seven sheets reviewed. Independent review found no blocker and its optional overlap coverage was added. Exact copy, height changes, evidence and limitations are in PROJECT_STATUS.md. Retain local feature branch; focused implementation/documentation commits follow staged review.
+
+## Archived Phase 3.5B.2 plan
+
 ## Phase 3.5B.2 — Signature art direction
 
 Approved specification: the user's Phase 3.5B.2 brief in this chat. Execute in place on feat/phase-3-5b2-signature-art-direction, using the existing documented photographic direction (seed1920725742), not a new brand system. Baseline exactly322cbc6f0ab700ae7522cb1eb5ffaad6ad2f6fc5, clean; main d5a1086990c65658f44a6e478343d5da124ea98d, no remotes. Baseline51 unit tests and seven original hashes pass.

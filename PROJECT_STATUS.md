@@ -2,6 +2,71 @@
 
 Updated: 2026-11-14 (Asia/Kuala_Lumpur).
 
+## Phase 3.6A — luxury storytelling and sensory experience
+
+Preflight matched exactly: clean feat/phase-3-5b2-signature-art-direction at f10bc2f788f71dad0760f3e8b62186de6c65d51b, no remotes; main remains d5a1086990c65658f44a6e478343d5da124ea98d. Created feat/phase-3-6a-sensory-storytelling there. No merge, push, history rewrite, remote or deployment.
+
+Implementation commit: `c2fbc98c958d1f1b7bcb08ea94cfba69893f5c5f`. Documentation is a separate local commit; its final hash is reported in Git log and the handoff.
+
+Implemented a meaningful editorial layer within the existing seven sections, not a new gallery/layout overhaul. Hero retains anticipation and accurate ingredient identity; Signature introduces the midnight mood/copper contrast; Geometry makes the facets an invitation to discovery; Perfect Break names snap/caramel/almond texture and adds a compact sensory profile; Liquid invites the moment to linger; the unchanged ensemble/tagline concludes that invitation. Footer retains the fictional-brand/independent-portfolio disclosure. All established headings, captions and navigation labels remain unchanged.
+
+Exact wording changes (line breaks normalized):
+
+- Signature before: "Copper lettering and espresso tones frame Midnight Caramel."
+- Signature after: "Midnight Caramel begins in shadow. Copper lettering catches the light against espresso tones, offering a first glimpse of the contrast within."
+- Geometry before: "Faceted dark chocolate, defined by light."
+- Geometry after: "Light traces the ridges; shadow settles into the facets. A sculptural surface to explore, before the first snap breaks the stillness."
+- Perfect Break before: "Beneath the dark chocolate shell: caramel and roasted almond pieces."
+- Perfect Break after: "A delicate snap. A ribbon of golden caramel. The crunch of roasted almonds."
+- Liquid before: "Sharp facets give way to flowing chocolate."
+- Liquid after: "Glossy chocolate folds into sweeping curves. Warm highlights linger on the surface, letting the moment last a little longer."
+- New header/context: "Sensory notes" / "An imagined tasting profile."
+- New ordered notes: "01. Dark Cocoa" / "Deep, rich character."; "02. Caramel" / "Golden sweetness."; "03. Roasted Almond" / "A satisfying crunch."
+- Retained hero: "Midnight Caramel", "Crafted for the Moment.", "Dark chocolate, caramel and roasted almond pieces."; retained final: "Crafted for the Moment." and "KAI Chocolate — Midnight Caramel". Existing footer and "Before the break." caption remain verbatim.
+
+The notes are creative descriptors for a fictional product, not actual taste-test findings. Dark Cocoa describes the established dark chocolate; no additional ingredient, manufacturing process, certification, award or commercial claim was introduced. The imagined-profile qualifier is visible, not only documented.
+
+Presentation/architecture:
+
+The existing Break caption area becomes a wrapping editorial band. Its primary sentence sits beside a native ordered list on wide screens. Each list item contains a semantic term/description pair; decimal-leading-zero copper markers communicate sequence, cream carries reading text. Smaller containers use compact rows; rem-based flex items wrap to a stack when text needs more room. A 32rem note-container threshold gives sufficiently wide layouts three columns. No cards, icons, dividers, new color panels or major sections. Heading/primary-p/image relationships and every media source remain intact.
+
+A local readonly typed array supplies the three terms/descriptions. Semantic dt/dd and an inline context span deliberately avoid the existing .break-copy p animation selector. Browser checks confirm new containers/items/terms/descriptions stay opacity1/transform none while the existing runtime operates. No GSAP, scroll, playback, hero, final, footer, global CSS or dependency changes. The static .sensory-note hooks are preparation only; Phase 3.6B is not implemented.
+
+Actual responsive evidence:
+
+Chrome before/after captures at 320x740,390x844,768x1024,1024x768,1440x900 and1920x1080 show no horizontal overflow or page exceptions. Normal/enlarged text at600px height was also checked. At 1440px Break grows1052.19→1106.39px and at 1920px1339.94→1394.14px:54.20px additional height for all new sensory information. Signature/Geometry/Liquid retain their prior desktop heights. At1024px Break grows865.63→946.22px; at 768px650.16→825.42px; at 390px456.16→649.72px; at 320px472.78→823.13px. Narrow growth is genuine stacked content, not a spacer or fixed-height scene. New paragraphs fit the established bounded text measures; the images remain dominant.
+
+The first fixed-column mobile note layout visibly overlapped at200% text and failed320/390px regressions. Wrapping rem-based flex rows corrected it; the tests were retained and strengthened with term/description bounding-box overlap assertions. Enlarged text is allowed to expand vertically; existing long display headings can wrap within words at 320px rather than being clipped or silently reduced. Element screenshots can displace the pre-existing fixed skip-link; normal viewport behavior and existing keyboard checks remain the authority, as documented in Phase 3.5B.2.
+
+Verification:
+
+- Missing-note browser regression failed against baseline, then passed after implementation. First enlarged-text pass:2 failures/6 passes, exposing the mobile column issue. Corrected focused suite:8/8 passed, including the strengthened overlap assertions.
+- pnpm check:0 errors/0 warnings. pnpm lint, pnpm format:check and pnpm test passed;51 unit tests/5 files.
+- Root pnpm build and pnpm verify:static passed:47 files/46 references, approved media/font hashes and notices only. Full root Chrome suite:77/77 passed (runner reported 1.2m); focused final content suite8/8 passed in 12.5s. No existing tests were removed, weakened or skipped.
+- Prefixed pnpm build:pages and pnpm verify:static /kai-chocolate passed:47 files/46 references. Full prefixed Chrome suite:77/77 passed (runner reported 1.1m).
+- Coverage includes six-width native list semantics/heading structure,100%/200% text and600px-high no-JavaScript content, label/description separation, complete visible profile, no audio/video requests in disabled-playback contexts, static notes during motion, live reduced-motion changes, existing native scrolling/reversal/cleanup/loader failure and keyboard/navigation checks.
+- Existing video regressions actually execute muted inline autoplay, pause/resume/replay, full natural completion/final still, poster/autoplay-rejection/network/decoding/timeout fallbacks, visibility/user-intent protection and no-JS/reduced-motion avoidance. Regressions passed at both bases; all video components, policy and media bytes are unchanged.
+- Independent read-only review found no blocker. Its optional overlap-coverage suggestion was implemented and passed. No unsupported product assertion or accidental note animation was found.
+- Visual inspector:0 failures/3 reviewed warnings. Retain the mandated cream palette;13 measured fluid font sizes include the new small note-term role; the proper-name h1 has the explicit18px product description. Seven generated fold/page sheets were opened and reviewed. Reused existing photographic direction, seed1920725742; no new imagery/stock/font assets or direction redraw.
+- Original integrity:all seven exact audited names, sizes and SHA-256 hashes match. Static output verification enforces unchanged delivery media/font hashes. No original/private soundtrack enters the build. Protected paths have zero Git diff:static/, media metadata/policy, font binaries, motion runtime, hero/header/footer/final, video components, package/lock and global CSS.
+- Staged name/text and whitespace checks passed before local commits; only intentional source/tests/documentation are included.
+
+Build footprint:route JS17.91KB raw/7.10KB gzip versus the preceding Phase 3.5B.2 route16.74/6.57KB. Current page CSS10.06/2.61KB versus9.04/2.38KB. GSAP chunk remains116.02/45.61KB and media/font payloads are unchanged. No new network dependency or animation work was introduced. These are build measurements, not a controlled device/network performance benchmark.
+
+Exact modified files (ten):AGENTS.md; README.md; PROJECT_PLAN.md; PROJECT_STATUS.md; DESIGN_SYSTEM.md; src/lib/components/sections/Signature.svelte; src/lib/components/sections/Geometry.svelte; src/lib/components/sections/PerfectBreak.svelte; src/lib/components/sections/LiquidIndulgence.svelte; tests/sensory.spec.ts (new). ASSET_INVENTORY.md remains unchanged because identities, derivatives and rights status did not change.
+
+Evidence outside repository:
+
+<local evidence folder, not in Git>/kai-phase-36a/
+
+before/:four affected chapters at all six widths, full390/1440 and metrics.json. after/:matching chapters/full pages, enlarged-text Break captures and final metrics.json. inspector/:seven desktop/tablet/mobile fold/page sheets and report.json. Build/browser logs remain ignored under artifacts/; test traces/screenshots remain ignored under test-results/.
+
+Future Phase 3.6B recommendations only:consider a short once-only entrance for the sensory header and a restrained list-item stagger; animate each term/description as one unit, preserve full content before JavaScript, reuse existing context/matchMedia cleanup and completed-intent behavior, and disable movement under reduced motion. Coordinate chapter text/photo entrances without delaying reading or seeking/restarting the film. No new motion sequence is implemented now.
+
+Audio remains deferred; no MP3, audio element, toggle, playback logic or soundtrack dependency was added. Future optional music still requires explicit user interaction, separately approved video/audio coordination and finalized publication rights. Dreamina authorization remains user-reported/not independently verified; publication clearance remains open. Browser evidence is Chrome, not Safari/iOS/Firefox/physical devices or a formal screen-reader audit. No Phase 3.6B/4/5, merge, push, remote or deployment has begun.
+
+## Archived Phase 3.5B.2
+
 ## Phase 3.5B.2 — signature art direction
 
 Baseline verified exactly: clean feat/phase-3-5b-visual-editorial at322cbc6f0ab700ae7522cb1eb5ffaad6ad2f6fc5; main remains d5a1086990c65658f44a6e478343d5da124ea98d. Created feat/phase-3-5b2-signature-art-direction from that HEAD. No remote, merge, push, history rewrite or deployment.

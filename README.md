@@ -6,7 +6,7 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-Phase 3.5B.2 refines three photographic chapters on `feat/phase-3-5b2-signature-art-direction`: Perfect Break's title shares the empty upper-left photographic field on wide screens; Geometry becomes a shallow image-left study; the final tagline and intact ensemble share one wrapping composition. Small screens and enlarged text use normal-flow layouts. The established film, GSAP values, media bytes, copy, Signature/Liquid chapters and navigation remain intact. No audio, dependencies or deployment were added.
+Phase 3.6A adds a fuller sensory narrative on `feat/phase-3-6a-sensory-storytelling`: supporting copy connects packaging, facets, the caramel break and flowing chocolate. Perfect Break includes three numbered conceptual notes (Dark Cocoa, Caramel, Roasted Almond), explicitly labelled as an imagined tasting profile. The list is static semantic HTML, readable without JavaScript. Strong headings, hero copy, photographic layouts, video, final identity and disclosure remain intact. No audio, new animation, dependencies or deployment.
 
 Motion is an optional enhancement: `src/lib/motion/action.ts` loads a separate runtime only on the client when motion is allowed, and cancels safely if destroyed before import completes. `runtime.ts` scopes animations through `gsap.context` and `gsap.matchMedia`, reverts on destruction/preference changes and uses reduced travel at <=768px. Static HTML remains visible before load and if the module fails. Initial reduced motion requests neither GSAP runtime nor video. Existing `CinematicVideo`, `CinematicOverlay` and `VideoPlaybackControl` remain independent of scroll progress.
 
