@@ -6,7 +6,10 @@
   <div class="geometry-layout frame">
     <div class="geometry-copy">
       <h2 id="geometry-title">The geometry</h2>
-      <p>Faceted dark chocolate, defined by light.</p>
+      <p>
+        Light traces the ridges; shadow settles into the facets. A sculptural surface to explore,
+        before the first snap breaks the stillness.
+      </p>
     </div>
     <figure class="geometry-image">
       <div class="geometry-window">

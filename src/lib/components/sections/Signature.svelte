@@ -5,7 +5,10 @@
 <section id="signature" class="signature chapter frame" aria-labelledby="signature-title">
   <div class="signature-copy">
     <h2 id="signature-title">The signature</h2>
-    <p>Copper lettering and espresso tones frame Midnight Caramel.</p>
+    <p>
+      Midnight Caramel begins in shadow. Copper lettering catches the light against espresso tones,
+      offering a first glimpse of the contrast within.
+    </p>
   </div>
   <figure class="signature-image">
     <ProductImage image="packaging" sizes="(max-width: 700px) 160vw, 75vw" fit="cover" />

@@ -6,7 +6,10 @@
   <div class="liquid-layout frame">
     <div class="liquid-copy">
       <h2 id="liquid-title">From form to flow</h2>
-      <p>Sharp facets give way to flowing chocolate.</p>
+      <p>
+        Glossy chocolate folds into sweeping curves. Warm highlights linger on the surface, letting
+        the moment last a little longer.
+      </p>
     </div>
     <figure class="liquid-image">
       <ProductImage image="liquid" sizes="(max-width: 700px) 100vw, 60vw" />
