@@ -1,5 +1,39 @@
 # Project implementation plan
 
+## Phase 3.6B — Cinematic chapter motion
+
+Spec: user's approved Phase3.6B brief in this chat. Verified clean feat/phase-3-6a-sensory-storytelling at f8d64cb5dfb864d95bf8b1d97d9bbb37cb0e1f89, main d5a1086990c65658f44a6e478343d5da124ea98d unchanged; no remotes. Work in place on feat/phase-3-6b-cinematic-storytelling. Baseline51 unit tests/seven source hashes pass. All existing documents, selectors, actual styles and tests reviewed; unchanged historical media/license records remain authoritative.
+
+Focused motion review: existing per-node .75s text entrances are similar throughout; Signature photo moves8/18px and scales.99–1; Geometry drifts±3/8px; Break's.985–1 scroll scale is hard to perceive and has no sensory progression; notes are static; Liquid's±6/18px drift already suits the wave; final photo/text lack deliberate emphasis. Current native scrolling, once-only intent and static fallbacks work and must remain. Before Chrome recordings capture390/768/1440px with real wheel input, staged frames and timestamp maps, outside the repository. Existing verified portable FFmpeg only encodes screenshot evidence, never product assets.
+
+Storyboard / visual objective:
+
+- Hero: preserve opening, film, overlays, controls and playback without change. No scroll/video coupling.
+- Signature/identity: restrained but legible package lift/scale/exposure, heading and then supporting copy. Separate visibility gates respect the stacked mobile reading order rather than spending a reveal offscreen.
+- Geometry/discovery: replace the barely perceptible parallax with one short directional edge reveal; heading moves subtly in a complementary direction. Clear the mask at rest. Do not layer scrub and mask on the same picture or expose clipped moving edges.
+- Break/highest emphasis: short photo scale/lift/exposure, title emphasis, then sensory sentence/header and brief note entrances. Keep the complete caramel composition recognizable and all text readable. Notes animate as paired list-item units; individual visibility gates plus short indexed offsets create desktop stagger without animating offscreen mobile items.
+- Liquid/contrast: retain existing flowing-image drift and soft text movement. No loop or extra lighting layer.
+- Final/resolution: calm photo/title/identity entrances coordinated with their visible positions. Keep the complete ensemble and current compact resting composition. Footer static.
+
+Architecture: reuse client action, scoped context/matchMedia and WeakSet intent. Build finite paused timelines inside the media context; play only on viewport entry. No global CSS hiding. Partially readable starting states; skip/settle skipped or focused content; cleanup reverts masks/transforms/opacity and diagnostic state. Maximum sequences around1s, shorter travel on mobile. No dependencies, media, font, palette, copy or layout changes.
+
+- [x] Verify baseline/read records; actual Chrome motion review, source/unit preflight and matched before recordings; create requested branch.
+- [x] Add failing regressions for Geometry progression and once-only sensory sequence before runtime edits. Expand six-width/short-height/200%/fast/reverse/repeated-navigation/reduced-motion/failure/real cleanup coverage.
+- [x] Implement only scoped runtime choreography. Retire obsolete per-node/scrub effects rather than layering duplicates; preserve Liquid/hero. Adapt old assertions tied specifically to the removed Geometry scrub/static sensory requirement, replacing them with stronger progression/rest/cleanup checks.
+- [x] Inspect matched after recordings and timed frames on desktop/tablet/mobile. Remove weak effects; verify normal/fast scroll, chapter triggers, stable framing and masks fully cleared. Record local performance/cleanup observations without physical-device certification.
+- [x] Run check/lint/format/unit; both production/static builds and full Chrome suites sequentially; seven originals and all delivery hashes unchanged. No weakening/skipping video, no-JS or failure checks.
+- [x] One fresh-context read-only review; update README/STATUS/DESIGN/PLAN and current engineering scope, record evidence/risks/Phase3.6C recommendations. Inspect staged names/text/whitespace; separate local implementation/documentation commits and clean tree. No merge/push/remote/deployment/audio.
+
+Ruling: meaningful noticeability comes from distinct finite sequences, not longer pinned scenes or additional libraries. Per-element visibility gates avoid wasting choreography below the fold, especially with200% text. Native scrolling and the stable CSS layout take precedence over enforcing a fixed film-like duration.
+
+Ruling: first-frame sampling exposed a late jump on delayed notes: they stayed at their resting pose until their tween began. A new regression failed against that behavior. Prepare each context-owned pose at timeline entry, while retaining individually gated mobile units; delay only the movement. Stagger coverage measures actual movement starts, not the common prepared opacity. Mid-mask resize/reduced-motion and pending-stagger preference changes are also explicitly tested following independent review.
+
+Test rulings: responsive motion checks explicitly cross the88% trigger line; scrollIntoViewIfNeeded can leave a fully visible short header below that line, where pending/static is correct. Reduced-motion video state is the existing static poster state, not paused; tests now also verify explicit user pause survives re-enabling motion without reattaching video. Partial-failure fixtures strip enhancement diagnostic attributes inherited from the live original before mounting, so only new runtime-owned state is measured. Protected playback logic is unchanged.
+
+Final verification ledger:51 unit tests/5 files;94 Chrome tests at root and94 at /kai-chocolate; check/lint/format and both47-file/46-reference static builds passed. All seven original hashes and delivery bytes unchanged. Final matched three-width recordings, isolated sensory clips, timed frames and seven inspector sheets reviewed; inspector0 failures/3 defended existing warnings. Local native-scroll comparison observed no frames over50ms and negligible identical CLS with/without optional runtime; not a physical-device benchmark. Independent reviewer found no blocker, including final pose-preparation fix. Exact settings, evidence paths, test corrections, limitations and recommendations are in PROJECT_STATUS.md. No video/audio/media/layout/copy/dependency changes, merge, remote, push or deployment. Focused local commits follow staged inspection.
+
+## Archived Phase 3.6A plan
+
 ## Phase 3.6A — Sensory storytelling
 
 Spec: user's approved Phase 3.6A brief in this chat. Work in place on feat/phase-3-6a-sensory-storytelling. Verified clean baseline f10bc2f788f71dad0760f3e8b62186de6c65d51b; main d5a1086990c65658f44a6e478343d5da124ea98d unchanged; no remotes. Baseline 51 unit tests and seven original hashes pass. Reuse the established art direction, media, fonts, palette and all seven sections.
