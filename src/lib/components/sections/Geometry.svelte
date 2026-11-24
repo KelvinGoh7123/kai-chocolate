@@ -4,18 +4,18 @@
 
 <section id="geometry" class="geometry chapter" aria-labelledby="geometry-title">
   <div class="geometry-layout frame">
+    <h2 id="geometry-title">The geometry</h2>
     <div class="geometry-copy">
-      <h2 id="geometry-title">The geometry</h2>
       <p>
         Light traces the ridges; shadow settles into the facets. A sculptural surface to explore,
         before the first snap breaks the stillness.
       </p>
+      <span class="geometry-caption">Before the break.</span>
     </div>
     <figure class="geometry-image">
       <div class="geometry-window">
-        <ProductImage image="whole" sizes="(max-width: 895px) 100vw, 65vw" fit="cover" />
+        <ProductImage image="whole" sizes="(max-width: 959px) 90vw, 72vw" />
       </div>
-      <figcaption>Before the break.</figcaption>
     </figure>
   </div>
 </section>
@@ -23,50 +23,55 @@
 <style>
   .geometry {
     container-type: inline-size;
-    padding-top: 0;
+    background: var(--color-cream);
+    color: var(--color-espresso);
+    color-scheme: light;
+    padding-block: clamp(2.75rem, 5vw, 5rem);
   }
   .geometry-layout {
     display: grid;
-    gap: 2.5rem;
-    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
   }
-  .geometry-copy p {
-    margin-top: 1.5rem;
-    max-width: 26ch;
+  h2 {
+    font-size: min(clamp(3rem, 1.5rem + 9vw, 11.5rem), 24cqi);
+    line-height: 0.93;
+    text-wrap: initial;
+  }
+  .geometry-copy {
+    max-width: 30ch;
+  }
+  .geometry-caption {
+    display: block;
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.45em;
+    line-height: 1.1;
+  }
+  .geometry-image {
+    margin-inline-start: min(5vw, 2rem);
   }
   .geometry-window {
     aspect-ratio: 1672 / 941;
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 16%);
   }
-  figcaption {
-    font-size: 1rem;
-    margin-top: 1.25rem;
-  }
-  @container (max-width: 43.75rem) {
-    .geometry-image {
-      margin-inline: calc(-1 * var(--gutter));
-    }
-    figcaption {
-      padding-inline: var(--gutter);
-    }
-  }
-  @container (min-width: 56rem) {
+  @container (min-width: 60rem) {
     .geometry-layout {
-      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-      gap: 5cqi;
-    }
-    .geometry-image {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .geometry-copy {
-      grid-column: 2;
-      grid-row: 1;
+      grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
     }
     h2 {
-      max-width: 8ch;
+      grid-column: 1 / -1;
+    }
+    .geometry-copy {
+      padding-top: clamp(0.5rem, 3vw, 3rem);
+    }
+    .geometry-image {
+      margin: 0;
     }
     .geometry-window {
-      aspect-ratio: 2.15;
+      aspect-ratio: 2.04;
+    }
+    .geometry-window :global(img) {
+      object-fit: cover;
     }
   }
 </style>

@@ -9,10 +9,13 @@
 </script>
 
 <section id="break" class="perfect-break" aria-labelledby="break-title">
-  <div class="break-layout">
+  <div class="break-layout frame">
     <div class="break-copy">
-      <h2 id="break-title">The perfect break</h2>
-      <div class="break-endmatter frame">
+      <h2 id="break-title">The perfect <span>break</span></h2>
+      <figure class="break-image">
+        <ProductImage image="break" sizes="(max-width: 1023px) 100vw, 70vw" fit="cover" />
+      </figure>
+      <div class="break-endmatter">
         <p class="break-description">
           A delicate snap. A ribbon of golden caramel. The crunch of roasted almonds.
         </p>
@@ -34,53 +37,54 @@
         </div>
       </div>
     </div>
-    <figure class="break-image"><ProductImage image="break" sizes="100vw" /></figure>
   </div>
 </section>
 
 <style>
   .perfect-break {
     container-type: inline-size;
-    padding-bottom: var(--chapter-space);
   }
   .break-layout {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    padding-block: clamp(2.75rem, 7vw, 7rem);
   }
   .break-copy {
     display: contents;
   }
   h2 {
-    grid-row: 1;
-    max-width: 12ch;
-    margin: 0 var(--gutter) 1.5rem;
+    font-size: clamp(3rem, 1.65rem + 6.7vw, 10rem);
+    line-height: 0.94;
+    text-wrap: initial;
+  }
+  h2 span {
+    display: block;
+    padding-inline-start: 12%;
   }
   .break-image {
-    grid-row: 2;
+    aspect-ratio: 1.48;
+    margin-inline-start: calc(-1 * var(--gutter));
+    background: var(--color-espresso);
   }
   .break-endmatter {
-    grid-row: 3;
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(2rem, 4vw, 4rem);
-    padding-top: 1.75rem;
+    min-width: 0;
+    max-width: 36ch;
   }
   .break-description {
-    flex: 1 1 18rem;
-    max-width: 32ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 1.16rem + 1.25vw, 3rem);
+    line-height: 1.12;
+    text-wrap: pretty;
   }
   .sensory-notes {
-    flex: 2 1 34rem;
     min-width: 0;
-    container-type: inline-size;
+    margin-top: 1.5rem;
   }
   .sensory-intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
     font-size: 1rem;
+  }
+  .sensory-intro span {
+    display: block;
   }
   h3 {
     margin: 0;
@@ -89,69 +93,44 @@
   }
   .sensory-list {
     display: grid;
-    gap: 1rem;
+    gap: 0.85rem;
     list-style: decimal-leading-zero;
-    margin: 1.25rem 0 0;
-    padding-inline-start: 2rem;
+    margin: 1.15rem 0 0;
+    padding-inline-start: 1.75rem;
   }
   .sensory-note {
-    padding-inline-start: 0.25rem;
+    padding-inline-start: 0.3rem;
   }
   .sensory-note::marker {
     color: var(--color-copper);
     font-size: 1rem;
   }
   dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
     margin: 0;
   }
   dt {
-    flex: 1 1 6.5rem;
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: 1.45rem;
     line-height: 1.2;
   }
   dd {
-    flex: 1.2 1 9rem;
-    margin: 0;
+    margin: 0.2rem 0 0;
     font-size: 1rem;
   }
-  @container (min-width: 32rem) {
-    .sensory-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 2.5rem;
+  @container (min-width: 64rem) {
+    .break-layout {
+      grid-template-columns: minmax(0, 2.5fr) minmax(15rem, 1fr);
+      align-items: start;
     }
-    dl {
-      display: block;
-    }
-    dt {
-      font-size: 1.5rem;
-    }
-    dd {
-      margin-top: 0.5rem;
-    }
-  }
-  @container (min-width: 68rem) {
     h2 {
-      position: absolute;
-      z-index: 1;
-      top: 3cqi;
-      left: var(--gutter);
-      margin: 0;
-      max-width: 9ch;
-      font-size: clamp(3.5rem, 7.5cqi, 9rem);
+      grid-column: 1 / -1;
     }
-    .break-layout::before {
-      content: '';
-      position: absolute;
-      z-index: 1;
-      inset: 0 auto auto 0;
-      width: 48%;
-      aspect-ratio: 1.9;
-      background: radial-gradient(ellipse 100% 100% at 0 0, rgb(22 10 7 / 0.85), transparent 90%);
-      pointer-events: none;
+    h2 span {
+      display: inline;
+      padding-inline-start: 0.45em;
+    }
+    .break-image {
+      aspect-ratio: 1.42;
     }
   }
 </style>

@@ -4,38 +4,48 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('wide break title shares the photographic stage without covering the interior', async ({
+test('wide Break keeps the headline above a dominant photograph and a separate note column', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
-  const title = await page.locator('#break h2').boundingBox();
-  const image = await page.locator('#break img').boundingBox();
-  expect(title!.y).toBeGreaterThanOrEqual(image!.y);
-  expect(title!.y + title!.height).toBeLessThan(image!.y + image!.height * 0.4);
-  expect(title!.x + title!.width).toBeLessThan(image!.x + image!.width * 0.47);
+  const title = (await page.locator('#break h2').boundingBox())!;
+  const image = (await page.locator('#break img').boundingBox())!;
+  const notes = (await page.locator('#break .sensory-notes').boundingBox())!;
+  expect(title.y + title.height).toBeLessThan(image.y);
+  expect(image.width).toBeGreaterThan(1440 * 0.63);
+  expect(image.x + image.width).toBeLessThan(notes.x);
+  expect(notes.y).toBeLessThan(image.y + image.height);
 });
 
-test('geometry is a shallow surface study beside its editorial text', async ({ page }) => {
+test('cream Geometry gives the heading its own row and preserves the complete bar', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  const image = await page.locator('#geometry img').boundingBox();
-  const title = await page.locator('#geometry h2').boundingBox();
-  expect(image!.width / image!.height).toBeGreaterThan(2);
-  expect(title!.x).toBeGreaterThan(image!.x + image!.width);
+  const image = (await page.locator('#geometry img').boundingBox())!;
+  const title = (await page.locator('#geometry h2').boundingBox())!;
+  const copy = (await page.locator('.geometry-copy').boundingBox())!;
+  expect(image.width / image.height).toBeGreaterThan(2);
+  expect(image.width).toBeGreaterThan(1440 * 0.63);
+  expect(title.y + title.height).toBeLessThan(image.y);
+  expect(copy.x + copy.width).toBeLessThan(image.x);
 });
 
-test('closing title and complete ensemble share one desktop composition', async ({ page }) => {
+test('closing gives the complete ensemble greater scale than its brand signature', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
-  const title = await page.locator('#reveal h2').boundingBox();
-  const image = await page.locator('#reveal img').boundingBox();
-  expect(Math.max(title!.y, image!.y)).toBeLessThan(
-    Math.min(title!.y + title!.height, image!.y + image!.height),
-  );
-  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(900);
+  const title = (await page.locator('#reveal h2').boundingBox())!;
+  const image = (await page.locator('#reveal img').boundingBox())!;
+  const identity = (await page.locator('#reveal .reveal-copy').boundingBox())!;
+  expect(title.y + title.height).toBeLessThan(image.y);
+  expect(image.width).toBeGreaterThan(1440 * 0.68);
+  expect(identity.x + identity.width).toBeLessThan(image.x);
+  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(950);
 });
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
@@ -80,15 +90,13 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
             Math.min(rect.x + rect.width, image.x + image.width) - Math.max(rect.x, image.x);
           const overlapY =
             Math.min(rect.y + rect.height, image.y + image.height) - Math.max(rect.y, image.y);
-          if (selector === 'h2' && id === 'break' && textScale === 1 && width >= 1088) {
-            // The only intentional overlap occupies the empty upper-left photographic field.
-            expect(rect.y + rect.height).toBeLessThan(image.y + image.height * 0.4);
-            expect(rect.x + rect.width).toBeLessThan(image.x + image.width * 0.47);
-          } else {
-            expect(overlapX <= 1 || overlapY <= 1).toBe(true);
-          }
+          expect(overlapX <= 1 || overlapY <= 1).toBe(true);
         }
-        if (id !== 'geometry') {
+        if (id !== 'break') {
+          await expect(section).toHaveCSS('background-color', 'rgb(245, 230, 211)');
+          await expect(section.locator('h2')).toHaveCSS('color', 'rgb(22, 10, 7)');
+        }
+        if (id === 'reveal') {
           const ratio = await section.locator('img').evaluate((el) => {
             const img = el as HTMLImageElement;
             const rect = img.getBoundingClientRect();
@@ -104,6 +112,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       const window = await page.locator('#geometry img').evaluate((el) => {
         const img = el as HTMLImageElement;
         const rect = img.getBoundingClientRect();
+        const style = getComputedStyle(img);
+        if (style.objectFit === 'contain') return { leftToRight: 1, top: 0, bottom: 1 };
         const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
         const position = parseFloat(getComputedStyle(img).objectPosition.split(' ')[1]!) / 100;
         const top = ((img.naturalHeight * scale - rect.height) * position) / scale;
@@ -116,7 +126,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       expect(window.leftToRight).toBeGreaterThan(0.999);
       const studyActive = await page.locator('#geometry').evaluate((el) => {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return el.getBoundingClientRect().width >= 56 * rem;
+        return el.getBoundingClientRect().width >= 60 * rem;
       });
       if (!studyActive) {
         expect(window.top).toBeCloseTo(0, 2);
@@ -124,6 +134,28 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       }
       expect(window.top).toBeLessThan(0.3);
       expect(window.bottom).toBeGreaterThan(0.9);
+      // At the narrowest enlarged layout, keep the chapter's key word intact.
+      if (width === 320 && textScale === 2) {
+        const wordLines = await page.locator('#geometry-title').evaluate((heading) => {
+          const text = heading.firstChild!;
+          const word = 'geometry';
+          const start = text.textContent!.indexOf(word);
+          const range = document.createRange();
+          range.setStart(text, start);
+          range.setEnd(text, start + word.length);
+          return range.getClientRects().length;
+        });
+        expect(wordLines).toBe(1);
+      }
+      const breakCrop = await page.locator('#break img').evaluate((el) => {
+        const img = el as HTMLImageElement;
+        const scale = Math.max(img.width / img.naturalWidth, img.height / img.naturalHeight);
+        const retained = img.width / scale / img.naturalWidth;
+        const focalX = parseFloat(getComputedStyle(img).objectPosition) / 100;
+        return [(1 - retained) * focalX, (1 - retained) * focalX + retained];
+      });
+      expect(breakCrop[0]).toBeLessThan(0.14);
+      expect(breakCrop[1]).toBeGreaterThan(0.86);
       expect(requests).toEqual([]);
       await context.close();
     });

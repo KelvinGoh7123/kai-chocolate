@@ -4,38 +4,72 @@
 
 <section id="reveal" class="reveal chapter" aria-labelledby="reveal-title">
   <div class="reveal-layout frame">
+    <h2 id="reveal-title">Crafted for the Moment.</h2>
+    <figure class="reveal-image">
+      <ProductImage image="master" sizes="(max-width: 959px) 95vw, 76vw" />
+    </figure>
     <div class="reveal-copy">
-      <h2 id="reveal-title">Crafted for the Moment.</h2>
+      <span class="reveal-mark" aria-hidden="true">KAI</span>
       <p>KAI Chocolate &#8212; Midnight Caramel</p>
     </div>
-    <figure class="reveal-image">
-      <ProductImage image="master" sizes="(max-width: 925px) 100vw, 65vw" />
-    </figure>
   </div>
 </section>
 
 <style>
   .reveal {
-    padding-block: clamp(4rem, 7vw, 8rem);
+    container-type: inline-size;
+    background: var(--color-cream);
+    color: var(--color-espresso);
+    color-scheme: light;
+    padding-block: clamp(2.75rem, 6vw, 6rem);
   }
   .reveal-layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2.5rem;
-  }
-  .reveal-copy {
-    flex: 1 1 20rem;
-  }
-  .reveal-image {
-    flex: 2 1 30rem;
-    min-width: 0;
+    display: grid;
+    align-items: end;
+    gap: clamp(1.25rem, 2.75vw, 3rem);
   }
   h2 {
-    font-size: clamp(3.5rem, 5.2vw, 6.25rem);
-    max-width: 14ch;
+    font-size: clamp(2.85rem, 1.5rem + 5.6vw, 8.5rem);
+    line-height: 0.93;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .reveal-image {
+    margin-inline: calc(-0.5 * var(--gutter));
+  }
+  .reveal-copy {
+    justify-self: end;
+    text-align: right;
+    min-width: 0;
+  }
+  .reveal-mark {
+    display: block;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 5.5rem);
+    letter-spacing: -0.075em;
+    line-height: 1;
   }
   p {
-    margin-top: 1.75rem;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+  }
+  @container (min-width: 60rem) {
+    .reveal-layout {
+      grid-template-columns: minmax(9rem, 1fr) minmax(0, 4fr);
+    }
+    h2 {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+    .reveal-image {
+      grid-column: 2;
+      grid-row: 2;
+      margin: 0;
+    }
+    .reveal-copy {
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: start;
+      text-align: left;
+    }
   }
 </style>

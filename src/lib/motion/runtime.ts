@@ -160,17 +160,17 @@ export function mountMotion(root: HTMLElement): () => void {
               ease: 'power2.inOut',
             },
           ]);
-          sequence('kai-geometry-title', '.geometry-copy h2', [
+          sequence('kai-geometry-title', '#geometry-title', [
             {
-              selector: '.geometry-copy h2',
-              from: { x: mobile ? 6 : 14, opacity: 0.8 },
+              selector: '#geometry-title',
+              from: { x: mobile ? 6 : 14 },
               duration: 0.7,
             },
           ]);
           sequence('kai-geometry-copy', '.geometry-copy p', [
             {
               selector: '.geometry-copy p',
-              from: { y: mobile ? 5 : 8, opacity: 0.8 },
+              from: { y: mobile ? 5 : 8 },
               duration: 0.65,
               at: 0.1,
             },
@@ -239,10 +239,10 @@ export function mountMotion(root: HTMLElement): () => void {
               duration: 0.9,
             },
           ]);
-          sequence('kai-final-title', '.reveal-copy h2', [
+          sequence('kai-final-title', '#reveal-title', [
             {
-              selector: '.reveal-copy h2',
-              from: { y: mobile ? 7 : 14, opacity: 0.78 },
+              selector: '#reveal-title',
+              from: { y: mobile ? 7 : 14 },
               duration: 0.7,
               at: 0.08,
             },
@@ -250,7 +250,7 @@ export function mountMotion(root: HTMLElement): () => void {
           sequence('kai-final-identity', '.reveal-copy p', [
             {
               selector: '.reveal-copy p',
-              from: { y: mobile ? 4 : 8, opacity: 0.82 },
+              from: { y: mobile ? 4 : 8 },
               duration: 0.55,
               at: 0.14,
             },

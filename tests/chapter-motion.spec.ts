@@ -305,15 +305,22 @@ for (const change of ['resize', 'reduce'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
     await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-    await page
-      .locator('.geometry-image')
-      .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
-    await page.mouse.wheel(0, 600);
-    await expect
-      .poll(() =>
-        page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).clipPath),
-      )
-      .not.toBe('none');
+    await page.evaluate(() => document.fonts.ready);
+    const activeMask = await page.locator('.geometry-image').evaluate(
+      (figure) =>
+        new Promise<string>((resolve) => {
+          const photo = figure.querySelector('img')!;
+          const deadline = performance.now() + 3000;
+          const sample = () => {
+            const mask = getComputedStyle(photo).clipPath;
+            if (mask !== 'none' || performance.now() >= deadline) resolve(mask);
+            else requestAnimationFrame(sample);
+          };
+          scrollTo(0, scrollY + figure.getBoundingClientRect().top - innerHeight * 0.45);
+          requestAnimationFrame(sample);
+        }),
+    );
+    expect(activeMask).not.toBe('none');
     if (change === 'resize') await page.setViewportSize({ width: 390, height: 600 });
     else await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');

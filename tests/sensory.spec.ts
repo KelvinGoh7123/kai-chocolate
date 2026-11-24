@@ -67,7 +67,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         }
         const photo = (await page.locator('#break img').boundingBox())!;
         const list = (await notes.boundingBox())!;
-        expect(list.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+        expect(list.y >= photo.y + photo.height || list.x >= photo.x + photo.width).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
