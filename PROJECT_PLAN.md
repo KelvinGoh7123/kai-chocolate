@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.7B — Approved Direction A
+
+Implement the three editorial spreads with the approved palette, type, copy and existing media. Match the 3.7A visual studies while giving the product more space in Geometry and the finale. Audit native-order stacking and 200% text. Retarget existing heading animations and preserve the GSAP lifecycle and film behavior. Verify both static base paths, original hashes, Chrome regressions and desktop/mobile evidence. Keep the implementation and documentation on the local Phase 3.7B feature branch.
+
 ## Phase 3.6B — Cinematic chapter motion
 
 Spec: user's approved Phase3.6B brief in this chat. Verified clean feat/phase-3-6a-sensory-storytelling at f8d64cb5dfb864d95bf8b1d97d9bbb37cb0e1f89, main d5a1086990c65658f44a6e478343d5da124ea98d unchanged; no remotes. Work in place on feat/phase-3-6b-cinematic-storytelling. Baseline51 unit tests/seven source hashes pass. All existing documents, selectors, actual styles and tests reviewed; unchanged historical media/license records remain authoritative.

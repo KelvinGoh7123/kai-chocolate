@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.7B — Luxury Editorial
+
+Geometry and Final Reveal use existing cream for the ground and espresso for all chapter text. This pairing has a nominal WCAG contrast ratio of about 15.9:1. Cream-section type stays opaque during its existing GSAP entrances. Default mobile reading order is natural DOM order. Rem-based container thresholds let columns collapse when space or text size calls for a stack.
+
+Geometry uses a full-width heading and a wide, offset image with one corner clipped in empty background. Wide framing trims vertical scenery while preserving the bar's left and right edges. Narrow framing contains the entire responsive image. Perfect Break puts the headline in its own row. The left-bleed photo intentionally crops at the edges to retain emphasis on the central caramel and almonds. An upright reading column contains the existing sensory sentence and three semantic note pairs. Final Reveal puts the tagline above the uncropped ensemble and uses a modest KAI signature in the left column or at the trailing edge on mobile. The food and packaging carry the closing image.
+
 ## Intent
 
 A sophisticated, cinematic, minimalist editorial presentation. The preserved Phase 1 still campaign includes: packaging, geometric chocolate, caramel break, liquid transition, finished-product reveal. Photography supplies the drama; typography and layout carry the story without animation.

@@ -1,6 +1,25 @@
 # Project status
 
-Updated: 2026-11-14 (Asia/Kuala_Lumpur).
+Updated: 2026-11-25 (Asia/Kuala_Lumpur).
+
+## Phase 3.7B — Luxury Editorial
+
+Implemented the approved Direction A from the clean Phase 3.6B baseline `d705642b8f41a5db8c81fdc6d8782fd3ebc5a436` on `feat/phase-3-7b-luxury-editorial`. The seven-section sequence now has warm cream at Geometry and Final Reveal, with the espresso Break and existing cocoa Liquid transition between them.
+
+- Geometry enlarges the asymmetric photograph and keeps its faceted corner in empty background. The larger desktop frame trims vertical scenery and keeps the complete bar. Narrow viewports contain the image at its native proportions. Copy precedes the photograph on mobile in the same order as the HTML.
+- Perfect Break places the headline above the caramel photograph and pairs the photograph with a vertical sensory column on desktop. The intentional edge crop protects the central caramel bridge and almond pieces. Tablet and mobile stack the image and notes in a continuous reading order.
+- Final Reveal uses the established tagline above a larger uncropped photograph. A smaller KAI signature and the established product identification support the full ensemble. The actual footer remains a separate section.
+- GSAP keeps its existing ownership, timings, once-only behavior and fallbacks. Geometry and Final heading selectors follow the new markup. Their cream-field text remains fully opaque during entrances. Hero, Signature, Liquid, footer, typography, palette, editorial copy and asset identities carry forward.
+
+Chrome review covered 320, 390, 768, 1024, 1440 and 1920px with short heights down to 600px and 200% text. The 320px Geometry heading keeps its longest word intact at 200%. Cream and espresso give about 15.9:1 contrast. Full-page and chapter comparisons show the stronger light/dark rhythm and more prominent complete product, while retaining the established opening. The narrowest enlarged-text Break takes extra vertical space as its text and notes reflow.
+
+Evidence is external at `<local evidence folder, not in Git>/kai-phase-37b/`. The comparison files `comparison-1440-chapters.png`, `comparison-390-chapters.png`, `comparison-1440-page.png` and `comparison-390-page.png` pair the two phases. The baseline full-page capture can show the existing skip link during Chromium full-page capture. The final review hides the unfocused link for screenshots only. The site retains its normal keyboard behavior.
+
+Interim Chrome runs found responsive source rounding in the narrow Geometry crop and a missed sampling window in a mask-interruption test. Containing narrow images preserves the entire source. The mask test now waits for fonts, crosses the trigger directly and samples the actual active mask before changing the viewport or motion preference. The cleanup assertions and separate native-scroll coverage remain in place.
+
+Implementation commit: `4371a5e67220b3f7823c82c3b9461545cfbe4d5b`. Final Svelte/TypeScript check reported zero errors and warnings. ESLint and Prettier passed. Vitest passed 51 tests across five files. Installed Chrome passed 94 of 94 tests at each of `/` and `/kai-chocolate`, including the existing video, keyboard, GSAP and fallback suites. Both production builds and static checks passed with 47 files and 46 asset references each. The root build was restored. The seven original sizes and SHA-256 hashes matched, and static verification confirmed the exact approved delivery assets. Worktree and staged whitespace checks passed. Main stayed at `d5a1086990c65658f44a6e478343d5da124ea98d`.
+
+The packaging and bar artwork inconsistencies documented in Phase 3.7A remain visible. Next validation should prioritize real phones and Safari, keyboard and screen-reader reading order, and approval of a canonical product reference before any new imagery. The silent film, poster and final still remain the approved versions. Soundtrack use remains deferred while publication rights are unresolved.
 
 ## Phase 3.6B � cinematic chapter storytelling
 

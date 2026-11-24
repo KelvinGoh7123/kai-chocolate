@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 3.7B brings the approved Luxury Editorial direction into Geometry, Perfect Break and Final Reveal. Warm cream frames the surface study and the complete product. The dark Break spread places the caramel and almond close-up beside the existing imagined tasting notes. See PROJECT_STATUS.md for visual evidence and verification.
+
 Phase 3.6B adds chapter-specific motion on `feat/phase-3-6b-cinematic-storytelling`: a packaging lift, finite Geometry discovery mask, stronger Perfect Break photograph entrance and once-only paired sensory-note stagger, then a calm final reveal. Liquid retains its existing gentle drift. The Phase 3.6A narrative, imagined tasting profile, seven-section layouts and all media remain intact. No audio, dependencies or deployment. Full motion settings, evidence, verification and limitations are recorded in PROJECT_STATUS.md and DESIGN_SYSTEM.md.
 
 Motion is an optional enhancement: `src/lib/motion/action.ts` loads a separate runtime only on the client when motion is allowed, and cancels safely if destroyed before import completes. `runtime.ts` scopes animations through `gsap.context` and `gsap.matchMedia`, reverts on destruction/preference changes and uses reduced travel at <=768px. Static HTML remains visible before load and if the module fails. Initial reduced motion requests neither GSAP runtime nor video. Existing `CinematicVideo`, `CinematicOverlay` and `VideoPlaybackControl` remain independent of scroll progress.
