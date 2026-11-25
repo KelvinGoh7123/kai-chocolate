@@ -2,6 +2,24 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.12 — Flagship luxury experience upgrade
+
+Branch `feat/phase-3-12-luxury-experience-upgrade` starts from Phase 3.11 at `7b8353706714893fc50f00261b77aeb1fbe1ab7f`. The baseline was clean and matched.
+
+Weaknesses addressed: the hero ended in an unmarked espresso gap before a second dark split layout. Every chapter repeated a heading, paragraph and image arrangement. The Tasting Ritual read as an annotated photograph, with small numbered disks over the food and a separate note list. Liquid was a reduced copy of the Signature split. The closing frame resembled the chapters before it.
+
+Implemented: a serif hero tagline with a copper rule; a copper discovery cue and thread into Signature; a warm glow behind the wrapper; copper chapter folios I–V; a larger Signature spread that bleeds to the edge; a redesigned Tasting Ritual (see DESIGN_SYSTEM.md); a full-bleed Liquid photograph; and a centered Final Reveal with a passe-partout plate. The Tasting Ritual controls now use the handover wording: Dark chocolate shell, Golden caramel filling and Roasted almond texture. The approved Dark Cocoa, Caramel and Roasted Almond notes remain as each row's term and description. GSAP adds one once-only folio entrance and keeps a constant fill scale on the Liquid drift. The other entrances are unchanged.
+
+Section heights at 1440px, before to after: Signature 1004→1053, Geometry 859→966, Break 985→1085, Liquid 748→1292, Final Reveal 875→1002. The hero and footer are unchanged. Liquid's growth is the deliberate full-bleed pause. At 390px the Break grows 1003→1144 because the detail rows are 44px+ touch targets. Built CSS grew by about 7.3 KB uncompressed, JavaScript by 2.1 KB and HTML by 1 KB. No requests were added.
+
+Evidence (ignored, local): `artifacts/phase312-review/before/` and `after/` contain full-page, transition, Break and Final Reveal captures at 390, 768, 1440 and 1920px, plus 320 and 1024px after captures. Tasting Ritual captures cover each selected state and a mid-transition frame. `artifacts/phase312-review/recordings/` holds matched before and after Chrome recordings at 1440 and 390px. The recordings show the hero-to-Signature glide, three selections and the finale link. Note that Playwright element screenshots of tall sections can show the fixed skip link. In the live page it stays at y = -91px until focused.
+
+Verification: Svelte/TypeScript had 0 errors and 0 warnings. ESLint and Prettier passed, and 51 Vitest tests passed. Both the root and `/kai-chocolate` builds passed static verification (55 files, 46 references). All seven originals and both canonical masters matched their hashes. The Chrome suite passed 101/101 at root and 101/101 at `/kai-chocolate` with three workers. Two tests were updated for the intended design change: the Tasting Ritual control names and the Final Reveal composition (centered, image above identity, ≥60% width, under 1040px tall at 1440). No assertion was removed.
+
+At default parallelism the root suite failed 2–4 tests per run on this machine. The failures were timing-sensitive motion tests ("sensory stagger has distinct starts", "chapter motion settles … 768/1024px", "Perfect Break … 390px", "cinematic playback 1440px", "record optional-motion startup"). Each passed in repeated isolated reruns. The unmodified Phase 3.11 build failed in the same way in back-to-back runs (99/101 and 100/101, including "sensory stagger has distinct starts"). These are recorded as pre-existing load flakiness, not regressions. One real regression was found and fixed during the phase: a CSS opacity transition on the note rows fought GSAP's entrance, so the dimming moved to the rows' children.
+
+Not covered: Safari, Firefox, physical touch devices and screen readers remain Phase 4 work. Audio remains deferred and Refined Moments.mp3 is untouched.
+
 ## Phase 3.11 — The Tasting Ritual
 
 Phase 3.9B remains available at `8c49f1900d6949cfd5950a89b5048561db1b8bac`. The new local branch uses the existing Perfect Break still as a product map. Read the full cross-section, select a numbered point to trace the shell, caramel or almond, then follow the chapter link to see the complete bar. The selected marker, a locator inside the photograph, an underlined sensory term and a live caption stay in sync. Selecting an active point clears it. Native buttons preserve focus order and touch access. Reduced motion changes the locator immediately. The original sensory notes and Final Reveal link remain available without JavaScript.

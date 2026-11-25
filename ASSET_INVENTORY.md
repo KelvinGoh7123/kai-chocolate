@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## Phase 3.12 media status
+
+No media was added, re-encoded, renamed or edited. The redesign reuses the existing WebP and film delivery files. After the phase, all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
+
 ## Phase 3.9B canonical image trial
 
 Both masters were made with OpenAI ImageGen during Phase 3.9A for the fictional KAI campaign. They remain outside this repository under `kai-phase-39a` in the local visualization workspace. KAI-IMG-01 supplied wrapper artwork and the eight-panel molding reference. KAI-IMG-04 informed the bar study's lighting and material only.

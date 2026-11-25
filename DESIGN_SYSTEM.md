@@ -2,6 +2,19 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.12 — Flagship luxury experience
+
+The page now reads as one campaign rather than a sequence of similar split layouts. Each element has one role:
+
+- Opening: the tagline uses Instrument Serif behind a copper rule. "Discover the details" becomes a tracked uppercase cue with a copper line. A copper hairline at the top of Signature continues that cue, and a warm cocoa radial glow carries the film's key light into the first chapter. The film, overlay, controls and playback are untouched.
+- Chapter folios: a copper rule, roman numeral and two-to-four-word descriptor precede each chapter heading (I Shadow and copper, II Light on the facets, III The tasting ritual, IV The lingering moment, V The complete bar). Cocoa replaces copper on cream because copper on cream is only 2.69:1. Folios are spans, not paragraphs, and draw in once from their rule (14/6px, .6s).
+- Signature: larger heading, bottom-aligned copy, and a taller portrait wrapper that bleeds to the right edge on every width.
+- The Tasting Ritual: the controls left the photograph. An index column (desktop) or full-width stacked rows (mobile and tablet) holds three native toggle buttons named for the photographed details. Each row keeps its approved sensory term and description as `dt`/`dd`. On the photograph, three small copper dots mark the details without covering the caramel. Selection fades in an espresso light that leaves the chosen detail lit, and moves a copper ring with a numbered tag. Both glide over 620ms using registered custom properties. Beneath the plate, a large `01/03` folio, uppercase copper detail name and serif detail sentence form the live caption. The selected row gains a copper rule that draws across, the other rows dim on their children (never on the GSAP-owned list item), and visited rows fill their marker. When all three are visited the "See the complete bar" link turns copper. Reduced motion removes every transition and caption animation. Without JavaScript the rows render as plain text and no controls appear.
+- Liquid: the only full-bleed photograph, under a heading and paragraph row. GSAP's existing drift keeps a constant 1.05 (desktop) or 1.06 (mobile) scale so the clipped frame never exposes an edge.
+- Final Reveal: a centered closing frame. Folio, then the tagline on one line at wide sizes, then the uncropped ensemble inside a fine cocoa passe-partout, then a KAI mark between two rules and the tracked product identity. The cream ground still separates it from the espresso footer.
+
+Grid and flex containers that hold long uppercase or display text use `minmax(0, 1fr)` columns, wrapping and `overflow-wrap: anywhere`, so 320px at 200% text has no horizontal overflow.
+
 ## Phase 3.11 — The Tasting Ritual
 
 One uncropped Break photograph acts as a map of the shell, caramel ribbon and roasted almond. Keep the numbered controls beside the detail coordinates so their filled disks leave the food visible. A thin locator moves between selected details in 320ms while the photograph stays still. The selected number, corresponding tasting note and live caption all indicate the selected detail. Selecting the same number clears it. Reduced motion makes the locator instant. The complete notes and the native link to Final Reveal remain readable without JavaScript. Reserve two caption lines on narrow screens, keep all three targets at least 44 pixels, and retain the existing chapter entrances and native scroll.

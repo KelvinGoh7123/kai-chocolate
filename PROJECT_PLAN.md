@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.12 — Flagship luxury design and interaction
+
+Make a visibly stronger campaign from the existing media. Redesign the hero-to-Signature transition, The Tasting Ritual, chapter rhythm and the Final Reveal. Keep the film, playback, palette, fonts, copy facts and the seven sections. Capture before/after evidence at 390, 768, 1440 and 1920px with 320 and 1024px edge checks. Commit locally after verification. No audio, dependencies, new image assets, push or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.
+
 ## Phase 3.9B — Controlled canonical image trial
 
 Evaluate the two pinned Phase 3.9A masters against KAI-IMG-01, the protected film and the implemented campaign. Retain only candidates that improve the local campaign. Keep the prior derivatives, original media and hero behavior. Phase 4 should compare the trial on physical devices and additional browser engines, check assistive technology and image delivery at high DPR, and review the generated wrapper artwork and publication rights before any release.
