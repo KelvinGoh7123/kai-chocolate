@@ -38,7 +38,12 @@ export function mountMotion(root: HTMLElement): () => void {
 
           // Timelines are created inside matchMedia, never in an unowned scroll callback.
           // Each visible unit has its own gate, so stacked/enlarged content is not spent offscreen.
-          const sequence = (id: string, selector: string, steps: Step[], offset = 0) => {
+          const sequence = (
+            id: string,
+            selector: string,
+            steps: Step[],
+            { offset = 0, atViewportEdge = false } = {},
+          ) => {
             for (const [index, trigger] of select(selector).entries()) {
               diagnostics.add(trigger);
               const section = trigger.closest('section') ?? trigger;
@@ -50,7 +55,13 @@ export function mountMotion(root: HTMLElement): () => void {
                 ).filter((node) => !seen.has(node)),
               }));
               const nodes = prepared.flatMap((entry) => entry.nodes);
-              if (!nodes.length || trigger.getBoundingClientRect().bottom <= 0) {
+              const initialBounds = trigger.getBoundingClientRect();
+              // A deep link or a resize may already show the photo. Never add an entrance there.
+              if (
+                !nodes.length ||
+                initialBounds.bottom <= 0 ||
+                (atViewportEdge && initialBounds.top < innerHeight)
+              ) {
                 nodes.forEach((node) => seen.add(node));
                 trigger.dataset.reveal = 'complete';
                 continue;
@@ -95,8 +106,10 @@ export function mountMotion(root: HTMLElement): () => void {
               const activate = () => {
                 if (trigger.dataset.reveal !== 'pending') return;
                 nodes.forEach((node) => seen.add(node));
+                const bounds = trigger.getBoundingClientRect();
                 if (
-                  trigger.getBoundingClientRect().bottom <= 0 ||
+                  bounds.bottom <= 0 ||
+                  (atViewportEdge && bounds.top < innerHeight * 0.9) ||
                   trigger.matches(':focus-within')
                 ) {
                   timeline.progress(1).pause();
@@ -109,7 +122,7 @@ export function mountMotion(root: HTMLElement): () => void {
               ScrollTrigger.create({
                 id: `${id}-${index}`,
                 trigger,
-                start: 'top 88%',
+                start: atViewportEdge ? 'top bottom' : 'top 88%',
                 once: true,
                 onEnter: activate,
                 onEnterBack: activate,
@@ -152,14 +165,22 @@ export function mountMotion(root: HTMLElement): () => void {
               at: 0.1,
             },
           ]);
-          sequence('kai-geometry-image', '.geometry-image', [
-            {
-              selector: '.geometry-image img',
-              from: { clipPath: `inset(0% ${mobile ? 6 : 18}% 0% 0%)` },
-              duration: mobile ? 0.65 : 0.85,
-              ease: 'power2.inOut',
-            },
-          ]);
+          sequence(
+            'kai-geometry-image',
+            '.geometry-image',
+            mobile
+              ? []
+              : [
+                  {
+                    selector: '.geometry-image img',
+                    // This margin is entirely scenery in the existing narrow and wide crops.
+                    from: { clipPath: 'inset(0% 0% 0% 8%)' },
+                    duration: 0.5,
+                    ease: 'power2.out',
+                  },
+                ],
+            { atViewportEdge: true },
+          );
           sequence('kai-geometry-title', '#geometry-title', [
             {
               selector: '#geometry-title',
@@ -175,17 +196,19 @@ export function mountMotion(root: HTMLElement): () => void {
               at: 0.1,
             },
           ]);
-          sequence('kai-break-image', '.break-image', [
-            {
-              selector: '.break-image img',
-              from: {
-                y: mobile ? 8 : 16,
-                scale: mobile ? 0.985 : 0.97,
-                opacity: mobile ? 0.8 : 0.65,
+          sequence(
+            'kai-break-image',
+            '.break-image',
+            [
+              {
+                // Lift the full figure so the image and its frame move together.
+                selector: '.break-image',
+                from: { y: mobile ? 4 : 8 },
+                duration: mobile ? 0.4 : 0.5,
               },
-              duration: mobile ? 0.75 : 0.95,
-            },
-          ]);
+            ],
+            { atViewportEdge: true },
+          );
           sequence('kai-break-title', '.break-copy h2', [
             {
               selector: '.break-copy h2',
@@ -219,7 +242,7 @@ export function mountMotion(root: HTMLElement): () => void {
                 duration: mobile ? 0.55 : 0.6,
               },
             ],
-            mobile ? 0.07 : 0.1,
+            { offset: mobile ? 0.07 : 0.1 },
           );
           // Preserve the wave's gentle drift rather than adding another reveal mask.
           for (const [index, selector] of ['.liquid-copy h2', '.liquid-copy p'].entries())

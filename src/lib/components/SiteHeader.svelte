@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
 </script>
 
-<header class="site-header frame">
+<header id="page-top" class="site-header frame" tabindex="-1">
   <a class="wordmark" href={resolve('/')} aria-label="KAI Chocolate home"
     ><span>KAI</span><span>Chocolate</span></a
   >

@@ -173,11 +173,18 @@ test('real GSAP context cleanup removes styles and remains inert on resize', asy
     fixture.innerHTML = document.querySelector('#geometry')!.outerHTML;
     document.body.append(fixture);
     const stop = mountMotion(fixture);
-    fixture.scrollIntoView();
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const animated = Boolean(
-      fixture.querySelector('img')!.style.transform || fixture.querySelector('img')!.style.clipPath,
-    );
+    const figure = fixture.querySelector('.geometry-image')!;
+    scrollTo(0, scrollY + figure.getBoundingClientRect().top - innerHeight + 12);
+    const animated = await new Promise<boolean>((resolve) => {
+      const photo = figure.querySelector('img')!;
+      const deadline = performance.now() + 3000;
+      const sample = () => {
+        if (photo.style.clipPath) resolve(true);
+        else if (performance.now() >= deadline) resolve(false);
+        else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
     stop();
     stop();
     const restored = Array.from(fixture.querySelectorAll<HTMLElement>('[style]')).every(

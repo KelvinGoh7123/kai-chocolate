@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 const manifest = JSON.parse(
   readFileSync(
     new URL('../.svelte-kit/output/client/.vite/manifest.json', import.meta.url),
@@ -8,19 +8,93 @@ const manifest = JSON.parse(
 ) as Record<string, { file: string }>;
 const runtimeFile = manifest['src/lib/motion/runtime.ts']!.file;
 
-test('geometry discovery reveals its edge and clears its mask at rest', async ({ page }) => {
+// Cross just inside the viewport edge and sample before a short reveal can finish.
+async function enterPhoto(figure: Locator) {
+  return figure.evaluate(
+    (el) =>
+      new Promise<{ clip: string; opacity: number; scale: number; y: number; aligned: boolean }>(
+        (resolve, reject) => {
+          const photo = el.querySelector('img')!;
+          const deadline = performance.now() + 3000;
+          const sample = () => {
+            if (el.getAttribute('data-reveal') === 'running') {
+              const style = getComputedStyle(photo);
+              const motion = new DOMMatrix(getComputedStyle(el).transform);
+              resolve({
+                clip: style.clipPath,
+                opacity: Number(style.opacity) * Number(getComputedStyle(el).opacity),
+                scale: motion.a * new DOMMatrix(style.transform).a,
+                y: motion.m42,
+                aligned:
+                  Math.abs(photo.getBoundingClientRect().top - el.getBoundingClientRect().top) < 1,
+              });
+            } else if (performance.now() >= deadline) {
+              reject(new Error('Photo did not enter its active animation'));
+            } else {
+              requestAnimationFrame(sample);
+            }
+          };
+          scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight + 12);
+          requestAnimationFrame(sample);
+        },
+      ),
+  );
+}
+
+test('geometry reveals only the left scenery and clears its mask at rest', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-  await page
-    .locator('.geometry-image')
-    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
-  await page.mouse.wheel(0, 600);
-  await expect
-    .poll(() => page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).clipPath))
-    .not.toBe('none');
-  await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
-  await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+  await page.evaluate(() => document.fonts.ready);
+  const figure = page.locator('.geometry-image');
+  const photo = figure.locator('img');
+  await expect(photo).toHaveCSS('clip-path', 'none');
+  const first = await enterPhoto(figure);
+  expect(first.clip).toMatch(/^inset\(0% 0% 0% [\d.]+%\)$/);
+  expect(Number.parseFloat(first.clip.split(' ').at(-1)!)).toBeGreaterThan(0);
+  expect(Number.parseFloat(first.clip.split(' ').at(-1)!)).toBeLessThanOrEqual(8);
+  await expect(figure).toHaveAttribute('data-reveal', 'complete');
+  await expect(photo).toHaveCSS('clip-path', 'none');
+});
+
+for (const width of [390, 1440]) {
+  test(`Perfect Break stays fully opaque and moves with its frame at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await page.evaluate(() => document.fonts.ready);
+    const figure = page.locator('.break-image');
+    const photo = figure.locator('img');
+    await expect(photo).toHaveCSS('opacity', '1');
+    const first = await enterPhoto(figure);
+    expect(first.opacity).toBe(1);
+    expect(first.scale).toBe(1);
+    expect(first.aligned).toBe(true);
+    expect(first.y).toBeGreaterThan(0);
+    expect(first.y).toBeLessThanOrEqual(width === 390 ? 4 : 8);
+    await expect(figure).toHaveAttribute('data-reveal', 'complete');
+    await expect(photo).toHaveCSS('opacity', '1');
+    expect(await figure.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(
+      0,
+    );
+  });
+}
+
+test('Geometry keeps the static photo on mobile and when jumped into view', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await page.evaluate(() => document.fonts.ready);
+    const figure = page.locator('.geometry-image');
+    await figure.evaluate((el) =>
+      scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.45),
+    );
+    await expect(figure).toHaveAttribute('data-reveal', 'complete');
+    await expect(figure.locator('img')).toHaveCSS('clip-path', 'none');
+  }
 });
 
 test('sensory list items reveal once as paired readable units', async ({ page }) => {
@@ -306,21 +380,8 @@ for (const change of ['resize', 'reduce'] as const) {
     await page.goto('./');
     await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
     await page.evaluate(() => document.fonts.ready);
-    const activeMask = await page.locator('.geometry-image').evaluate(
-      (figure) =>
-        new Promise<string>((resolve) => {
-          const photo = figure.querySelector('img')!;
-          const deadline = performance.now() + 3000;
-          const sample = () => {
-            const mask = getComputedStyle(photo).clipPath;
-            if (mask !== 'none' || performance.now() >= deadline) resolve(mask);
-            else requestAnimationFrame(sample);
-          };
-          scrollTo(0, scrollY + figure.getBoundingClientRect().top - innerHeight * 0.45);
-          requestAnimationFrame(sample);
-        }),
-    );
-    expect(activeMask).not.toBe('none');
+    const first = await enterPhoto(page.locator('.geometry-image'));
+    expect(first.clip).not.toBe('none');
     if (change === 'resize') await page.setViewportSize({ width: 390, height: 600 });
     else await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');

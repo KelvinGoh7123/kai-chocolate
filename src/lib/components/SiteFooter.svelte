@@ -8,7 +8,7 @@
       <a href="#break">The break</a>
       <a href="#liquid">Liquid indulgence</a>
       <a href="#reveal">The reveal</a>
-      <a href="#hero">Back to top ↑</a>
+      <a href="#page-top">Back to top ↑</a>
     </nav>
   </div>
 </footer>

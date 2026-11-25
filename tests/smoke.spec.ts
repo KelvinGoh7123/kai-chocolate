@@ -83,8 +83,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.locator('#geometry').evaluate((el) => el.getBoundingClientRect().top),
     ).toBeGreaterThanOrEqual(0);
     await page.getByRole('link', { name: 'Back to top' }).click();
-    await expect(page).toHaveURL(/#hero$/);
-    await page.evaluate(() => scrollTo(0, 0));
+    await expect(page).toHaveURL(/#page-top$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath(`campaign-${width}.png`), fullPage: true });
     await expect(page.locator('video, audio, button')).toHaveCount(0);
     expect(requests.filter((url) => /\.(?:png|mp3|mp4)(?:\?|$)/i.test(url))).toEqual([]);
@@ -111,6 +112,13 @@ test('reduced motion and no-JavaScript content', async ({ browser, baseURL }) =>
     await expect(page.locator('main img')).toHaveCount(6);
     await page.getByRole('link', { name: 'Liquid indulgence', exact: true }).click();
     await expect(page).toHaveURL(/#liquid$/);
+    await page.getByRole('link', { name: 'Back to top' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#page-top$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole('banner')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'KAI Chocolate home' })).toBeFocused();
   } finally {
     await context.close();
   }
@@ -140,4 +148,45 @@ test('font failure preserves a readable system-font layout', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test('mobile touch returns to the entire header with reduced motion', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 600 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL!);
+    await page.getByRole('link', { name: 'Back to top' }).tap();
+    await expect(page).toHaveURL(/#page-top$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
+  } finally {
+    await context.close();
+  }
+});
+
+test('desktop keyboard returns focus to the header then enters its navigation', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Back to top' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#page-top$/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole('banner')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'KAI Chocolate home' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Signature' }),
+  ).toBeFocused();
 });
