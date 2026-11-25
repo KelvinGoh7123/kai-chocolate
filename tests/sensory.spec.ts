@@ -1,5 +1,64 @@
 import { expect, test } from '@playwright/test';
 
+test('the tasting map connects the photographed details to all three notes', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const section = page.locator('#break');
+  const notes = section.getByRole('list', { name: 'Sensory notes' });
+  const shell = section.getByRole('button', { name: 'Dark Cocoa' });
+  const caramel = section.getByRole('button', { name: 'Caramel' });
+  await expect(shell).toHaveAttribute('aria-pressed', 'false');
+  await shell.focus();
+  await page.keyboard.press('Enter');
+  await expect(shell).toBeFocused();
+  await expect(shell).toHaveAttribute('aria-pressed', 'true');
+  await expect(section.getByRole('status')).toHaveText(
+    'Dark Cocoa · Fine ridges catch the light on the shell.',
+  );
+  await page.keyboard.press('Tab');
+  await expect(caramel).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(shell).toHaveAttribute('aria-pressed', 'false');
+  await expect(caramel).toHaveAttribute('aria-pressed', 'true');
+  await expect(notes.getByRole('listitem')).toHaveCount(3);
+  await expect(section.locator('.tasting-focus')).toHaveCSS('transition-duration', '0s');
+  await section.getByRole('link', { name: 'See the complete bar' }).click();
+  await expect(page).toHaveURL(/#reveal$/);
+  await expect(page.getByRole('heading', { name: 'Crafted for the Moment.' })).toBeVisible();
+});
+
+test('a touch visitor can inspect and clear an almond detail without hover', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL!);
+    const almond = page.getByRole('button', { name: 'Roasted Almond' });
+    const status = page.locator('#break').getByRole('status');
+    await almond.tap();
+    await expect(almond).toHaveAttribute('aria-pressed', 'true');
+    await expect(status).toHaveText(
+      'Roasted Almond · A pale almond piece sits in the broken edge.',
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    const target = (await almond.boundingBox())!;
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    await almond.tap();
+    await expect(almond).toHaveAttribute('aria-pressed', 'false');
+    await expect(status).toHaveText('Select a point to trace the break.');
+  } finally {
+    await context.close();
+  }
+});
+
 test('the break presents three clearly fictional sensory notes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -40,6 +99,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       });
       await page.goto(baseURL!);
       await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('#break').getByRole('button')).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'See the complete bar' })).toBeVisible();
       for (const scale of [1, 2]) {
         await page.evaluate((scale) => {
           document.documentElement.style.fontSize = `${scale * 100}%`;

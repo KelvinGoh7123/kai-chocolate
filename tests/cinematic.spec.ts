@@ -166,7 +166,7 @@ test('unsupported codec does not attach a source', async ({ page }) => {
   });
   await page.goto('./');
   await expect(page.locator('.poster')).toBeVisible();
-  await expect(page.locator('video, button')).toHaveCount(0);
+  await expect(page.locator('#hero').locator('video, button')).toHaveCount(0);
   expect(requests).toEqual([]);
 });
 
