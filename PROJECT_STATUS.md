@@ -2,6 +2,16 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.11 — The Tasting Ritual
+
+Phase 3.9B remains available at `8c49f1900d6949cfd5950a89b5048561db1b8bac`. The new local branch uses the existing Perfect Break still as a product map. Read the full cross-section, select a numbered point to trace the shell, caramel or almond, then follow the chapter link to see the complete bar. The selected marker, a locator inside the photograph, an underlined sensory term and a live caption stay in sync. Selecting an active point clears it. Native buttons preserve focus order and touch access. Reduced motion changes the locator immediately. The original sensory notes and Final Reveal link remain available without JavaScript.
+
+Visual comparison at 390 and 1440px supports keeping the trial. The full source aspect ratio adds context around the broken halves and keeps the markers aligned to the food as the viewport changes. The original crop has more close-up impact. The trial trades some of that scale for an interaction that links what visitors read to what they see. No media or dependencies were added. GSAP retains its existing chapter entrance behavior. The 320ms marker travel is local CSS and runs only on selection.
+
+The matched Chrome recordings, initial and selected screenshots and media-delivery observations are in `<local evidence folder, not in Git>/kai-phase-311/`. The trial and baseline requested the same media at 390 and 1440px in the matched reduced-motion sessions. Selecting all three points left the photograph's document position and dimensions unchanged. The page's compressed JS and CSS grew by about 1.2 KiB combined. At 320, 390, 768, 1024, 1440 and 1920px and at both normal and 200% root text, the targets measured at least 44 × 44px, did not overlap, and the keyboard activation kept visible focus without horizontal overflow. Those measurements are local Chrome observations. Physical-device, assistive-technology and cross-browser testing remain Phase 4 work. Film, original media, canonical photography and soundtrack status carry forward unchanged.
+
+Svelte/TypeScript, ESLint, Prettier and 51 Vitest tests passed. The full root Chrome suite passed 101 tests. The targeted sensory, cinematic and smoke suites passed 41 at `/kai-chocolate`, including autoplay, pause/resume, replay, final-frame and fallback coverage at both bases. Each production build passed static verification with 55 files and 46 checked references. The root build was restored. All seven original hashes and both canonical master hashes matched. Existing presentation assets and video code have no diff from Phase 3.9B.
+
 ## Phase 3.9B — Canonical product photography trial
 
 The local trial started from Phase 3.7D at `6d46f6e11052356b41af54b2c512bc265cfcfa7b`. Retain both candidates for review. Signature's centered, nearly face-on wrapper improves the readability of KAI and Midnight Caramel. The eight-panel bar in Geometry makes the scored pattern and single emboss visible and aligns with the Final Reveal. The alternate packaging-only outcome would keep the pyramid mold in Geometry, and the bar-only outcome would keep the botanical wrapper mismatch between Signature and Final Reveal. Retaining both baseline photos would favor continuity with the early film and sacrifice the improvement in the static chapters.

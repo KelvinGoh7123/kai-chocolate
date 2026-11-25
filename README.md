@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 3.11 adds **The Tasting Ritual** inside Perfect Break. Three photographed details can be explored by pointer, touch or keyboard. The existing tasting notes and a link to the complete bar remain readable without scripting. The photo and film use the existing approved media. See PROJECT_STATUS.md for the baseline comparison.
+
 Phase 3.9B retains two canonical product photographs for local review. Signature centers the espresso wrapper and Geometry uses the full source aspect ratio to show the intact eight-panel bar. The protected hero, Perfect Break and Final Reveal keep their previous assets. Publication requires separate approval. See ASSET_INVENTORY.md and PROJECT_STATUS.md for provenance, delivery and review evidence.
 
 Phase 3.7D refines the editorial photo entrances and gives Back to top a native header destination. Geometry keeps the full bar visible, and Perfect Break moves the photo and frame together at full opacity.

@@ -2,6 +2,10 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.11 — The Tasting Ritual
+
+One uncropped Break photograph acts as a map of the shell, caramel ribbon and roasted almond. Keep the numbered controls beside the detail coordinates so their filled disks leave the food visible. A thin locator moves between selected details in 320ms while the photograph stays still. The selected number, corresponding tasting note and live caption all indicate the selected detail. Selecting the same number clears it. Reduced motion makes the locator instant. The complete notes and the native link to Final Reveal remain readable without JavaScript. Reserve two caption lines on narrow screens, keep all three targets at least 44 pixels, and retain the existing chapter entrances and native scroll.
+
 ## Phase 3.9B local image trial
 
 Signature keeps the original photo frame and centers the new wrapper for a safe portrait crop on narrow screens. Geometry keeps the cream page, chamfer and editorial column alignment. Its photo frame follows the source aspect ratio at every width, adding roughly 68 pixels at 1440px compared with the prior crop. The left-edge desktop reveal still passes over scenery and mobile stays static. The copper corner treatment explored in Phase 3.9A was omitted. Perfect Break remains an interior detail and Final Reveal remains the reference for the complete product.
