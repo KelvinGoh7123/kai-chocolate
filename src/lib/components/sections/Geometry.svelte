@@ -4,6 +4,7 @@
 
 <section id="geometry" class="geometry chapter" aria-labelledby="geometry-title">
   <div class="geometry-layout frame">
+    <span class="chapter-mark geometry-mark"><b>II</b> Light on the facets</span>
     <h2 id="geometry-title">The geometry</h2>
     <div class="geometry-copy">
       <p>
@@ -26,11 +27,16 @@
     background: var(--color-cream);
     color: var(--color-espresso);
     color-scheme: light;
-    padding-block: clamp(2.75rem, 5vw, 5rem);
+    padding-block: clamp(3.5rem, 7vw, 7rem);
   }
   .geometry-layout {
     display: grid;
     gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  /* Copper is reserved for dark grounds; cocoa keeps the folio legible on cream. */
+  .geometry-mark {
+    margin-bottom: calc(-1 * clamp(0.5rem, 1.5vw, 1.5rem));
+    color: var(--color-cocoa);
   }
   h2 {
     font-size: min(clamp(3rem, 1.5rem + 9vw, 11.5rem), 24cqi);
@@ -58,7 +64,8 @@
     .geometry-layout {
       grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
     }
-    h2 {
+    h2,
+    .geometry-mark {
       grid-column: 1 / -1;
     }
     .geometry-copy {

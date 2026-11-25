@@ -143,6 +143,14 @@ export function mountMotion(root: HTMLElement): () => void {
                 { y: 0, opacity: 1, duration: 0.55, stagger: 0.035, ease: 'power2.out' },
               );
           }
+          // Chapter folios draw in from their copper rule, once, ahead of each headline.
+          sequence('kai-chapter-mark', '.chapter-mark', [
+            {
+              selector: '.chapter-mark',
+              from: { x: mobile ? -6 : -14, opacity: 0.78 },
+              duration: 0.6,
+            },
+          ]);
           sequence('kai-signature-image', '.signature-image', [
             {
               selector: '.signature-image',
@@ -281,10 +289,11 @@ export function mountMotion(root: HTMLElement): () => void {
           for (const node of select('.liquid-image img'))
             gsap.fromTo(
               node,
-              { y: mobile ? 6 : 18, scale: 0.99 },
+              // A constant slight scale keeps the full-bleed frame filled while the wave drifts.
+              { y: mobile ? 6 : 18, scale: mobile ? 1.06 : 1.05 },
               {
                 y: mobile ? -6 : -18,
-                scale: 1,
+                scale: mobile ? 1.06 : 1.05,
                 ease: 'none',
                 immediateRender: false,
                 scrollTrigger: {

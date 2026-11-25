@@ -6,15 +6,15 @@ test('the tasting map connects the photographed details to all three notes', asy
   await page.goto('./');
   const section = page.locator('#break');
   const notes = section.getByRole('list', { name: 'Sensory notes' });
-  const shell = section.getByRole('button', { name: 'Dark Cocoa' });
-  const caramel = section.getByRole('button', { name: 'Caramel' });
+  const shell = section.getByRole('button', { name: 'Dark chocolate shell' });
+  const caramel = section.getByRole('button', { name: 'Golden caramel filling' });
   await expect(shell).toHaveAttribute('aria-pressed', 'false');
   await shell.focus();
   await page.keyboard.press('Enter');
   await expect(shell).toBeFocused();
   await expect(shell).toHaveAttribute('aria-pressed', 'true');
   await expect(section.getByRole('status')).toHaveText(
-    'Dark Cocoa · Fine ridges catch the light on the shell.',
+    'Dark chocolate shell · Fine ridges catch the light on the shell.',
   );
   await page.keyboard.press('Tab');
   await expect(caramel).toBeFocused();
@@ -40,12 +40,12 @@ test('a touch visitor can inspect and clear an almond detail without hover', asy
   try {
     const page = await context.newPage();
     await page.goto(baseURL!);
-    const almond = page.getByRole('button', { name: 'Roasted Almond' });
+    const almond = page.getByRole('button', { name: 'Roasted almond texture' });
     const status = page.locator('#break').getByRole('status');
     await almond.tap();
     await expect(almond).toHaveAttribute('aria-pressed', 'true');
     await expect(status).toHaveText(
-      'Roasted Almond · A pale almond piece sits in the broken edge.',
+      'Roasted almond texture · A pale almond piece sits in the broken edge.',
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     const target = (await almond.boundingBox())!;
@@ -53,7 +53,7 @@ test('a touch visitor can inspect and clear an almond detail without hover', asy
     expect(target.height).toBeGreaterThanOrEqual(44);
     await almond.tap();
     await expect(almond).toHaveAttribute('aria-pressed', 'false');
-    await expect(status).toHaveText('Select a point to trace the break.');
+    await expect(status).toHaveText('Select a detail to trace the break.');
   } finally {
     await context.close();
   }

@@ -33,7 +33,7 @@ test('cream Geometry gives the heading its own row and preserves the complete ba
   expect(copy.x + copy.width).toBeLessThan(image.x);
 });
 
-test('closing gives the complete ensemble greater scale than its brand signature', async ({
+test('closing frame centers the complete ensemble between tagline and signature', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -42,10 +42,14 @@ test('closing gives the complete ensemble greater scale than its brand signature
   const title = (await page.locator('#reveal h2').boundingBox())!;
   const image = (await page.locator('#reveal img').boundingBox())!;
   const identity = (await page.locator('#reveal .reveal-copy').boundingBox())!;
+  const center = (box: { x: number; width: number }) => box.x + box.width / 2;
   expect(title.y + title.height).toBeLessThan(image.y);
-  expect(image.width).toBeGreaterThan(1440 * 0.68);
-  expect(identity.x + identity.width).toBeLessThan(image.x);
-  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(950);
+  expect(image.y + image.height).toBeLessThan(identity.y);
+  // The photograph, not the wordmark, carries the final frame.
+  expect(image.width).toBeGreaterThan(1440 * 0.6);
+  expect(image.width).toBeGreaterThan(identity.width * 2);
+  for (const box of [title, image, identity]) expect(Math.abs(center(box) - 720)).toBeLessThan(2);
+  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(1040);
 });
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {

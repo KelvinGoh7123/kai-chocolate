@@ -2,63 +2,59 @@
   import ProductImage from '../ProductImage.svelte';
 </script>
 
-<section id="liquid" class="liquid chapter" aria-labelledby="liquid-title">
-  <div class="liquid-layout frame">
-    <div class="liquid-copy">
+<section id="liquid" class="liquid" aria-labelledby="liquid-title">
+  <div class="liquid-copy frame">
+    <div class="liquid-heading">
+      <span class="chapter-mark liquid-mark"><b>IV</b> The lingering moment</span>
       <h2 id="liquid-title">From form to flow</h2>
-      <p>
-        Glossy chocolate folds into sweeping curves. Warm highlights linger on the surface, letting
-        the moment last a little longer.
-      </p>
     </div>
-    <figure class="liquid-image">
-      <ProductImage image="liquid" sizes="(max-width: 700px) 100vw, 60vw" />
-    </figure>
+    <p>
+      Glossy chocolate folds into sweeping curves. Warm highlights linger on the surface, letting
+      the moment last a little longer.
+    </p>
   </div>
+  <figure class="liquid-image">
+    <ProductImage image="liquid" sizes="100vw" />
+  </figure>
 </section>
 
 <style>
+  /* The campaign's one full-bleed photograph: a slow, wide breath before the final frame. */
   .liquid {
     background: var(--color-cocoa);
-  }
-  .liquid-layout {
-    display: grid;
-    grid-template-columns: 7fr 4fr;
-    gap: 7%;
-    align-items: center;
+    padding-top: var(--chapter-space);
   }
   .liquid-copy {
-    grid-column: 2;
-    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem clamp(2rem, 6vw, 7rem);
+    padding-bottom: clamp(2.5rem, 5vw, 5rem);
   }
-  .liquid-image {
-    grid-column: 1;
-    grid-row: 1;
+  .liquid-heading {
+    flex: 1 1 22rem;
+    min-width: 0;
+  }
+  .liquid-mark {
+    color: var(--color-cream);
   }
   h2 {
-    font-size: var(--type-heading);
+    max-width: 11ch;
+    font-size: clamp(3.5rem, 1.5rem + 6.4vw, 9rem);
+    line-height: 0.92;
   }
   p {
-    margin-top: 2rem;
+    flex: 0 1 29ch;
     max-width: 29ch;
+    padding-bottom: 0.6rem;
   }
-  @media (max-width: 700px) {
-    .liquid-layout {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-    .liquid-copy {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .liquid-image {
-      grid-column: 1;
-      grid-row: 2;
-      width: 100%;
-    }
-    h2 {
-      font-size: var(--type-heading);
-      max-width: 11ch;
-    }
+  .liquid-image {
+    aspect-ratio: 1672 / 941;
+    max-height: 88svh;
+    overflow: clip;
+  }
+  .liquid-image :global(img) {
+    object-fit: cover;
   }
 </style>

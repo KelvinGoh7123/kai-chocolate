@@ -15,7 +15,9 @@
       </div>
     </div>
     <a class="explore" href="#signature"
-      >Discover the details <span aria-hidden="true">&#8595;</span></a
+      >Discover the details <span class="explore-line" aria-hidden="true"></span><span
+        aria-hidden="true">&#8595;</span
+      ></a
     >
   </div>
 </section>
@@ -63,30 +65,58 @@
     letter-spacing: -0.035em;
   }
   .hero-tagline {
-    font-size: clamp(1.125rem, 1.5vw, 1.5rem);
-    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.1vw, 2.35rem);
+    line-height: 1.1;
+  }
+  /* A copper rule ties the opening line to the chapter folios that follow. */
+  .hero-tagline::before {
+    content: '';
+    flex: 0 0 auto;
+    width: clamp(2rem, 3.5vw, 3.5rem);
+    height: 1px;
+    background: var(--color-copper);
   }
   .hero-description {
     max-width: 25ch;
     margin-top: 1rem;
     font-size: 1.125rem;
+    color: rgb(245 230 211 / 0.86);
   }
   .explore {
     pointer-events: auto;
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     align-items: center;
     min-height: 44px;
     margin-top: 3rem;
     font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     text-decoration: none;
   }
   .explore span {
     color: var(--color-copper);
   }
+  .explore-line {
+    width: clamp(2.5rem, 5vw, 5rem);
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transition: transform 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  .explore:hover .explore-line,
+  .explore:focus-visible .explore-line {
+    transform: scaleX(1.35);
+  }
   .explore:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
+    color: var(--color-copper);
   }
   @media (max-width: 1000px) {
     .hero {
@@ -129,7 +159,14 @@
     .explore {
       order: 2;
       margin: 0.5rem var(--gutter) 1.25rem;
-      justify-content: space-between;
+    }
+    .explore-line {
+      flex: 1 1 auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .explore-line {
+      transition: none;
     }
   }
   @media (min-width: 701px) and (max-width: 1000px) {
