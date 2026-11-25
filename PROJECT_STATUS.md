@@ -2,6 +2,22 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.13 — Final creative refinement
+
+Branch `feat/phase-3-13-final-creative-polish` starts from Phase 3.12 at `389c3a207657b158864e2d3bbc4f615e902ec04e`. The baseline was clean. The 3.12 build was kept in `artifacts/phase313-review/baseline-build/` and captured beside each trial with the same script at 320, 390, 768, 1440 and 1920px.
+
+Three refinements were trialled and all three are retained:
+
+1. Hero-to-Signature continuity. Normal scrolling showed a clear problem at 1440 and 1920px: the copper thread stopped about 100px below the chapter edge and left roughly 330px (1440) and 440px (1920) of empty column before the folio. The thread now belongs to the Signature copy column and runs from the chapter edge into the folio rule. No spacing changed: section heights are identical at 768, 1440 and 1920px. At 320 and 390px the thread meets the folio 9px sooner, so Signature is 9px shorter. The empty band under the hero cue at 768px comes from the hero's own minimum height and was left alone because the hero layout is protected.
+2. Tasting Ritual photograph. The 3.12 selection light laid 50–62% espresso over everything outside a 10% circle, which flattened the shell highlights, the almond and the stone. It is now a warm multiply vignette (clear to 14%, then about 0.83 to 0.65 brightness). The surroundings recede a little and keep their colour and highlights. The copper ring, numbered tag, caption and pressed row still identify the selected detail. Timing and reduced-motion behaviour are unchanged.
+3. Mobile hierarchy. At container widths of 40rem and below, the caption detail drops from 21.6px to 19.2px serif and the folio from about 2.25rem to 1.85rem, so the detail names (24px) lead. A full copper rule now opens the notes. The reserved caption height is constant across all four states: 96px at 390px and 121.6px at 320px. The 3.12 caption grew from 116 to 124px on selection at 320px and pushed the notes down. Tablet and desktop captions are unchanged.
+
+Evidence (ignored, local): `artifacts/phase313-review/before/`, `after/` and `trials/` hold transition, Tasting Ritual state, photo and mobile-caption captures plus layout measurements. `compare-*.png` puts the key pairs side by side. `recordings/` holds before and after Chrome recordings at 1440 and 390px (wheel scroll through the hero into Signature, then three selections; touch taps at 390).
+
+Verification: Svelte/TypeScript 0 errors and 0 warnings. ESLint and Prettier passed. 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 46 references). The Chrome suite passed 101/101 at both bases with three workers, with no test changes. All seven originals and both canonical masters matched their hashes. `static/`, media JSON, video components and the hero have no diff. At 320 and 390px with 200% root text there is no horizontal overflow with reduced motion or with scripts blocked; blocked scripts leave three plain note rows and no buttons, and reduced motion leaves the light with no transition. Targets remain 48px tall on phones and 44px elsewhere.
+
+Not covered: Safari, Firefox, physical devices and screen readers remain Phase 4 work.
+
 ## Phase 3.12 — Flagship luxury experience upgrade
 
 Branch `feat/phase-3-12-luxury-experience-upgrade` starts from Phase 3.11 at `7b8353706714893fc50f00261b77aeb1fbe1ab7f`. The baseline was clean and matched.

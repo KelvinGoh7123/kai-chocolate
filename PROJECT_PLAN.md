@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.13 — Final creative refinement
+
+Trial three small refinements from actual browser evidence: the hero-to-Signature thread, the Tasting Ritual selection light, and the mobile caption-to-notes hierarchy. Keep only what before-and-after captures support. No new features, media, dependencies, hero or film changes, push or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.
+
 ## Phase 3.12 — Flagship luxury design and interaction
 
 Make a visibly stronger campaign from the existing media. Redesign the hero-to-Signature transition, The Tasting Ritual, chapter rhythm and the Final Reveal. Keep the film, playback, palette, fonts, copy facts and the seven sections. Capture before/after evidence at 390, 768, 1440 and 1920px with 320 and 1024px edge checks. Commit locally after verification. No audio, dependencies, new image assets, push or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.

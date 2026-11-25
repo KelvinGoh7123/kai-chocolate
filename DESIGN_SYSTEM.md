@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.13 — Final refinement
+
+- Signature thread: the copper hairline is the `::before` of the full-height Signature copy column and runs from the chapter edge into the folio rule. It ends 0.9rem above the folio, so cue, thread and rule read as one line.
+- Tasting Ritual light: a warm `multiply` radial vignette replaces the espresso overlay. It is clear to 14% around the detail and reaches about 65% brightness at the edges, so highlights keep their colour. The ring and tag still do the locating.
+- Narrow Tasting Ritual: at 40rem and below the caption is a figure caption (1.85rem folio, 1.2rem serif detail at 88% cream) under the detail names, and a full copper rule opens the notes. Its height is reserved so selection never moves the notes.
+
 ## Phase 3.12 — Flagship luxury experience
 
 The page now reads as one campaign rather than a sequence of similar split layouts. Each element has one role:

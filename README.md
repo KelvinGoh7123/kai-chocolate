@@ -6,6 +6,7 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 3.13 is a final refinement on `feat/phase-3-13-final-creative-polish`. The copper thread now runs from the end of the opening into the Signature folio. A gentler warm light picks out the selected Tasting Ritual detail without dimming the photograph. On phones the selected-detail caption sits below the detail names, and a copper rule opens the notes. See PROJECT_STATUS.md for the evidence.
 Phase 3.12 is a visible design upgrade on `feat/phase-3-12-luxury-experience-upgrade`. The hero tagline is set in the display serif behind a copper rule, and a copper "Discover the details" cue continues as a thread into Signature. Copper chapter folios (I–V) connect the five chapters. The Tasting Ritual is now an editorial plate: the uncropped Break photograph sits beside an index of three details (Dark chocolate shell, Golden caramel filling, Roasted almond texture). A copper light, ring and large caption follow the selected detail. Liquid is the one full-bleed photograph, and Final Reveal is a centered closing frame. The film, its controls and all media bytes are unchanged. See PROJECT_STATUS.md for evidence and test results.
 
 Phase 3.11 adds **The Tasting Ritual** inside Perfect Break. Three photographed details can be explored by pointer, touch or keyboard. The existing tasting notes and a link to the complete bar remain readable without scripting. The photo and film use the existing approved media. See PROJECT_STATUS.md for the baseline comparison.
