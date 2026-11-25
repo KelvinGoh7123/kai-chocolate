@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## Phase 3.14 media status
+
+No media was added, re-encoded, renamed or edited. The closing shot reuses the existing master WebP set, cropped only by CSS below 1024px. After the phase, all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
+
 ## Phase 3.13 media status
 
 No media was added, re-encoded, renamed or edited. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.

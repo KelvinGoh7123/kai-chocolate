@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.14 — Cinematic art direction
+
+Inspect the live campaign, choose the two or three strongest art-direction opportunities, prototype them against the unchanged Phase 3.13 build, and implement only what is clearly better. Priorities: a memorable Final Reveal, continuity across the journey, and one restrained KAI identity treatment that does not repeat the Phase 3.10A KAI Score. Keep the Tasting Ritual, film, player, media bytes, copy strings and native scrolling. Review at 320, 390, 768, 1024, 1440 and 1920px with motion and reduced motion. Commit locally after verification. No audio, dependencies, new media, push or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.
+
 ## Phase 3.13 — Final creative refinement
 
 Trial three small refinements from actual browser evidence: the hero-to-Signature thread, the Tasting Ritual selection light, and the mobile caption-to-notes hierarchy. Keep only what before-and-after captures support. No new features, media, dependencies, hero or film changes, push or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.

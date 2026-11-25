@@ -2,6 +2,32 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.14 — Cinematic art direction
+
+Branch `feat/phase-3-14-cinematic-art-direction` starts from Phase 3.13 at `da5bf0d`. The baseline was clean. The 3.13 build was kept in `artifacts/phase314-review/baseline-build/` and captured beside the new build with the same script at 320, 390, 768, 1024, 1440 and 1920px.
+
+Phase 3.13 weaknesses found in the browser:
+
+1. The closing shot was the weakest moment. At 1440px the product photograph was a 900px print inside a passe-partout, and the wrapper and bar filled under half of it. At 390px the bar was about 200px tall. The frame read as a gallery print, not the last shot of a commercial.
+2. The brand signed off three times in a row: a KAI mark between rules in the reveal, then the giant cream KAI in the footer. Neither looked like the copper-foil lockup on the actual wrapper.
+3. Earlier chapters already work as a sequence (film, copper thread, folios I–V, light and dark cuts). No change there was clearly better in review, so they were left alone. Priority B changes are therefore limited to the closing sequence.
+
+Concept, "the closing shot": cream title card, the complete product as the closing shot, the product line, then a cut to an espresso end card where KAI appears in the wrapper's copper-foil lockup. Four reveal prototypes were injected into the unchanged 3.13 build (`trials/`): wide (kept), full-bleed letterbox, left-aligned film titles and an espresso closing. The dark closing was striking but merged with the footer, the flaw that sank the 3.10A KAI Score proposal. Details and rejected options are in DESIGN_SYSTEM.md.
+
+Implemented:
+
+- Final Reveal: no passe-partout and no second KAI mark. The photograph is unframed at full frame width, capped at 84rem. Image size before to after: 1440px 928→1296px wide; 1920px 928→1344px; 768px 691→768px. Below 1024px it runs edge to edge as a centred 1.3:1 crop that keeps the wrapper, bar and caramel pieces and trims the almond bowl. The product is about 1.6× larger at 390px. At 1024px the gain is small (frame removed, same width). Both copy strings are unchanged.
+- End card: copper-foil KAI over tracked CHOCOLATE, as on the wrapper. The footer copy, navigation and layout below it are unchanged.
+- Motion: the closing photograph settles from 1.05 to 1 inside its frame (1.6s), and the foil highlight sweeps once across KAI. Both run once. Reduced motion shows the final state with no transform, and the highlight stays at rest.
+
+Section heights (1440px): reveal 1002→1092, footer 396→421, page 6686→6801. At 1024px the page is 72px shorter. No horizontal overflow at any width.
+
+Evidence (ignored, local, `artifacts/phase314-review/`): `compare-page-*`, `compare-closing-*`, `compare-reveal-*` and `compare-reduced-reveal-*` at all six widths. `before/` and `after/` hold the full-page, reveal and reveal-to-footer captures, with motion and reduced motion. `recordings/` holds before and after wheel-scroll recordings of the whole page at 1440 and 390px. `frames/` holds timed motion samples. `trials/` holds the four prototypes.
+
+Verification: Svelte/TypeScript reported 0 errors and 0 warnings. ESLint and Prettier passed, and 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 46 references). The Chrome suite passed 103/103 at both bases with three workers. The first full run found a real regression at 200% text: the reveal crop used a rem container query that switched on at wide screens, and tracked CHOCOLATE overflowed at 320px. Both were fixed (media query; viewport-capped size) and the run repeated. Test changes: the closing-frame test now expects the unframed full-width shot, no reveal KAI mark and the title card plus shot within 900px, and its height limit moved from 1040 to 1120px. The static ratio check applies to the reveal only from 1024px. Two tests were added, for the narrow crop and for the end-card lockup and reduced-motion foil. No other assertion was removed. All seven originals and both canonical masters matched their hashes. `static/`, media JSON, video components, the hero and Perfect Break have no diff.
+
+Not covered: Safari, Firefox, physical devices and screen readers remain Phase 4 work. Audio remains deferred.
+
 ## Phase 3.13 — Final creative refinement
 
 Branch `feat/phase-3-13-final-creative-polish` starts from Phase 3.12 at `389c3a207657b158864e2d3bbc4f615e902ec04e`. The baseline was clean. The 3.12 build was kept in `artifacts/phase313-review/baseline-build/` and captured beside each trial with the same script at 320, 390, 768, 1440 and 1920px.

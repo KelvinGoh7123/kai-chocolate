@@ -2,6 +2,15 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.14 — The closing shot
+
+Concept: the campaign ends like a commercial. A cream title card ("Crafted for the Moment."), the complete product as the closing shot, the product line, then a cut to the espresso end card where KAI appears in the wrapper's own copper-foil lockup.
+
+- Final Reveal: the passe-partout and the second KAI mark are gone. The master photograph is unframed and as wide as the editorial frame, capped at 84rem (1296px wide at 1440, 1344px at 1920) so the title card and the whole shot share a 1080px screen. Below 1024px the shot runs edge to edge and crops to 1.3:1 around the centre, keeping 15–85% of the source width: wrapper, bar and caramel pieces stay whole, the almond bowl is trimmed. The identity line "KAI Chocolate — Midnight Caramel" remains the only text under the shot.
+- End card (footer brand only): KAI is set with 0.12em tracking in a fixed copper-foil gradient clipped to the letters (#b06a3c → copper → #f0c8a0 → copper → #b06a3c; every stop is at least 4.6:1 on espresso). "Chocolate" sits beneath in 0.62em-tracked cream capitals spanning the width of KAI, as on the wrapper. Browsers without `background-clip: text` show solid copper. The footer copy, navigation and layout below the lockup are unchanged.
+- Motion: the closing frame fades from 0.75 while the photograph eases from 1.05 (1.03 on phones) to rest inside its clipped frame over 1.6s, like a camera finishing its push; nothing outside the frame moves. The foil highlight travels once across KAI (1.6s) when the end card enters, echoing the copper lettering that "catches the light" in chapter I. Both are once-only, and reduced motion leaves the highlight at rest on the K. No other entrance changed.
+- Rejected in prototype: a full-bleed letterbox (the shot repeats Liquid's full-bleed and grows to 1080px tall at 1920px), left-aligned "film title" placement (reads like the chapters before it), and an espresso closing with a dissolving photograph (strong, but it merges with the footer, the flaw that sank the Phase 3.10A KAI Score proposal).
+
 ## Phase 3.13 — Final refinement
 
 - Signature thread: the copper hairline is the `::before` of the full-height Signature copy column and runs from the chapter edge into the folio rule. It ends 0.9rem above the folio, so cue, thread and rule read as one line.
@@ -17,7 +26,7 @@ The page now reads as one campaign rather than a sequence of similar split layou
 - Signature: larger heading, bottom-aligned copy, and a taller portrait wrapper that bleeds to the right edge on every width.
 - The Tasting Ritual: the controls left the photograph. An index column (desktop) or full-width stacked rows (mobile and tablet) holds three native toggle buttons named for the photographed details. Each row keeps its approved sensory term and description as `dt`/`dd`. On the photograph, three small copper dots mark the details without covering the caramel. Selection fades in an espresso light that leaves the chosen detail lit, and moves a copper ring with a numbered tag. Both glide over 620ms using registered custom properties. Beneath the plate, a large `01/03` folio, uppercase copper detail name and serif detail sentence form the live caption. The selected row gains a copper rule that draws across, the other rows dim on their children (never on the GSAP-owned list item), and visited rows fill their marker. When all three are visited the "See the complete bar" link turns copper. Reduced motion removes every transition and caption animation. Without JavaScript the rows render as plain text and no controls appear.
 - Liquid: the only full-bleed photograph, under a heading and paragraph row. GSAP's existing drift keeps a constant 1.05 (desktop) or 1.06 (mobile) scale so the clipped frame never exposes an edge.
-- Final Reveal: a centered closing frame. Folio, then the tagline on one line at wide sizes, then the uncropped ensemble inside a fine cocoa passe-partout, then a KAI mark between two rules and the tracked product identity. The cream ground still separates it from the espresso footer.
+- Final Reveal: a centered closing frame. Folio, then the tagline on one line at wide sizes, then the uncropped ensemble inside a fine cocoa passe-partout, then a KAI mark between two rules and the tracked product identity. The cream ground still separates it from the espresso footer. (Superseded in Phase 3.14.)
 
 Grid and flex containers that hold long uppercase or display text use `minmax(0, 1fr)` columns, wrapping and `overflow-wrap: anywhere`, so 320px at 200% text has no horizontal overflow.
 
