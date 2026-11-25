@@ -199,12 +199,15 @@
   .tasting-light {
     position: absolute;
     inset: 0;
+    /* A warm multiply vignette: it lowers the surroundings a little while keeping their
+       chocolate and caramel highlights, instead of greying the whole plate. */
     background: radial-gradient(
       circle at var(--spot-x) var(--spot-y),
-      transparent 0 10%,
-      rgb(22 10 7 / 0.5) 34%,
-      rgb(22 10 7 / 0.62) 100%
+      transparent 0 14%,
+      rgb(120 78 56 / 0.32) 38%,
+      rgb(96 60 42 / 0.5) 100%
     );
+    mix-blend-mode: multiply;
     opacity: 0;
     pointer-events: none;
     transition:
@@ -489,14 +492,40 @@
   }
 
   @container (max-width: 40rem) {
+    /* On narrow screens the caption reads as the photograph's figure caption, one step below
+       the detail names, and a copper rule opens the index of notes beneath it. */
     .tasting-caption {
-      min-block-size: 7.25rem;
+      gap: 0.85rem;
+      min-block-size: 6rem;
+      padding-top: 0.85rem;
+    }
+    .tasting-folio {
+      font-size: 1.85rem;
+    }
+    .tasting-name {
+      letter-spacing: 0.1em;
+    }
+    .tasting-detail {
+      font-size: 1.2rem;
+      line-height: 1.3;
+      color: rgb(245 230 211 / 0.88);
+    }
+    .sensory-notes {
+      margin-top: 0.75rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--color-copper);
     }
     .tasting-tag {
       display: none;
     }
     .note-trigger {
       min-height: 3rem;
+    }
+  }
+  /* The narrowest phones wrap the longest detail name, so reserve room for it up front. */
+  @container (max-width: 24rem) {
+    .tasting-caption {
+      min-block-size: 7.6rem;
     }
   }
   @container (min-width: 64rem) {
