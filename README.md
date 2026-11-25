@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 3.7D refines the editorial photo entrances and gives Back to top a native header destination. Geometry keeps the full bar visible, and Perfect Break moves the photo and frame together at full opacity.
+
 Phase 3.7B brings the approved Luxury Editorial direction into Geometry, Perfect Break and Final Reveal. Warm cream frames the surface study and the complete product. The dark Break spread places the caramel and almond close-up beside the existing imagined tasting notes. See PROJECT_STATUS.md for visual evidence and verification.
 
 Phase 3.6B adds chapter-specific motion on `feat/phase-3-6b-cinematic-storytelling`: a packaging lift, finite Geometry discovery mask, stronger Perfect Break photograph entrance and once-only paired sensory-note stagger, then a calm final reveal. Liquid retains its existing gentle drift. The Phase 3.6A narrative, imagined tasting profile, seven-section layouts and all media remain intact. No audio, dependencies or deployment. Full motion settings, evidence, verification and limitations are recorded in PROJECT_STATUS.md and DESIGN_SYSTEM.md.

@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.7D — Photo entrances and page return
+
+At 769px and above, Geometry releases an inset of up to 8% from the left edge over 500ms with power2.out. The inset is in the scenery and the existing faceted outer frame remains in place. At 768px and below the photograph is static. Perfect Break moves the entire figure by 8px over 500ms on desktop and 4px over 400ms on mobile, with the photograph at full opacity and native scale. The two photo entrances start at the viewport edge and settle immediately if already visible at initialization or jumped well into view. Existing text and tasting-note entrances retain their timing.
+
+Back to top uses the existing header as a native fragment and focus target. Its negative tab index permits direct fragment focus, and sequential navigation continues into the header's links.
+
 ## Phase 3.7B — Luxury Editorial
 
 Geometry and Final Reveal use existing cream for the ground and espresso for all chapter text. This pairing has a nominal WCAG contrast ratio of about 15.9:1. Cream-section type stays opaque during its existing GSAP entrances. Default mobile reading order is natural DOM order. Rem-based container thresholds let columns collapse when space or text size calls for a stack.

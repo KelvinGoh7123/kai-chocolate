@@ -2,7 +2,7 @@
 
 ## Scope and authorization
 
-- Work in focused, explicitly approved implementation phases. Current authorization is Phase 3.7B Luxury Editorial treatment of Geometry, Perfect Break and Final Reveal using the existing GSAP/ScrollTrigger system.
+- Work in focused, explicitly approved implementation phases. Current authorization is Phase 3.7D Geometry and Perfect Break photo entrances and the footer return target. Preserve the Phase 3.7B Luxury Editorial compositions.
 - Preserve all video components/playback policy, original and delivery media bytes, fonts, palette, seven sections, GSAP foundation and static/base-path behavior. No video replacement, re-encoding, playback changes, audio, hero/navigation/footer redesign, new dependencies, deployment or later phases. Keep section IDs and strong headings, accurate hero copy, final identity and fictional disclosure. Improve supporting copy without invented claims; sensory language is imagined, not taste-test evidence. Use short once-only chapter entrances and paired sensory-note reveals, native scrolling and complete reduced-motion/no-JavaScript/failed-initialization fallbacks. Preserve copy, the Hero, Signature, Liquid and Footer layouts, and all existing video behavior. No scroll-linked film, pins, loops or new effects over the film. Add no developer/technology content to the brand website.
 - Use feature branches. Keep `main` stable; the initial documentation baseline is explicitly approved on `main`.
 - Do not create remotes, push, merge, rebase, delete branches, destructively reset, or deploy without explicit permission.

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.7D — Final motion and return link
+
+Refine the two existing photo entrances identified in the 3.7C audit and point the footer return link at the header. Retain the existing layouts, chapter text, motion lifecycle and film. Verify first frames, rapid scrolling, reduced motion, resize cleanup, native fragment focus and both static base paths. Broader browser, device and assistive-technology validation belongs to Phase 4.
+
 ## Phase 3.7B — Approved Direction A
 
 Implement the three editorial spreads with the approved palette, type, copy and existing media. Match the 3.7A visual studies while giving the product more space in Geometry and the finale. Audit native-order stacking and 200% text. Retarget existing heading animations and preserve the GSAP lifecycle and film behavior. Verify both static base paths, original hashes, Chrome regressions and desktop/mobile evidence. Keep the implementation and documentation on the local Phase 3.7B feature branch.

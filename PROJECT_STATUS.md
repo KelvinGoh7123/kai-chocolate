@@ -2,6 +2,22 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.7D — Final motion and interaction refinements
+
+The implementation starts from Phase 3.7B at `70c8cda035ba216251d843c858d8395aeed99fd6` on `feat/phase-3-7d-final-motion-polish`. The Phase 3.7C audit found a right-side Geometry mask that briefly removed the end of the bar, a visible opacity dip on Perfect Break, and a footer return link that skipped the header.
+
+- Geometry now releases a shallow left-edge inset through background scenery on desktop. The faceted frame is preserved and the inner mask clears at rest. Mobile shows the full static photograph. The two adjusted photo entrances start as they cross the viewport edge and skip the starting pose when reached by a deep link or fast jump that already exposes the photo.
+- Perfect Break lifts the figure and its image together at full opacity and scale. The existing headline, supporting copy and paired, once-only sensory notes retain their timing.
+- Back to top now points to the existing header through `#page-top`. Its `tabindex="-1"` lets the native fragment take focus without adding a regular Tab stop. Scroll position is zero, and the next Tab enters the header. The existing root scroll padding supports the other chapter links and stays in place.
+
+Before evidence is in `<local evidence folder, not in Git>/kai-phase-37c/`. Phase 3.7D measurements, comparison screenshots and recordings are in `<local evidence folder, not in Git>/kai-phase-37d/`. The frame sheets reproduce the measured live CSS poses at a common scroll position so the whole visible composition can be compared. The native wheel recordings preserve playback timing. Existing hero media, typography, seven chapters, copy and disclosure carry forward. Audio remains deferred pending rights review.
+
+Chrome frame observations at 320, 390, 768, 1024, 1440 and 1920px covered normal and 200% text and heights down to 600px. Perfect Break stayed at effective opacity 1 with the image aligned to its moving figure. At normal text size the measured first active lift was about 3.8px at 390px and 7.6px at 1440px. At approximately 250ms this had fallen below 0.1px and 0.5px respectively. Geometry at 1440px measured about 7% left inset on the first active sample and under 1% at 250ms, with no right inset. Its computed image clip was none at rest. No horizontal overflow was observed in the twelve viewport and text combinations.
+
+Implementation commit `b192e58603f14b807383ec25f93d1321065f9973`. Svelte/TypeScript reported zero errors and warnings. ESLint, Prettier, 51 unit tests and 99 Chrome tests at each of `/` and `/kai-chocolate` passed. This includes first-frame, resize, reduced-motion, fast/reverse-scroll, once-only, no-JavaScript, touch and native keyboard focus checks. The existing autoplay, pause/resume/replay, natural-ending, poster and playback-failure checks passed. The root and subpath production builds each verified 47 files and 46 asset references against the publication allowlist. The root build was restored, and all seven original media SHA-256 hashes and sizes matched. Git whitespace checks passed.
+
+Phase 4 still needs Safari and Firefox, physical mobile devices, assistive-technology review and performance profiling under representative device and network conditions.
+
 ## Phase 3.7B — Luxury Editorial
 
 Implemented the approved Direction A from the clean Phase 3.6B baseline `d705642b8f41a5db8c81fdc6d8782fd3ebc5a436` on `feat/phase-3-7b-luxury-editorial`. The seven-section sequence now has warm cream at Geometry and Final Reveal, with the espresso Break and existing cocoa Liquid transition between them.
