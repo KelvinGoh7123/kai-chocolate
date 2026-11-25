@@ -1,0 +1,62 @@
+{
+  "canonical-wrapper": [
+    {
+      "src": "/media/images/kai-canonical-wrapper-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 14172,
+      "sha256": "6F6FEE829E5BAFF52984DA6A604A392CA6F78C6624842AE3065691A5EFCCACE5"
+    },
+    {
+      "src": "/media/images/kai-canonical-wrapper-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 36106,
+      "sha256": "60886C7380164E14A0F6DE6C9451E107166D68F08BFA1BD467FE08AB0F8D8C06"
+    },
+    {
+      "src": "/media/images/kai-canonical-wrapper-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 72452,
+      "sha256": "B25110491F9D71ADF303894011AB499B54084EC47E430F4698AFDDE86ECC8E7C"
+    },
+    {
+      "src": "/media/images/kai-canonical-wrapper-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 123532,
+      "sha256": "C9E2A441E845E603321800B250BD1A8B85AA9BEAEE5DAE3F5DFDC7DE560F57D8"
+    }
+  ],
+  "canonical-bar": [
+    {
+      "src": "/media/images/kai-canonical-bar-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 30988,
+      "sha256": "3BFE2A593C322E7A9BC8BCE43B7C17860D849795780340DB91C0C9C4E7683308"
+    },
+    {
+      "src": "/media/images/kai-canonical-bar-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 86298,
+      "sha256": "A021BF8D6C644EF9C906DF8D77314E2E5DB155811E115C28FD60F947C7F389C3"
+    },
+    {
+      "src": "/media/images/kai-canonical-bar-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 172968,
+      "sha256": "C2C287243C6446F532CAD49B6360C2601ABF0A1A990FF36A88633AE6FC167A61"
+    },
+    {
+      "src": "/media/images/kai-canonical-bar-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 286726,
+      "sha256": "AF69C6C544C261AC9B2C0E405AEA101CE3478DFFB47903A86A84B9433D9B21C2"
+    }
+  ]
+}

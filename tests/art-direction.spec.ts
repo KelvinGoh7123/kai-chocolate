@@ -27,7 +27,7 @@ test('cream Geometry gives the heading its own row and preserves the complete ba
   const image = (await page.locator('#geometry img').boundingBox())!;
   const title = (await page.locator('#geometry h2').boundingBox())!;
   const copy = (await page.locator('.geometry-copy').boundingBox())!;
-  expect(image.width / image.height).toBeGreaterThan(2);
+  expect(image.width / image.height).toBeCloseTo(1672 / 941, 2);
   expect(image.width).toBeGreaterThan(1440 * 0.63);
   expect(title.y + title.height).toBeLessThan(image.y);
   expect(copy.x + copy.width).toBeLessThan(image.x);
@@ -69,7 +69,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.evaluate((scale) => {
         document.documentElement.style.fontSize = `${scale * 100}%`;
       }, textScale);
-      for (const id of ['geometry', 'break', 'reveal']) {
+      for (const id of ['signature', 'geometry', 'break', 'reveal']) {
         const section = page.locator('#' + id);
         await section.locator('img').scrollIntoViewIfNeeded();
         await expect
@@ -92,11 +92,11 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
             Math.min(rect.y + rect.height, image.y + image.height) - Math.max(rect.y, image.y);
           expect(overlapX <= 1 || overlapY <= 1).toBe(true);
         }
-        if (id !== 'break') {
+        if (id === 'geometry' || id === 'reveal') {
           await expect(section).toHaveCSS('background-color', 'rgb(245, 230, 211)');
           await expect(section.locator('h2')).toHaveCSS('color', 'rgb(22, 10, 7)');
         }
-        if (id === 'reveal') {
+        if (id === 'geometry' || id === 'reveal') {
           const ratio = await section.locator('img').evaluate((el) => {
             const img = el as HTMLImageElement;
             const rect = img.getBoundingClientRect();
@@ -108,32 +108,30 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           true,
         );
       }
-      // The desktop geometry window removes scenery, keeping the full width and the bar's vertical bounds.
-      const window = await page.locator('#geometry img').evaluate((el) => {
+      await expect(page.locator('#geometry img')).toHaveCSS('object-fit', 'contain');
+      const retainedWrapperWidth = await page.locator('#signature img').evaluate((el) => {
         const img = el as HTMLImageElement;
-        const rect = img.getBoundingClientRect();
-        const style = getComputedStyle(img);
-        if (style.objectFit === 'contain') return { leftToRight: 1, top: 0, bottom: 1 };
-        const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-        const position = parseFloat(getComputedStyle(img).objectPosition.split(' ')[1]!) / 100;
-        const top = ((img.naturalHeight * scale - rect.height) * position) / scale;
-        return {
-          leftToRight: rect.width / scale / img.naturalWidth,
-          top: top / img.naturalHeight,
-          bottom: (top + rect.height / scale) / img.naturalHeight,
-        };
+        const scale = Math.max(img.width / img.naturalWidth, img.height / img.naturalHeight);
+        return img.width / scale / img.naturalWidth;
       });
-      expect(window.leftToRight).toBeGreaterThan(0.999);
-      const studyActive = await page.locator('#geometry').evaluate((el) => {
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return el.getBoundingClientRect().width >= 60 * rem;
-      });
-      if (!studyActive) {
-        expect(window.top).toBeCloseTo(0, 2);
-        expect(window.bottom).toBeCloseTo(1, 2);
+      // The centered wrapper's silhouette spans roughly 37–63% of its source.
+      await expect(page.locator('#signature img')).toHaveCSS('object-position', '50% 50%');
+      expect(retainedWrapperWidth).toBeGreaterThan(0.27);
+      for (const [id, image] of [
+        ['signature', 'canonical-wrapper'],
+        ['geometry', 'canonical-bar'],
+      ]) {
+        const source = await page.locator(`#${id} img`).evaluate((el) => {
+          const img = el as HTMLImageElement;
+          return new URL(img.currentSrc).pathname;
+        });
+        expect(source).toMatch(
+          new RegExp(`/media/images/kai-${image}-(480|800|1200|1672)\\.webp$`),
+        );
+        if (width <= 390) {
+          expect(source.endsWith(id === 'signature' ? '-800.webp' : '-480.webp')).toBe(true);
+        }
       }
-      expect(window.top).toBeLessThan(0.3);
-      expect(window.bottom).toBeGreaterThan(0.9);
       // At the narrowest enlarged layout, keep the chapter's key word intact.
       if (width === 320 && textScale === 2) {
         const wordLines = await page.locator('#geometry-title').evaluate((heading) => {

@@ -14,7 +14,7 @@
     </div>
     <figure class="geometry-image">
       <div class="geometry-window">
-        <ProductImage image="whole" sizes="(max-width: 959px) 90vw, 72vw" />
+        <ProductImage image="canonicalBar" sizes="(max-width: 959px) 90vw, 72vw" />
       </div>
     </figure>
   </div>
@@ -66,12 +66,6 @@
     }
     .geometry-image {
       margin: 0;
-    }
-    .geometry-window {
-      aspect-ratio: 2.04;
-    }
-    .geometry-window :global(img) {
-      object-fit: cover;
     }
   }
 </style>

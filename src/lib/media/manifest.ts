@@ -1,5 +1,6 @@
 import videoDerivatives from './video-derivatives.json' with { type: 'json' };
 import imageDerivatives from './image-derivatives.json' with { type: 'json' };
+import canonicalImageDerivatives from './canonical-image-derivatives.json' with { type: 'json' };
 
 /** Original metadata only. These filenames are never imports, public URLs, or build inputs. */
 export interface MediaAsset {
@@ -218,8 +219,18 @@ export const mediaManifest = [
   },
 ] as const satisfies readonly MediaAsset[];
 
-/** Deliberate Phase 1 WebP derivatives. No original metadata is used by the route. */
+/** Deliberate WebP derivatives. No original metadata is used by the route. */
 export const productImages = {
+  canonicalWrapper: {
+    sources: canonicalImageDerivatives['canonical-wrapper'],
+    alt: 'Copper-lettered KAI Midnight Caramel wrapper with angular linework, standing on dark stone.',
+    focal: '50% 50%',
+  },
+  canonicalBar: {
+    sources: canonicalImageDerivatives['canonical-bar'],
+    alt: 'An intact dark chocolate bar with eight diagonally scored panels and a KAI emboss.',
+    focal: '50% 50%',
+  },
   packaging: {
     sources: imageDerivatives.packaging,
     alt: 'Copper-lettered KAI Midnight Caramel packaging standing upright on a dark stone surface.',

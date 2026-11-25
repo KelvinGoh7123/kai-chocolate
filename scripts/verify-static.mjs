@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizeBasePath } from '../src/lib/config/base-path.js';
 import { mediaManifest } from '../src/lib/media/manifest.ts';
 import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
+import canonicalImageDerivatives from '../src/lib/media/canonical-image-derivatives.json' with { type: 'json' };
 import videoDerivatives from '../src/lib/media/video-derivatives.json' with { type: 'json' };
 import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
 
@@ -24,7 +25,7 @@ assert.equal((await stat(join(root, '.nojekyll'))).isFile(), true);
 /** @type {Set<string>} */
 const originalHashes = new Set(mediaManifest.map((asset) => asset.original.sha256));
 const approvedImages = new Map(
-  Object.values(imageDerivatives)
+  Object.values({ ...imageDerivatives, ...canonicalImageDerivatives })
     .flat()
     .concat(Object.values(videoDerivatives))
     .map((image) => [image.src.slice(1), image.sha256]),

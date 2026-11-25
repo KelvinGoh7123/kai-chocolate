@@ -11,7 +11,7 @@
     </p>
   </div>
   <figure class="signature-image">
-    <ProductImage image="packaging" sizes="(max-width: 700px) 160vw, 75vw" fit="cover" />
+    <ProductImage image="canonicalWrapper" sizes="(max-width: 700px) 160vw, 75vw" fit="cover" />
   </figure>
 </section>
 
