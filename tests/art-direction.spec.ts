@@ -45,11 +45,62 @@ test('closing frame centers the complete ensemble between tagline and signature'
   const center = (box: { x: number; width: number }) => box.x + box.width / 2;
   expect(title.y + title.height).toBeLessThan(image.y);
   expect(image.y + image.height).toBeLessThan(identity.y);
-  // The photograph, not the wordmark, carries the final frame.
-  expect(image.width).toBeGreaterThan(1440 * 0.6);
+  // The photograph, not the wordmark, carries the final frame: unframed, at full frame width.
+  expect(image.width).toBeGreaterThan(1440 * 0.85);
   expect(image.width).toBeGreaterThan(identity.width * 2);
+  await expect(page.locator('#reveal .reveal-image')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('#reveal .reveal-mark')).toHaveCount(0);
   for (const box of [title, image, identity]) expect(Math.abs(center(box) - 720)).toBeLessThan(2);
-  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(1040);
+  // Title card and photograph share one screen; the section stays a single closing frame.
+  expect(image.y + image.height - title.y).toBeLessThan(900);
+  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(1120);
+});
+
+test('narrow closing shot runs edge to edge and keeps the whole product in its crop', async ({
+  page,
+}) => {
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    const image = page.locator('#reveal img');
+    await image.scrollIntoViewIfNeeded();
+    const box = (await image.boundingBox())!;
+    expect(box.x).toBeCloseTo(0, 0);
+    expect(box.width).toBeCloseTo(width, 0);
+    expect(box.width / box.height).toBeCloseTo(1.3, 1);
+    await expect(image).toHaveCSS('object-fit', 'cover');
+    await expect(image).toHaveCSS('object-position', '50% 50%');
+    // Centered 1.3:1 crop of the 16:9 master keeps 15–85% of its width: wrapper, bar and pieces.
+    const kept = await image.evaluate((el) => {
+      const img = el as HTMLImageElement;
+      return img.width / (img.height * (img.naturalWidth / img.naturalHeight));
+    });
+    expect(kept).toBeGreaterThan(0.7);
+  }
+});
+
+test('copper end card keeps the KAI Chocolate lockup as readable text', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  const kai = page.locator('.footer-kai');
+  await expect(kai).toHaveText('KAI');
+  await expect(page.locator('.footer-chocolate')).toHaveText('Chocolate');
+  await expect(kai).toHaveCSS('color', 'rgb(198, 124, 72)');
+  const lockup = await page.evaluate(() => {
+    const k = document.querySelector('.footer-kai')!.getBoundingClientRect();
+    const c = document.querySelector('.footer-chocolate')!.getBoundingClientRect();
+    return { below: c.top >= k.bottom - 1, left: c.left - k.left, right: k.right - c.right };
+  });
+  expect(lockup.below).toBe(true);
+  expect(Math.abs(lockup.left)).toBeLessThan(2);
+  // Trailing tracking is trimmed by different amounts, so the right edges differ by a few px.
+  expect(Math.abs(lockup.right)).toBeLessThan(10);
+  // Reduced motion: the foil highlight rests in place and never sweeps.
+  await kai.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  expect(await kai.evaluate((el) => getComputedStyle(el).getPropertyValue('--foil-x').trim())).toBe(
+    '55%',
+  );
 });
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
@@ -100,7 +151,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           await expect(section).toHaveCSS('background-color', 'rgb(245, 230, 211)');
           await expect(section.locator('h2')).toHaveCSS('color', 'rgb(22, 10, 7)');
         }
-        if (id === 'geometry' || id === 'reveal') {
+        // Below 1024px the closing shot deliberately crops to the product (tested above).
+        if (id === 'geometry' || (id === 'reveal' && width >= 1024)) {
           const ratio = await section.locator('img').evaluate((el) => {
             const img = el as HTMLImageElement;
             const rect = img.getBoundingClientRect();

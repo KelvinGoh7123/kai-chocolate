@@ -263,11 +263,19 @@ export function mountMotion(root: HTMLElement): () => void {
                 ease: 'power2.out',
               },
             ]);
+          // The closing shot settles like a camera finishing its push: the frame stays put while
+          // the photograph eases back to rest inside it, so nothing outside the frame moves.
           sequence('kai-final-image', '.reveal-image', [
             {
               selector: '.reveal-image',
-              from: { y: mobile ? 10 : 20, scale: 0.985, opacity: 0.75 },
+              from: { opacity: 0.75 },
               duration: 0.9,
+            },
+            {
+              selector: '.reveal-image img',
+              from: { scale: mobile ? 1.03 : 1.05 },
+              duration: 1.6,
+              ease: 'power2.out',
             },
           ]);
           sequence('kai-final-title', '#reveal-title', [
@@ -286,6 +294,22 @@ export function mountMotion(root: HTMLElement): () => void {
               at: 0.14,
             },
           ]);
+          // The end card's copper foil catches the light once, as the wrapper's lettering does in
+          // chapter I. Only the gradient's highlight moves; the lockup itself never shifts.
+          for (const node of select('.footer-kai')) {
+            const sweep = gsap.fromTo(
+              node,
+              { '--foil-x': '96%' },
+              { '--foil-x': '55%', duration: 1.6, ease: 'power2.inOut', paused: true },
+            );
+            ScrollTrigger.create({
+              id: 'kai-foil-sweep',
+              trigger: node,
+              start: 'top 92%',
+              once: true,
+              onEnter: () => sweep.play(0),
+            });
+          }
           for (const node of select('.liquid-image img'))
             gsap.fromTo(
               node,

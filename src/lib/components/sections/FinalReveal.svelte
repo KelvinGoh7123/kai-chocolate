@@ -7,23 +7,27 @@
     <span class="chapter-mark reveal-folio"><b>V</b> The complete bar</span>
     <h2 id="reveal-title">Crafted for the Moment.</h2>
     <figure class="reveal-image">
-      <ProductImage image="master" sizes="(max-width: 959px) 95vw, 58rem" />
+      <ProductImage
+        image="master"
+        sizes="(max-width: 1023px) 100vw, (max-width: 1500px) 90vw, 84rem"
+        fit="cover"
+      />
     </figure>
     <div class="reveal-copy">
-      <span class="reveal-mark" aria-hidden="true">KAI</span>
       <p>KAI Chocolate &#8212; Midnight Caramel</p>
     </div>
   </div>
 </section>
 
 <style>
-  /* The closing frame: one centered pause, the complete product, then the signature. */
+  /* The closing shot: a title card, the complete product at full frame width, then the
+     product line. The copper KAI end card follows in the footer, so no second wordmark here. */
   .reveal {
     container-type: inline-size;
     background: var(--color-cream);
     color: var(--color-espresso);
     color-scheme: light;
-    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+    padding-block: clamp(3rem, 5vw, 4.5rem) clamp(2.5rem, 4vw, 3.75rem);
   }
   .reveal-layout {
     display: grid;
@@ -49,40 +53,24 @@
     max-width: 16ch;
     text-wrap: balance;
   }
-  /* A fine passe-partout line presents the photograph like a printed campaign plate. */
+  /* Unframed and as wide as the editorial frame: the product, not a mount, carries the end.
+     The full source ratio is kept wherever the frame is wide enough to show the bar large. */
   .reveal-image {
-    width: min(100%, 58rem);
-    max-width: 100%;
+    /* Capped so the title card and the whole shot share one 1080px-tall screen. */
+    width: min(100%, 84rem);
     margin-top: clamp(1.5rem, 3vw, 2.75rem);
-    padding: clamp(0.4rem, 0.9vw, 0.8rem);
-    border: 1px solid rgb(97 54 33 / 0.45);
+    aspect-ratio: 1672 / 941;
+    overflow: clip;
   }
   .reveal-copy {
     display: grid;
     justify-items: center;
     max-width: 100%;
     overflow-wrap: anywhere;
-    margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+    margin-top: clamp(1.25rem, 2.25vw, 2rem);
     min-width: 0;
   }
-  .reveal-mark {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    font-size: clamp(2rem, 1.5rem + 1.6vw, 3.25rem);
-    letter-spacing: 0.06em;
-    line-height: 1;
-  }
-  .reveal-mark::before,
-  .reveal-mark::after {
-    content: '';
-    flex: 0 1 auto;
-    width: clamp(2.5rem, 6vw, 5rem);
-    height: 1px;
-    background: var(--color-cocoa);
-  }
   p {
-    margin-top: 0.7rem;
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -93,14 +81,17 @@
       max-width: none;
     }
   }
+  /* Phones and tablets: the shot runs edge to edge and closes in on the wrapper, bar and
+     broken pieces, which would otherwise shrink to a thin strip of the wide source. */
+  /* A media query, not a container query: the crop depends on the screen, not on text size. */
+  @media (max-width: 63.99rem) {
+    .reveal-image {
+      width: calc(100% + 2 * var(--gutter));
+      margin-inline: calc(-1 * var(--gutter));
+      aspect-ratio: 1.3;
+    }
+  }
   @container (max-width: 30rem) {
-    .reveal-mark {
-      gap: 0.75rem;
-    }
-    .reveal-mark::before,
-    .reveal-mark::after {
-      width: 1.5rem;
-    }
     p {
       letter-spacing: 0.06em;
     }
