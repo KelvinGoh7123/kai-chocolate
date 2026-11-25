@@ -2,6 +2,20 @@
 
 Updated: 2026-11-25 (Asia/Kuala_Lumpur).
 
+## Phase 3.9B — Canonical product photography trial
+
+The local trial started from Phase 3.7D at `6d46f6e11052356b41af54b2c512bc265cfcfa7b`. Retain both candidates for review. Signature's centered, nearly face-on wrapper improves the readability of KAI and Midnight Caramel. The eight-panel bar in Geometry makes the scored pattern and single emboss visible and aligns with the Final Reveal. The alternate packaging-only outcome would keep the pyramid mold in Geometry, and the bar-only outcome would keep the botanical wrapper mismatch between Signature and Final Reveal. Retaining both baseline photos would favor continuity with the early film and sacrifice the improvement in the static chapters.
+
+The film opening still shows the botanical wrapper and mid-film still shows deeper faceting. Both new photographs are closer to the closing shot. Perfect Break remains the source for the caramel and almond interior and still has its own shell pattern. Typography, copy, colors, all seven sections, the existing assets and film behavior were preserved. Audio remains deferred.
+
+No candidate master or existing image derivative was modified. The established WebP workflow encodes the two externally stored, SHA-256-pinned masters into new responsive files. At 1× DPR the selected wrapper/bar widths were 800/480 at 320 and 390px, 800/800 at 768 and 1024px, 1200/1200 at 1440px, and 1672/1672 at 1920px. The two selected files total 67,094 bytes at 390px (previously 47,976) and 245,420 at 1440px (previously 143,654). Geometry’s fine ridges and textured stone account for most of the increase. The largest Geometry file is 286,726 bytes. Confirm high-DPR and slower-network delivery on real devices in Phase 4.
+
+Chrome comparison evidence is in `<local evidence folder, not in Git>/kai-phase-39b/`. The 24 baseline/trial observations covered 320, 390, 768, 1024, 1440 and 1920px at normal and 200% root text, including 600px-tall viewports, no JavaScript and reduced motion. All images decoded with no missing requests or horizontal overflow. Delaying both trial images did not change the measured image or downstream chapter boxes at 390 or 1440px. Live GSAP samples showed Signature’s existing scale/lift/opacity transition at both widths. Geometry stayed static at 390px. At 1440px the first active sample measured a 7.81% left inset on empty scenery, with no product clipping or residual mask.
+
+Svelte/TypeScript returned zero warnings and errors. ESLint, Prettier, 51 Vitest tests and two Python source-protection tests passed. The root and `/kai-chocolate` production builds each passed static verification with 55 files and 46 checked asset references. Each base passed all 99 Chrome tests, including movie autoplay, pause/resume/replay, fallback, natural completion, no JavaScript, reduced motion, keyboard and GSAP. The local root build was restored. The two external master hashes and all seven protected original hashes matched. Existing WebPs, film sources, stills and fonts are byte-identical to the baseline.
+
+Phase 4 should add Safari and Firefox, physical-device and assistive-technology review, and network testing at higher DPR. Publication remains gated by artwork/fine-print review, source and generated-output rights review, and the separately unresolved media rights documented in ASSET_INVENTORY.md.
+
 ## Phase 3.7D — Final motion and interaction refinements
 
 The implementation starts from Phase 3.7B at `70c8cda035ba216251d843c858d8395aeed99fd6` on `feat/phase-3-7d-final-motion-polish`. The Phase 3.7C audit found a right-side Geometry mask that briefly removed the end of the bar, a visible opacity dip on Perfect Break, and a footer return link that skipped the header.

@@ -2,6 +2,10 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## Phase 3.9B local image trial
+
+Signature keeps the original photo frame and centers the new wrapper for a safe portrait crop on narrow screens. Geometry keeps the cream page, chamfer and editorial column alignment. Its photo frame follows the source aspect ratio at every width, adding roughly 68 pixels at 1440px compared with the prior crop. The left-edge desktop reveal still passes over scenery and mobile stays static. The copper corner treatment explored in Phase 3.9A was omitted. Perfect Break remains an interior detail and Final Reveal remains the reference for the complete product.
+
 ## Phase 3.7D — Photo entrances and page return
 
 At 769px and above, Geometry releases an inset of up to 8% from the left edge over 500ms with power2.out. The inset is in the scenery and the existing faceted outer frame remains in place. At 768px and below the photograph is static. Perfect Break moves the entire figure by 8px over 500ms on desktop and 4px over 400ms on mobile, with the photograph at full opacity and native scale. The two photo entrances start at the viewport edge and settle immediately if already visible at initialization or jumped well into view. Existing text and tasting-note entrances retain their timing.

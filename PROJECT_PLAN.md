@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## Phase 3.9B — Controlled canonical image trial
+
+Evaluate the two pinned Phase 3.9A masters against KAI-IMG-01, the protected film and the implemented campaign. Retain only candidates that improve the local campaign. Keep the prior derivatives, original media and hero behavior. Phase 4 should compare the trial on physical devices and additional browser engines, check assistive technology and image delivery at high DPR, and review the generated wrapper artwork and publication rights before any release.
+
 ## Phase 3.7D — Final motion and return link
 
 Refine the two existing photo entrances identified in the 3.7C audit and point the footer return link at the header. Retain the existing layouts, chapter text, motion lifecycle and film. Verify first frames, rapid scrolling, reduced motion, resize cleanup, native fragment focus and both static base paths. Broader browser, device and assistive-technology validation belongs to Phase 4.

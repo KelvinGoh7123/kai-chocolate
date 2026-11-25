@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 3.9B retains two canonical product photographs for local review. Signature centers the espresso wrapper and Geometry uses the full source aspect ratio to show the intact eight-panel bar. The protected hero, Perfect Break and Final Reveal keep their previous assets. Publication requires separate approval. See ASSET_INVENTORY.md and PROJECT_STATUS.md for provenance, delivery and review evidence.
+
 Phase 3.7D refines the editorial photo entrances and gives Back to top a native header destination. Geometry keeps the full bar visible, and Perfect Break moves the photo and frame together at full opacity.
 
 Phase 3.7B brings the approved Luxury Editorial direction into Geometry, Perfect Break and Final Reveal. Warm cream frames the surface study and the complete product. The dark Break spread places the caramel and almond close-up beside the existing imagined tasting notes. See PROJECT_STATUS.md for visual evidence and verification.

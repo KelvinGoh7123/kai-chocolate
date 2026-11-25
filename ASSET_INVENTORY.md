@@ -4,6 +4,15 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## Phase 3.9B canonical image trial
+
+Both masters were made with OpenAI ImageGen during Phase 3.9A for the fictional KAI campaign. They remain outside this repository under `kai-phase-39a` in the local visualization workspace. KAI-IMG-01 supplied wrapper artwork and the eight-panel molding reference. KAI-IMG-04 informed the bar study's lighting and material only.
+
+- `kai-candidate-01-canonical-wrapper.png` — 1672 × 941, 1,990,907 bytes, SHA-256 `149A338C79852E096B16C2CB2CC73BA8573EFFAB0A54243EB57AEDBDA15D13A2`.
+- `kai-candidate-02-canonical-bar.png` — 1672 × 941, 2,617,959 bytes, SHA-256 `ED30433D08B696CD5D45186E4748D588D1E2E8F417C76B854D72A013EC31D394`.
+- Regenerate only the trial derivatives with `python scripts/optimize-images.py --canonical-dir "<external master folder>"`. Add `--check` for hash validation only. The workflow checks both exact source names and hashes before writing, then uses the established Pillow Lanczos resize and WebP quality 88, method 6. No previous output names are reused.
+- The exact sizes and delivery hashes are in `src/lib/media/canonical-image-derivatives.json`. Widths are 480, 800, 1200 and 1672 pixels. The eight WebPs total 823,242 bytes. These files are allowlisted for the local test builds. Source artwork provenance and output publication clearance remain open. Verify the wrapper's fine print against approved artwork before any public use. The Dreamina and Suno limitations remain in force.
+
 ## KAI-IMG-01 — Master Product Reference.png
 
 - Size: 2,205,004 bytes.
