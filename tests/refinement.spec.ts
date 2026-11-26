@@ -83,11 +83,14 @@ for (const width of [768, 1000]) {
   });
 }
 
-// KAI V2.1: on desktop the film is the stage; the words rest on its masked edges only.
+// KAI V2.2: on desktop the film is a full-bleed title card. The whole frame fits the first
+// screen (edge to edge where the height allows) and every word sits inside it, on the masked
+// top-left corner or the solid lower band only, never over the product.
 for (const [width, height, minWidth] of [
-  [1280, 720, 800],
-  [1440, 900, 1100],
-  [1920, 1080, 1380],
+  [1280, 720, 1100],
+  [1366, 768, 1200],
+  [1440, 900, 1430],
+  [1920, 1080, 1740],
 ] as const) {
   test(`desktop film leads the opening ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -96,16 +99,24 @@ for (const [width, height, minWidth] of [
     await page.evaluate(() => document.fonts.ready);
     const film = (await page.locator('.film-rectangle').boundingBox())!;
     expect(film.width).toBeGreaterThanOrEqual(minWidth);
-    expect(film.width).toBeLessThanOrEqual(width * 0.92);
-    const midnight = (await page.locator('.title-midnight').boundingBox())!;
-    const caramel = (await page.locator('.title-caramel').boundingBox())!;
-    // Each word overhangs the frame by less than the masked top corner and lower band.
-    expect(midnight.y + midnight.height - film.y).toBeLessThan(film.height * 0.11);
-    expect(midnight.x + midnight.width).toBeLessThan(film.x + film.width * 0.4);
-    expect(film.y + film.height - caramel.y).toBeLessThan(film.height * 0.1);
-    expect(caramel.x).toBeGreaterThan(film.x + film.width * 0.55);
-    // The whole opening, its call to action included, fits the first screen.
+    expect(film.y + film.height).toBeLessThanOrEqual(height);
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    const [midnight, tagline, caramel] = await Promise.all(
+      ['.title-midnight', '.hero-tagline', '.title-caramel'].map(box),
+    );
+    // Name and tagline: inside the frame's darkened top-left corner.
+    for (const word of [midnight!, tagline!]) {
+      expect(word.y).toBeGreaterThanOrEqual(film.y);
+      expect(word.x).toBeGreaterThanOrEqual(film.x);
+      expect(word.y + word.height).toBeLessThan(film.y + film.height * 0.3);
+      expect(word.x + word.width).toBeLessThan(film.x + film.width * 0.32);
+    }
+    // The copper word and the call to action: in the solid lower band, on the first screen.
+    expect(caramel!.y).toBeGreaterThan(film.y + film.height * 0.84);
+    expect(caramel!.y + caramel!.height).toBeLessThanOrEqual(film.y + film.height + 1);
+    expect(caramel!.x).toBeGreaterThan(film.x + film.width * 0.6);
     const cta = (await page.getByRole('link', { name: /Discover the details/ }).boundingBox())!;
+    expect(cta.y).toBeGreaterThan(film.y + film.height * 0.86);
     expect(cta.y + cta.height).toBeLessThanOrEqual(height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

@@ -3,9 +3,9 @@
 </script>
 
 <!-- 00:00 — Midnight. A title sequence: the two words of the name bracket the film on a
-     diagonal, as the facets on the bar do. On desktop the film is the stage and each word
-     rests on its edge, over the dark masked margins only, never over the product. No timecode
-     sits beside the film, where it would read as a playback clock. -->
+     diagonal, as the facets on the bar do. On desktop the film is a full-bleed title card and
+     each word sits inside it, on the dark masked corner and lower band only, never over the
+     product. No timecode sits beside the film, where it would read as a playback clock. -->
 <section id="hero" class="hero" aria-labelledby="hero-title">
   <div class="hero-stage">
     <h1 id="hero-title" class="hero-title">
@@ -142,53 +142,68 @@
   .explore:hover {
     color: var(--color-copper);
   }
-  /* Desktop: the film is the stage. Each word overhangs the frame edge by a share of its line,
-     into the dark masked corner above and the dark lower band below, so the film can grow by
-     the height the words no longer reserve. The heading is a subgrid of the stage rows. */
+  /* Desktop: a full-bleed title card. The frame is as wide as the screen allows with the whole
+     picture, its masked lower band included, on the first screen: edge to edge on 16:10 and
+     taller screens, and as wide as the height permits on wider ones. Every word sits inside the
+     frame, on its two dark masked zones only: the name and tagline in the top-left corner the
+     overlay darkens, the copper word and the call to action in the solid lower band. All type is
+     sized from the frame's own width (cqw), so it keeps to those zones at every size. */
   @media (min-width: 1024px) {
     .hero {
-      --overhang: calc(var(--line) * 0.38);
-      --edge: calc(var(--line) - var(--overhang));
-      --credits: 5.75rem;
-      --film-reserve: calc(
-        4.75rem + max(var(--edge), 3.25rem) + max(var(--edge), var(--credits)) + 1.75rem
-      );
-      padding-bottom: 1.25rem;
+      padding-block: 0;
     }
     .hero-stage {
-      grid-template-columns: minmax(
-        0,
-        min(100%, 92rem, max(40rem, calc((100svh - var(--film-reserve)) * 1.77273)))
+      container-type: inline-size;
+      display: grid;
+      grid-template: minmax(0, auto) auto / minmax(0, 1fr);
+      width: min(100%, calc((100svh - 5.25rem) * 1.77273));
+      margin-inline: auto;
+      padding-inline: 0;
+      /* Where the header's wordmark and navigation start and end, measured from the frame's
+         own edge, so the words share the page's editorial margin when the frame allows. */
+      --inset: clamp(
+        3.2cqw,
+        calc(max(0px, (100vw - var(--content-width)) / 2) + var(--gutter) - (100vw - 100cqw) / 2),
+        6cqw
       );
-      grid-template-rows: max(var(--edge), 3.25rem) auto minmax(var(--edge), auto);
+    }
+    .hero-stage > * {
+      grid-area: 1 / 1;
     }
     .hero-title {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: subgrid;
-      justify-content: stretch;
-    }
-    .title-midnight {
-      grid-row: 1;
-      align-self: end;
-      justify-self: start;
-      margin-bottom: calc(-1 * var(--overhang));
+      font-size: 7.4cqw;
+      padding: 1.6cqw var(--inset) 1.15cqw;
     }
     .title-caramel {
-      grid-row: 3;
-      align-self: start;
-      justify-self: end;
-      margin-top: calc(-1 * var(--overhang));
+      margin-inline-end: -0.02em;
     }
     .hero-top {
-      padding-bottom: 0.75rem;
+      z-index: 2;
+      align-self: start;
+      justify-self: start;
+      align-items: flex-start;
+      padding: calc(1.6cqw + 7.4cqw * 0.86 + 0.9cqw) 0 0 calc(var(--inset) + 0.2cqw);
+      text-align: start;
+      pointer-events: none;
     }
+    .hero-tagline {
+      font-size: max(1.25rem, 2.1cqw);
+    }
+    /* The credits start at the top of the solid band (88% of the frame) and run downward, so
+       enlarged text extends below the film instead of rising over the product. */
     .hero-bottom {
-      gap: 0.25rem;
-      padding-top: 0.85rem;
+      grid-area: 2 / 1;
+      z-index: 2;
+      align-self: start;
+      justify-self: start;
+      max-width: 55%;
+      gap: 0.1rem;
+      margin-top: -6.4cqw;
+      padding: 0 0 0.5rem var(--inset);
     }
     .hero-description {
       max-width: none;
+      font-size: max(0.9375rem, 1.05cqw);
     }
     /* The copper word takes the credit position in the lower band, so the small in-film
        signature steps aside; the band that masks the frame stays exactly as it is. */
@@ -197,10 +212,17 @@
     }
   }
   /* Below desktop the credits follow the film, so the words above and below it own their
-     rows outright, also with enlarged text. */
+     rows outright, also with enlarged text. The film runs edge to edge on tablets as on
+     phones; only the words keep the page gutter. */
   @media (max-width: 1023px) {
     .hero-stage {
       grid-template-rows: var(--line) auto var(--line) auto auto;
+      padding-inline: 0;
+    }
+    .hero-title,
+    .hero-tagline,
+    .hero-bottom {
+      padding-inline: var(--gutter);
     }
     .hero-top {
       display: contents;
@@ -226,12 +248,6 @@
     }
     .hero-stage {
       grid-template-columns: minmax(0, 1fr);
-      padding-inline: 0;
-    }
-    .hero-title,
-    .hero-tagline,
-    .hero-bottom {
-      padding-inline: var(--gutter);
     }
     .explore {
       width: 100%;
