@@ -5,6 +5,8 @@ type Pose = { x?: number; y?: number; scale?: number; opacity?: number; clipPath
 type Step = {
   selector: string;
   from: Pose;
+  // The resting pose, when it is not the element's own identity (a shade that clears to 0).
+  to?: Pose;
   duration: number;
   at?: number;
   ease?: string;
@@ -111,10 +113,13 @@ export function mountMotion(root: HTMLElement): () => void {
                 if (step.from.opacity !== undefined) rest.opacity = 1;
                 if (step.from.clipPath !== undefined) {
                   rest.clipPath = step.from.clipPath.startsWith('polygon')
-                    ? 'polygon(0% 0%, 130% 0%, 100% 100%, 0% 100%)'
-                    : 'inset(0% 0% 0% 0%)';
+                    ? 'polygon(0% 0%, 124% 0%, 124% 100%, -24% 100%)'
+                    : step.from.clipPath.startsWith('ellipse')
+                      ? 'ellipse(100% 100% at 50% 50%)'
+                      : 'inset(0% 0% 0% 0%)';
                   clipped.push(...targets);
                 }
+                Object.assign(rest, step.to);
                 // Prepare on entry, not when a delayed child begins: no late jump from rest.
                 timeline.set(targets, { ...step.from, immediateRender: false }, 0);
                 timeline.fromTo(
@@ -179,54 +184,142 @@ export function mountMotion(root: HTMLElement): () => void {
             },
           ]);
 
-          // ── 00:12 Signature — the handoff from the film ───────────────────────────────
-          // The film is never touched. The wrapper below it begins in the same darkness and
-          // comes up as it rises, so the cut reads the same whether the film plays, is paused,
-          // has ended, is unavailable or is the reduced-motion still.
+          // ── 00:00 → 00:12 The opening becomes the first chapter ───────────────────────
+          // The advertisement recedes and the editorial rises over it. The film's element,
+          // playback and controls are never touched: only the stage that holds it moves back,
+          // so the passage is the same whether the film plays, is paused, has ended, has failed
+          // or is the reduced-motion still. "Midnight" and "Caramel" leave outward, the way the
+          // two words of the Signature title will arrive. Position-locked: the top of the page
+          // is always the resting title card, and the CSS opening is never written to.
+          const hero = first('.hero');
           const signature = first('.signature');
+          if (hero) {
+            presented('.hero-stage', '.hero-media', '.hero-word', '.hero-top', '.hero-bottom');
+            const away = (share: number) => () => Math.round(innerWidth * share);
+            const depart = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: {
+                id: 'kai-opening-depart',
+                trigger: hero,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            });
+            // The stage falls behind the scroll, so Signature rises over it like a curtain.
+            if (wide)
+              depart.fromTo(
+                '.hero-stage',
+                { y: 0 },
+                { y: () => Math.round(hero.offsetHeight * 0.45), duration: 1 },
+                0,
+              );
+            depart
+              .fromTo(
+                '.hero-media',
+                { scale: 1, opacity: 1 },
+                {
+                  scale: wide ? 0.8 : 0.9,
+                  opacity: wide ? 0.25 : 0.55,
+                  duration: 1,
+                  ease: 'power1.in',
+                },
+                0,
+              )
+              .fromTo(
+                '.title-midnight .hero-word',
+                { x: 0 },
+                { x: () => -away(wide ? 0.3 : 0.45)(), duration: 0.7, ease: 'power1.in' },
+                0,
+              )
+              .fromTo(
+                '.title-caramel .hero-word',
+                { x: 0 },
+                { x: away(wide ? 0.3 : 0.45), duration: 0.7, ease: 'power1.in' },
+                0.08,
+              )
+              .fromTo(
+                '.hero-top, .hero-bottom',
+                { y: 0, opacity: 1 },
+                { y: -28, opacity: 0, duration: 0.45, ease: 'power1.in' },
+                0,
+              );
+          }
+
+          // ── 00:12 Signature — dimensional, sophisticated ──────────────────────────────
+          // The wrapper is first seen alone, through a window the width of the package; the
+          // room around it opens as it rises, the shade lifts and the shot settles back, while
+          // "The" and "signature" travel in from the edges to flank it.
           if (signature && wide) {
-            // Wide: one scrubbed photographic entrance. The shot settles back, the shade lifts
-            // and the two words of the title open outward to flank the wrapper. Opacity of the
-            // words never changes; at rest (section near the top) every pose is the layout.
             presented('.signature-image', '.signature-shade', '.signature-image img');
             presented('.signature-copy h2 > span');
-            const open = () => Math.round(innerWidth * 0.045);
-            const entrance = gsap.timeline({
+            const travel = () => Math.round(innerWidth * 0.12);
+            const opening = gsap.timeline({
               defaults: { ease: 'none' },
               scrollTrigger: {
                 id: 'kai-signature-handoff',
                 trigger: signature,
                 start: 'top bottom',
-                end: 'top 20%',
-                scrub: 0.6,
+                end: 'top 8%',
+                scrub: 0.5,
                 invalidateOnRefresh: true,
               },
+              // At rest the photograph has no clipping edge. The timeline, not the scroll
+              // position, decides: the scrub lags, so the last frame comes after the scroll.
+              onUpdate() {
+                if (this.progress() === 1) gsap.set('.signature-image', { clearProps: 'clipPath' });
+              },
             });
-            entrance
-              .fromTo('.signature-shade', { opacity: 0.92 }, { opacity: 0, ease: 'power1.in' }, 0)
-              .fromTo('.signature-image img', { scale: 1.12 }, { scale: 1, ease: 'power2.out' }, 0)
-              .fromTo('.signature-copy .title-the', { x: open }, { x: 0, ease: 'power2.out' }, 0.15)
+            opening
+              .fromTo(
+                '.signature-image',
+                { clipPath: 'inset(0% 35.5% 0% 35.5%)' },
+                { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power2.inOut' },
+                0.2,
+              )
+              .fromTo('.signature-shade', { opacity: 0.9 }, { opacity: 0, duration: 0.7 }, 0)
+              .fromTo(
+                '.signature-image img',
+                { scale: 1.16 },
+                { scale: 1, duration: 1, ease: 'power2.out' },
+                0,
+              )
+              .fromTo(
+                '.signature-copy .title-the',
+                { x: () => -travel() },
+                { x: 0, duration: 0.7, ease: 'power3.out' },
+                0.3,
+              )
               .fromTo(
                 '.signature-copy .title-word',
-                { x: () => -open() },
-                { x: 0, ease: 'power2.out' },
-                0.15,
+                { x: travel },
+                { x: 0, duration: 0.7, ease: 'power3.out' },
+                0.3,
               );
           } else if (signature) {
-            // Phones and tablets: the same story as a short once-only entrance.
+            // Phones and tablets: the same window opens once as the wrapper arrives.
             sequence(
               'kai-signature-image',
               '.signature-image',
               [
                 {
+                  selector: '.signature-image',
+                  from: { clipPath: 'inset(0% 24% 0% 24%)' },
+                  duration: 1.1,
+                  ease: 'power3.inOut',
+                },
+                {
+                  // The shade clears completely: the wrapper must never rest in shadow.
                   selector: '.signature-shade',
                   from: { opacity: 0.85 },
+                  to: { opacity: 0 },
                   duration: 1.1,
                   ease: 'power2.out',
                 },
                 {
                   selector: '.signature-image img',
-                  from: { scale: 1.06 },
+                  from: { scale: 1.08 },
                   duration: 1.3,
                   ease: 'power2.out',
                 },
@@ -257,7 +350,7 @@ export function mountMotion(root: HTMLElement): () => void {
 
           // ── 00:24 Geometry — precise, architectural ───────────────────────────────────
           // The bar opens from a ruled horizontal slit (a mould parting) on wide screens and
-          // is ruled in from the left on phones. Never scaled: the photograph stays sharp.
+          // is ruled in from the left on phones. Never scaled on entrance: it stays sharp.
           sequence(
             'kai-geometry-image',
             '.geometry-image',
@@ -298,9 +391,11 @@ export function mountMotion(root: HTMLElement): () => void {
           const sequenceRoot = first('.break-sequence');
           const geometry = first('#geometry');
           const perfectBreak = first('#break');
-          if (cinema && sequenceRoot && geometry && perfectBreak) {
+          const breakFigure = first('.break-image');
+          const breakPhoto = first('.break-image .tasting-photo');
+          if (cinema && sequenceRoot && geometry && perfectBreak && breakFigure && breakPhoto) {
             root.dataset.cut = 'on';
-            presented('.break-image', '.break-image .tasting-photo');
+            presented('.break-image', '.break-image .tasting-photo', '.geometry-caption');
             // Geometry sticks with its last row on screen; the CSS reads this offset.
             const hold = () =>
               geometry.style.setProperty(
@@ -333,97 +428,160 @@ export function mountMotion(root: HTMLElement): () => void {
               ScrollTrigger.removeEventListener('refreshInit', hold);
               document.removeEventListener('click', toGeometry);
               geometry.style.removeProperty('--hold-top');
+              delete breakPhoto.dataset.staging;
               delete root.dataset.cut;
             });
 
-            const runway = () => innerHeight * 0.35;
-            const share = () => runway() / (runway() + innerHeight);
-            // Position-locked (scrub: true): Geometry's precise character carries into the cut.
+            const padding = () =>
+              parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            // The runway is the held part of the passage; page CSS reserves the same 80vh.
+            const runway = () => innerHeight * 0.8;
+            // r: the share of the sequence spent while the break is still below the screen.
+            const r = runway() / (runway() + innerHeight - padding());
+            // Nothing is written before the sequence is reached, so the once-only Geometry
+            // entrance owns the bar's frame until then and reverts to a clean, unclipped frame.
             const cut = gsap.timeline({
-              defaults: { ease: 'none' },
+              defaults: { ease: 'none', immediateRender: false },
               scrollTrigger: {
                 id: 'kai-break-sequence',
                 trigger: perfectBreak,
                 start: () => `top ${Math.round(innerHeight + runway())}px`,
                 // Lands where fragment navigation to #break leaves it, below the scroll padding.
-                end: () =>
-                  `top ${parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0}px`,
+                end: () => `top ${padding()}px`,
                 scrub: true,
                 invalidateOnRefresh: true,
               },
             });
-            const r = share();
-            // Anticipation, across the whole hold: a slow dolly onto the still bar.
+
+            // 1–3 The intact bar, reframed. The cream room goes dark around it, the wide shot
+            // closes to a portrait frame on the bar and pushes in a little, and the closing
+            // line turns copper as its score line draws: architecture before the break.
             cut.fromTo(
               '.geometry-image img',
               { scale: 1 },
-              { scale: 1.05, duration: 1, transformOrigin: '50% 55%' },
+              { scale: 1.06, duration: r, transformOrigin: '50% 50%', ease: 'power1.inOut' },
               0,
             );
-            // "Before the break.": the score line draws beneath the words, then the light dims.
+            cut.fromTo(
+              '.geometry-image',
+              { clipPath: 'inset(0% 0% 0% 0%)' },
+              {
+                clipPath: 'inset(0% 19.5% 0% 21%)',
+                duration: r * 0.4,
+                ease: 'power3.inOut',
+              },
+              r * 0.18,
+            );
+            // The dark does not fade through grey: it spreads outward from the bar's axis.
+            cut.fromTo(
+              '.geometry-veil',
+              { opacity: 0.94, clipPath: 'inset(0% 50% 0% 50%)' },
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: r * 0.42, ease: 'power2.inOut' },
+              r * 0.04,
+            );
+            cut.fromTo(
+              '#geometry-title',
+              { x: 0 },
+              { x: () => -Math.round(innerWidth * 0.05), duration: r * 0.7, ease: 'power2.in' },
+              0,
+            );
+            cut.fromTo(
+              '.geometry-caption',
+              { color: '#613621' },
+              { color: '#c67c48', duration: r * 0.25 },
+              r * 0.08,
+            );
             cut.fromTo(
               '.geometry-score',
               { scaleX: 0 },
-              { scaleX: 1, duration: r, ease: 'power2.inOut' },
-              0,
+              { scaleX: 1, duration: r * 0.5, ease: 'power2.inOut' },
+              r * 0.1,
             );
+
+            // 4–5 The cut: the broken bar cuts in over the held bar as a full-screen stage,
+            // on the facet diagonal, holds for a beat, then settles into its plate as the
+            // chapter lands. Two photographs, one edit: nothing is morphed or split.
             cut.fromTo(
-              '.geometry-veil',
-              { opacity: 0 },
-              { opacity: 0.18, duration: r, ease: 'power1.in' },
-              0,
-            );
-            cut.to('.geometry-veil', { opacity: 0.78, duration: 1 - r, ease: 'power1.in' }, r);
-            // The cut: the seam is steep as it enters and closes flat as the chapter lands.
-            cut.fromTo(
-              '.break-cut',
-              { scaleY: 1 },
-              { scaleY: 0, duration: 1 - r, ease: 'power2.in' },
-              r,
-            );
-            // Photographic depth: the broken bar rises a little slower than its chapter and
-            // opens on the same diagonal as the seam.
-            cut.fromTo(
-              '.break-image',
-              { y: () => Math.round(innerHeight * 0.12) },
-              { y: 0, duration: 1 - r, ease: 'power2.out' },
-              r,
-            );
-            cut.fromTo(
-              '.break-image .tasting-photo',
-              { clipPath: 'polygon(0% 34%, 100% 0%, 100% 100%, 0% 100%)' },
+              breakPhoto,
+              { clipPath: 'polygon(124% 0%, 124% 0%, 124% 100%, 100% 100%)' },
               {
-                clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-                duration: 1 - r,
-                ease: 'power2.out',
+                clipPath: 'polygon(0% 0%, 124% 0%, 124% 100%, -24% 100%)',
+                duration: r * 0.32,
+                ease: 'power2.inOut',
               },
-              r,
+              r * 0.6,
             );
-            // "break" is the word that lands with the seam: it holds back, then snaps home.
+            // Once the stage covers it, the intact bar leaves, so the settle reveals only
+            // the dark room and the chapter rising into it.
+            cut.fromTo(
+              '.geometry-image',
+              { opacity: 1 },
+              { opacity: 0, duration: r * 0.06 },
+              r * 0.94,
+            );
+            // The stage holds while the chapter starts to rise beneath it, then settles into
+            // the plate and stays there for the last fifth of the rise.
+            const settleFrom = r + (1 - r) * 0.22;
+            const settleTo = r + (1 - r) * 0.8;
+            const settle = gsap.parseEase('power3.inOut');
+            const place = (progress: number) => {
+              const slot = breakFigure.getBoundingClientRect();
+              const width = slot.width;
+              if (!width) return;
+              const ratio = 941 / 1672;
+              let stageW = innerWidth;
+              let stageH = stageW * ratio;
+              if (stageH > innerHeight) {
+                stageH = innerHeight;
+                stageW = stageH / ratio;
+              }
+              const s = settle(
+                Math.min(1, Math.max(0, (progress - settleFrom) / (settleTo - settleFrom))),
+              );
+              if (s === 1) {
+                gsap.set(breakPhoto, { clearProps: 'transform' });
+                return;
+              }
+              const x = (innerWidth - stageW) / 2 + (slot.left - (innerWidth - stageW) / 2) * s;
+              const y = (innerHeight - stageH) / 2 + (slot.top - (innerHeight - stageH) / 2) * s;
+              gsap.set(breakPhoto, {
+                x: x - slot.left,
+                y: y - slot.top,
+                scale: stageW / width + (1 - stageW / width) * s,
+                transformOrigin: '0 0',
+              });
+            };
+            const cutIn = r * 0.6;
+            cut.eventCallback('onUpdate', () => {
+              const progress = cut.progress();
+              // Before the cut the broken bar waits in its plate, below the screen, unclipped;
+              // a jump back from below (navigation, a fast reverse) always lands here.
+              if (progress <= cutIn) {
+                gsap.set(breakPhoto, { clearProps: 'transform,clipPath' });
+                delete breakPhoto.dataset.staging;
+                if (progress === 0) {
+                  gsap.set('.geometry-image', { clearProps: 'clipPath' });
+                  gsap.set('.geometry-veil', { clearProps: 'opacity,clipPath' });
+                }
+                return;
+              }
+              place(progress);
+              // At rest the photograph carries no clipping edge for the Tasting Ritual, and
+              // before the sequence the intact bar has none either.
+              if (progress === 1) gsap.set(breakPhoto, { clearProps: 'clipPath' });
+              // The tasting marks belong to the plate, not to the stage.
+              if (progress < 1) breakPhoto.dataset.staging = '';
+              else delete breakPhoto.dataset.staging;
+            });
             cut.fromTo(
               '#break-title span',
               { x: () => Math.round(innerWidth * 0.06) },
-              { x: 0, duration: 1 - r, ease: 'power4.in' },
-              r,
+              { x: 0, duration: 1 - settleFrom, ease: 'power4.in' },
+              settleFrom,
             );
-            const clearPhoto = () => {
-              // At rest the photograph carries no clipping edge for the Tasting Ritual.
-              if (cut.progress() === 1)
-                gsap.set('.break-image .tasting-photo', { clearProps: 'clipPath' });
-            };
-            cut.eventCallback('onUpdate', clearPhoto);
-            // The geometry copy and caption are already on screen when the hold begins.
-            sequence('kai-geometry-line', '.geometry-caption', [
-              {
-                selector: '.geometry-caption',
-                from: { y: 14, opacity: 0.78 },
-                duration: 0.65,
-                at: 0.1,
-              },
-            ]);
           } else {
-            // Everywhere else the cut is one diagonal reveal of the broken bar, once, with the
-            // score line drawn as "Before the break." arrives.
+            // Everywhere else the cut is one diagonal wipe of the broken bar, once, on the same
+            // facet diagonal, with the score line drawn as "Before the break." arrives.
             sequence('kai-geometry-line', '.geometry-caption', [
               {
                 selector: '.geometry-caption',
@@ -455,8 +613,8 @@ export function mountMotion(root: HTMLElement): () => void {
               [
                 {
                   selector: '.break-image .tasting-photo',
-                  from: { clipPath: 'polygon(0% 0%, 0% 0%, -30% 100%, 0% 100%)' },
-                  duration: mobile ? 0.8 : 0.95,
+                  from: { clipPath: 'polygon(124% 0%, 124% 0%, 124% 100%, 100% 100%)' },
+                  duration: mobile ? 0.9 : 1,
                   ease: 'power3.inOut',
                 },
                 {
@@ -498,10 +656,82 @@ export function mountMotion(root: HTMLElement): () => void {
             { offset: mobile ? 0.07 : 0.1 },
           );
 
-          // ── 00:48 Liquid — slow and fluid ─────────────────────────────────────────────
-          // The scrub lags the scroll (a numeric scrub), so the wave keeps moving a moment
-          // after the visitor stops, the one chapter that does.
+          // ── 00:48 Liquid — fluid, atmospheric ─────────────────────────────────────────
+          // Geometry is cut with straight edges; the liquid opens from a soft ellipse on the
+          // crest of the wave and the camera follows the wave up and to the right. The scrub
+          // lags the scroll, so the frame keeps moving a moment after the visitor stops. The
+          // photograph is only framed and moved, never warped.
           const liquid = first('.liquid');
+          if (liquid && wide) {
+            presented('.liquid-image', '.liquid-copy h2', '.liquid-copy p');
+            gsap
+              .timeline({
+                defaults: { ease: 'none' },
+                scrollTrigger: {
+                  id: 'kai-flow-open',
+                  trigger: liquid,
+                  start: 'top bottom',
+                  end: 'top 12%',
+                  scrub: 1.4,
+                  invalidateOnRefresh: true,
+                },
+                onUpdate() {
+                  if (this.progress() === 1) gsap.set('.liquid-image', { clearProps: 'clipPath' });
+                },
+              })
+              .fromTo(
+                '.liquid-image',
+                { clipPath: 'ellipse(24% 18% at 64% 54%)' },
+                { clipPath: 'ellipse(100% 100% at 50% 50%)', duration: 1, ease: 'sine.inOut' },
+                0,
+              )
+              .fromTo(
+                '.liquid-copy h2',
+                {
+                  y: () => -Math.round(innerHeight * 0.06),
+                  x: () => -Math.round(innerWidth * 0.03),
+                },
+                { y: 0, x: 0, duration: 1, ease: 'sine.out' },
+                0,
+              )
+              .fromTo(
+                '.liquid-copy p',
+                { y: () => Math.round(innerHeight * 0.1) },
+                { y: 0, duration: 0.8, ease: 'sine.out' },
+                0.2,
+              );
+          } else if (liquid) {
+            sequence(
+              'kai-flow-image',
+              '.liquid-image',
+              [
+                {
+                  selector: '.liquid-image',
+                  from: { clipPath: 'ellipse(36% 22% at 60% 50%)' },
+                  duration: 1.4,
+                  ease: 'sine.inOut',
+                },
+              ],
+              { atViewportEdge: true },
+            );
+            sequence('kai-flow-title', '.liquid-copy h2', [
+              {
+                selector: '.liquid-copy h2',
+                from: { clipPath: 'inset(-10% -5% 100% -5%)', y: -6 },
+                duration: 1.1,
+                ease: 'sine.inOut',
+              },
+            ]);
+            sequence('kai-flow-copy', '.liquid-copy p', [
+              {
+                selector: '.liquid-copy p',
+                from: { y: 10, opacity: 0.78 },
+                duration: 0.9,
+                at: 0.45,
+                ease: 'sine.out',
+              },
+            ]);
+          }
           if (liquid) {
             const flow = gsap.timeline({
               defaults: { ease: 'none' },
@@ -514,14 +744,18 @@ export function mountMotion(root: HTMLElement): () => void {
                 invalidateOnRefresh: true,
               },
             });
-            // A constant slight scale keeps the full-bleed frame filled while the wave drifts.
+            // The scale keeps the frame filled at every point of the drift (≥ 1 + 2 × drift).
             flow.fromTo(
               '.liquid-image img',
-              { yPercent: mobile ? -2.5 : -4, scale: mobile ? 1.1 : 1.12 },
               {
-                yPercent: mobile ? 2.5 : 4,
-                // Never below 1 + 2 × drift, so no edge of the frame is ever uncovered.
-                scale: mobile ? 1.06 : 1.09,
+                xPercent: wide ? 3 : 0,
+                yPercent: mobile ? -2.5 : -3.5,
+                scale: mobile ? 1.1 : 1.14,
+              },
+              {
+                xPercent: wide ? -3 : 0,
+                yPercent: mobile ? 2.5 : 3.5,
+                scale: mobile ? 1.06 : 1.1,
                 ease: 'sine.inOut',
                 immediateRender: false,
               },
@@ -531,64 +765,116 @@ export function mountMotion(root: HTMLElement): () => void {
               // Layered type: "to flow" drifts against the first line, like a slower current.
               flow.fromTo(
                 '.liquid-copy h2 span',
-                { x: () => Math.round(innerWidth * 0.035) },
-                { x: () => -Math.round(innerWidth * 0.015), ease: 'sine.inOut' },
+                { x: () => Math.round(innerWidth * 0.06), y: () => Math.round(innerHeight * 0.03) },
+                {
+                  x: () => -Math.round(innerWidth * 0.02),
+                  y: () => -Math.round(innerHeight * 0.01),
+                  ease: 'sine.inOut',
+                },
                 0,
               );
           }
-          // The title pours in from above rather than wiping up from its baseline.
-          sequence('kai-flow-title', '.liquid-copy h2', [
-            {
-              selector: '.liquid-copy h2',
-              from: { clipPath: 'inset(-10% -5% 100% -5%)', y: mobile ? -6 : -14 },
-              duration: mobile ? 1.1 : 1.5,
-              ease: 'sine.inOut',
-            },
-          ]);
-          sequence('kai-flow-copy', '.liquid-copy p', [
-            {
-              selector: '.liquid-copy p',
-              from: { y: mobile ? 10 : 18, opacity: 0.78 },
-              duration: mobile ? 0.9 : 1.2,
-              at: 0.45,
-              ease: 'sine.out',
-            },
-          ]);
 
-          // ── 01:00 The moment — calm and deliberate ────────────────────────────────────
-          // A letterbox opens on the last shot, which settles back as it is reached; then the
-          // line rises word by word, the product line follows and the foil catches the light.
-          sequence(
-            'kai-final-image',
-            '.reveal-image',
-            [
-              {
-                selector: '.reveal-image',
-                from: { clipPath: mobile ? 'inset(9% 0% 9% 0%)' : 'inset(13% 0% 13% 0%)' },
-                duration: mobile ? 1.3 : 1.7,
-                ease: 'power2.inOut',
-              },
-            ],
-            { atViewportEdge: true },
-          );
-          for (const node of select('.reveal-image img'))
-            gsap.fromTo(
-              node,
-              { scale: 1.08 },
-              {
-                scale: 1,
-                ease: 'power1.out',
-                immediateRender: false,
+          // ── 01:00 The moment — confident, cinematic ───────────────────────────────────
+          // The last shot opens from a deep letterbox to the full frame as it is reached and
+          // settles back; the line rises word by word; then the copper KAI rises into place
+          // and its foil catches the light with the scroll, once, before the functional footer.
+          const reveal = first('.reveal');
+          if (reveal && wide) {
+            presented('.reveal-image', '.reveal-image img', '.reveal-kai');
+            gsap
+              .timeline({
+                defaults: { ease: 'none' },
                 scrollTrigger: {
-                  id: 'kai-final-settle',
-                  trigger: node.closest('figure')!,
+                  id: 'kai-final-open',
+                  trigger: '.reveal-image',
                   start: 'top bottom',
-                  end: 'center 55%',
-                  scrub: mobile ? 0.8 : 1.2,
+                  end: 'center 52%',
+                  scrub: 0.8,
                   invalidateOnRefresh: true,
                 },
-              },
+                onUpdate() {
+                  if (this.progress() === 1) gsap.set('.reveal-image', { clearProps: 'clipPath' });
+                },
+              })
+              .fromTo(
+                '.reveal-image',
+                { clipPath: 'inset(22% 0% 22% 0%)' },
+                { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' },
+                0,
+              )
+              .fromTo(
+                '.reveal-image img',
+                { scale: 1.18 },
+                { scale: 1, duration: 1, ease: 'power2.out' },
+                0,
+              );
+            gsap
+              .timeline({
+                defaults: { ease: 'none' },
+                scrollTrigger: {
+                  id: 'kai-final-lockup',
+                  trigger: '.reveal-copy',
+                  start: 'top bottom',
+                  end: 'center 62%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              })
+              .fromTo(
+                '.reveal-kai',
+                { y: () => Math.round(innerHeight * 0.08), '--foil-x': '100%' },
+                { y: 0, '--foil-x': '55%', duration: 1, ease: 'power2.out' },
+                0,
+              );
+          } else if (reveal) {
+            sequence(
+              'kai-final-image',
+              '.reveal-image',
+              [
+                {
+                  selector: '.reveal-image',
+                  from: { clipPath: 'inset(9% 0% 9% 0%)' },
+                  duration: 1.3,
+                  ease: 'power2.inOut',
+                },
+              ],
+              { atViewportEdge: true },
             );
+            for (const node of select('.reveal-image img'))
+              gsap.fromTo(
+                node,
+                { scale: 1.08 },
+                {
+                  scale: 1,
+                  ease: 'power1.out',
+                  immediateRender: false,
+                  scrollTrigger: {
+                    id: 'kai-final-settle',
+                    trigger: node.closest('figure')!,
+                    start: 'top bottom',
+                    end: 'center 55%',
+                    scrub: 0.8,
+                    invalidateOnRefresh: true,
+                  },
+                },
+              );
+            // The end card's copper foil catches the light once; the lockup never shifts.
+            for (const node of select('.reveal-kai')) {
+              const sweep = gsap.fromTo(
+                node,
+                { '--foil-x': '96%' },
+                { '--foil-x': '55%', duration: 2.2, ease: 'power2.inOut', paused: true },
+              );
+              ScrollTrigger.create({
+                id: 'kai-foil-sweep',
+                trigger: node,
+                start: 'top 92%',
+                once: true,
+                onEnter: () => sweep.play(0),
+              });
+            }
+          }
           sequence('kai-final-title', '#reveal-title', [
             {
               selector: '#reveal-title .word',
@@ -607,22 +893,6 @@ export function mountMotion(root: HTMLElement): () => void {
               ease: 'power2.out',
             },
           ]);
-          // The end card's copper foil catches the light once, as the wrapper's lettering does.
-          // Only the gradient's highlight moves; the lockup itself never shifts.
-          for (const node of select('.reveal-kai')) {
-            const sweep = gsap.fromTo(
-              node,
-              { '--foil-x': '96%' },
-              { '--foil-x': '55%', duration: 2.2, ease: 'power2.inOut', paused: true },
-            );
-            ScrollTrigger.create({
-              id: 'kai-foil-sweep',
-              trigger: node,
-              start: 'top 92%',
-              once: true,
-              onEnter: () => sweep.play(0),
-            });
-          }
           return () => {
             for (const cleanup of cleanups.splice(0)) cleanup();
             restore();

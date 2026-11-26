@@ -32,8 +32,8 @@
   <main id="main" tabindex="-1">
     <StaticHero />
     <Signature />
-    <!-- The signature sequence: on wide screens with motion, Geometry holds still while the
-         break slides over it behind a copper seam. Elsewhere this wrapper changes nothing. -->
+    <!-- The signature sequence: on wide screens with motion, Geometry holds while the broken
+         bar cuts in over it as a full-screen stage. Elsewhere this wrapper changes nothing. -->
     <div class="break-sequence">
       <Geometry />
       <PerfectBreak />
@@ -48,10 +48,12 @@
   .campaign {
     display: contents;
   }
-  /* KAI V2.5 signature sequence, enabled by the motion runtime only (wide screens, motion
-     allowed). Geometry sticks with its last row on screen (--hold-top is set from its height),
-     a short runway lets the anticipation play, then the break chapter slides over it on native
-     scroll. Nothing interactive is ever held: the Tasting Ritual scrolls normally. */
+  /* KAI V2.6 signature sequence, enabled by the motion runtime only (wide screens, motion
+     allowed). Geometry sticks with its last row on screen (--hold-top is set from its height)
+     through an 80vh runway in which the room goes dark around the bar and the broken bar cuts
+     in as a full-screen stage; then the break chapter rises on native scroll and the stage
+     settles into its plate. Nothing interactive is ever held: the Tasting Ritual scrolls
+     normally and its marks wait until the photograph is in its plate. */
   :global(.campaign[data-cut='on'] .break-sequence) {
     position: relative;
   }
@@ -67,25 +69,20 @@
     margin-top: var(--cut-runway);
     overflow-x: clip;
   }
-  :global(.campaign[data-cut='on'] .break-cut) {
-    display: block;
-    position: absolute;
-    inset: auto 0 100% 0;
-    height: var(--cut-rise);
-    transform-origin: 50% 100%;
-    pointer-events: none;
-    /* The copper edge: the espresso wedge inside leaves a 2px band along the diagonal. */
-    background: var(--color-copper);
-    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  /* The bar and its closing line stay lit while the room around them goes dark. */
+  :global(.campaign[data-cut='on'] .geometry-image),
+  :global(.campaign[data-cut='on'] .geometry-caption) {
+    position: relative;
+    z-index: 1;
   }
-  :global(.campaign[data-cut='on'] .break-cut > span) {
-    position: absolute;
-    inset: 0;
-    background: var(--color-espresso);
-    clip-path: polygon(0 2px, 100% calc(100% + 2px), 0 calc(100% + 2px));
+  :global(.campaign[data-cut='on'] .tasting-photo[data-staging] .tasting-mark) {
+    opacity: 0;
+  }
+  /* The stage is a picture, never a target: nothing beneath it is ever blocked. */
+  :global(.campaign[data-cut='on'] .tasting-photo[data-staging]) {
+    pointer-events: none;
   }
   .break-sequence {
-    --cut-runway: 35vh;
-    --cut-rise: 16vh;
+    --cut-runway: 80vh;
   }
 </style>

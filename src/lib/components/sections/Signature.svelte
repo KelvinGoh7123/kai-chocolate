@@ -35,9 +35,13 @@
 </section>
 
 <style>
+  /* Opaque and above the hero, so the opening can recede beneath this chapter as it rises. */
   .signature {
     position: relative;
+    z-index: 1;
     container-type: inline-size;
+    overflow-x: clip;
+    background: var(--color-espresso);
     padding-block: clamp(3.5rem, 7vw, 7rem) clamp(4rem, 8vw, 8rem);
   }
   .signature-stage {

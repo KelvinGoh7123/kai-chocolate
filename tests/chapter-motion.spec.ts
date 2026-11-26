@@ -67,38 +67,46 @@ test('wide shots open on their own chapter geometry and clear their mask at rest
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   await page.evaluate(() => document.fonts.ready);
-  // Geometry parts like a mould along a ruled horizontal slit and is never scaled, so the bar
-  // stays sharp; the closing shot opens from a letterbox while it settles back (V2.5).
-  for (const [selector, limit, scaled] of [
-    ['.geometry-image', 49.5, false],
-    ['.reveal-image', 13, true],
-  ] as const) {
-    const figure = page.locator(selector);
-    const photo = figure.locator('img');
-    await expect(figure).toHaveCSS('clip-path', 'none');
-    const first = await enterPhoto(figure);
-    // Clipping lives on the frame, never on the photograph.
-    expect(first.clip).toBe('none');
-    const edges = insetEdges(first.frameClip);
-    expect(edges.left).toBe(0);
-    expect(edges.right).toBe(0);
-    expect(edges.top).toBeCloseTo(edges.bottom, 3);
-    expect(edges.top).toBeGreaterThan(0);
-    expect(edges.top).toBeLessThanOrEqual(limit);
-    if (scaled) {
-      expect(first.scale).toBeGreaterThan(1);
-      expect(first.scale).toBeLessThanOrEqual(1.08);
-    } else expect(first.scale).toBe(1);
-    await expect(figure).toHaveAttribute('data-reveal', 'complete');
-    await expect(figure).toHaveCSS('clip-path', 'none');
-    // The closing shot's settle is scrubbed: at rest in the middle of the screen it is 1:1.
-    await figure.evaluate((el) =>
-      scrollTo(0, scrollY + el.getBoundingClientRect().top + el.clientHeight / 2 - innerHeight / 2),
-    );
-    await expect
-      .poll(() => photo.evaluate((el) => getComputedStyle(el).transform))
-      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
-  }
+  // Geometry parts like a mould along a ruled horizontal slit and is never scaled on entrance,
+  // so the bar stays sharp.
+  const figure = page.locator('.geometry-image');
+  await expect(figure).toHaveCSS('clip-path', 'none');
+  const first = await enterPhoto(figure);
+  // Clipping lives on the frame, never on the photograph.
+  expect(first.clip).toBe('none');
+  const edges = insetEdges(first.frameClip);
+  expect(edges.left).toBe(0);
+  expect(edges.right).toBe(0);
+  expect(edges.top).toBeCloseTo(edges.bottom, 3);
+  expect(edges.top).toBeGreaterThan(0);
+  expect(edges.top).toBeLessThanOrEqual(49.5);
+  expect(first.scale).toBe(1);
+  await expect(figure).toHaveAttribute('data-reveal', 'complete');
+  await expect(figure).toHaveCSS('clip-path', 'none');
+  // The closing shot is scrubbed on wide screens (V2.6): a deep letterbox that opens to the
+  // full frame while the shot settles back, by scroll position, and rests 1:1 and unclipped.
+  const shot = page.locator('.reveal-image');
+  const photo = shot.locator('img');
+  await shot.evaluate((el) =>
+    scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.8),
+  );
+  await page.waitForTimeout(1200);
+  const letterbox = insetEdges(await shot.evaluate((el) => getComputedStyle(el).clipPath));
+  expect(letterbox.left).toBe(0);
+  expect(letterbox.right).toBe(0);
+  expect(letterbox.top).toBeCloseTo(letterbox.bottom, 3);
+  expect(letterbox.top).toBeGreaterThan(0);
+  expect(letterbox.top).toBeLessThanOrEqual(22);
+  const scale = await photo.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  expect(scale).toBeGreaterThan(1);
+  expect(scale).toBeLessThanOrEqual(1.18);
+  await shot.evaluate((el) =>
+    scrollTo(0, scrollY + el.getBoundingClientRect().top + el.clientHeight / 2 - innerHeight / 2),
+  );
+  await expect(shot).toHaveCSS('clip-path', 'none');
+  await expect
+    .poll(() => photo.evaluate((el) => getComputedStyle(el).transform))
+    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
 });
 
 for (const width of [390, 1440]) {
@@ -174,7 +182,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       '.break-image',
       '.sensory-intro',
       '.sensory-note',
-      '.reveal-image',
+      // From 1024px the closing shot is scrubbed too (V2.6).
+      ...(width >= 1024 ? [] : ['.reveal-image']),
     ]) {
       for (const node of await page.locator(selector).all()) {
         await node.evaluate((el) =>

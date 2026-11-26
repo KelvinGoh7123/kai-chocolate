@@ -49,16 +49,15 @@
   }
 
   const pad = (index: number) => String(index + 1).padStart(2, '0');
-  const sizes = '(max-width: 1023px) 100vw, 68vw';
+  // Full width on every screen: on desktop the photograph opens the chapter as a full-screen
+  // stage before it settles into the plate, so it is never shown above its source size.
+  const sizes = '100vw';
 </script>
 
 <!-- 00:36 — The break. A wide shot of the broken bar; a ring and a warm light find each
      photographed detail in the photograph itself, and the caption beneath names it. The
      controls sit beside, never over, the food. -->
 <section id="break" class="perfect-break" aria-labelledby="break-title">
-  <!-- The cut: a copper-edged diagonal seam on the leading edge of the chapter. Shown only in
-       the desktop break sequence, where it closes as the chapter slides over Geometry. -->
-  <div class="break-cut" aria-hidden="true"><span></span></div>
   <div class="break-layout frame">
     <div class="break-copy">
       <span class="chapter-mark break-mark"
@@ -170,9 +169,6 @@
       radial-gradient(60% 55% at 30% 62%, rgb(97 54 33 / 0.34), transparent 70%),
       var(--color-espresso);
   }
-  .break-cut {
-    display: none;
-  }
   .break-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -252,6 +248,10 @@
   }
   .tasting-mark.current {
     opacity: 0;
+  }
+  /* While one detail is traced, the other marks step back so the ring owns the plate. */
+  .tasting-photo.active .tasting-mark:not(.current) {
+    opacity: 0.45;
   }
   .tasting-focus {
     position: absolute;
@@ -353,9 +353,20 @@
     font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.85rem);
     line-height: 1.15;
   }
-  .tasting-name,
   .tasting-status .tasting-detail:not(:only-child) {
     animation: caption-in 520ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  }
+  /* The detail's name is ruled in from the left, as the ring arrives on the photograph. */
+  .tasting-name {
+    animation: caption-rule 460ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  }
+  @keyframes caption-rule {
+    from {
+      clip-path: inset(-20% 100% -20% 0%);
+    }
+    to {
+      clip-path: inset(-20% 0% -20% 0%);
+    }
   }
   .tasting-status .tasting-detail:not(:only-child) {
     animation-delay: 60ms;
@@ -465,6 +476,11 @@
   }
   button.note-trigger {
     cursor: pointer;
+    transition: transform 160ms ease-out;
+  }
+  /* Immediate press feedback for touch and pointer; the selection itself is never delayed. */
+  button.note-trigger:active {
+    transform: translateX(0.25rem);
   }
   button.note-trigger::after {
     content: '+';
@@ -610,6 +626,7 @@
     .sensory-note > *,
     .sensory-note::after,
     .note-index::after,
+    button.note-trigger,
     button.note-trigger::after,
     .tasting-finale,
     .tasting-finale span {

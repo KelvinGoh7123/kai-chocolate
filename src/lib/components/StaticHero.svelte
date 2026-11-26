@@ -9,9 +9,8 @@
 <section id="hero" class="hero" aria-labelledby="hero-title">
   <div class="hero-stage">
     <h1 id="hero-title" class="hero-title">
-      <span class="title-line title-midnight">Midnight</span><br /><span
-        class="title-line title-caramel">Caramel</span
-      >
+      <span class="title-line title-midnight"><span class="hero-word">Midnight</span></span><br
+      /><span class="title-line title-caramel"><span class="hero-word">Caramel</span></span>
     </h1>
     <div class="hero-top">
       <p class="hero-tagline">Crafted for the Moment.</p>
@@ -70,6 +69,10 @@
   .title-line {
     display: block;
     padding-bottom: 0.06em;
+  }
+  /* The scroll departure moves the inner word, never the line the CSS opening animates. */
+  .hero-word {
+    display: inline-block;
   }
   .title-midnight {
     align-self: flex-start;
