@@ -14,7 +14,22 @@
     <h2 id="geometry-title">The geometry</h2>
     <figure class="geometry-image shot">
       <ProductImage image="canonicalBar" {sizes} />
+      <!-- V2.9 motion only: a raking light surveys the bar. The lamp only takes light away
+           (the photograph's own highlights come up in the band); the ray is a drawn copper
+           line, never a highlight painted on the chocolate. Transparent at rest. -->
+      <span class="geometry-lamp" aria-hidden="true"></span>
+      <span class="geometry-ray" aria-hidden="true"></span>
     </figure>
+    <!-- V2.9 motion only: the dark room's annotations, an architect's notes on the held bar.
+         The words repeat the chapter's own note, which stays in the copy for every reader. -->
+    <div class="geometry-annotations" aria-hidden="true">
+      <svg class="geometry-leader" viewBox="0 0 1672 941" preserveAspectRatio="none">
+        <circle class="geometry-leader-dot" cx="1064" cy="371" r="5" />
+        <path class="geometry-leader-line" d="M1076 368 L1366 300" pathLength="1000" />
+      </svg>
+      <span class="geometry-annotation geometry-annotation-panels">Eight<br />panels.</span>
+      <span class="geometry-annotation geometry-annotation-emboss">One<br />emboss.</span>
+    </div>
     <div class="geometry-copy">
       <span class="geometry-note">Eight panels. One emboss.</span>
       <p>Light traces the ridges; shadow settles into the facets of a surface still whole.</p>
@@ -87,6 +102,48 @@
     background: var(--color-copper);
     transform-origin: right;
   }
+  .geometry-image {
+    position: relative;
+  }
+  /* The survey: --sweep is the ray's position along the 113° axis (the cut's own diagonal,
+     at right angles). Behind the ray the band keeps the photograph's light; elsewhere the lamp
+     takes a little away. Both are fully transparent until the motion runtime lights them. */
+  .geometry-lamp,
+  .geometry-ray {
+    --sweep: -20%;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .geometry-lamp {
+    background: rgb(14 7 5 / 0.7);
+    mask-image: linear-gradient(
+      113deg,
+      #000 calc(var(--sweep) - 38%),
+      transparent calc(var(--sweep) - 14%),
+      transparent calc(var(--sweep) - 1%),
+      #000 calc(var(--sweep) + 4%)
+    );
+  }
+  .geometry-ray {
+    background:
+      linear-gradient(
+        113deg,
+        transparent calc(var(--sweep) - 1px),
+        rgb(232 160 106 / 0.95) var(--sweep),
+        transparent calc(var(--sweep) + 1px)
+      ),
+      linear-gradient(
+        113deg,
+        transparent calc(var(--sweep) - 3%),
+        rgb(198 124 72 / 0.16) var(--sweep),
+        transparent calc(var(--sweep) + 0.6%)
+      );
+  }
+  .geometry-annotations {
+    display: none;
+  }
   .geometry-veil {
     position: absolute;
     inset: 0;
@@ -103,12 +160,29 @@
     }
     .geometry-mark,
     h2,
-    .geometry-image {
+    .geometry-image,
+    .geometry-annotations {
       grid-column: 1 / -1;
+    }
+    /* Rows are explicit so the annotations can share the photograph's row. */
+    .geometry-mark {
+      grid-row: 1;
+    }
+    h2 {
+      grid-row: 2;
+    }
+    .geometry-image,
+    .geometry-annotations {
+      grid-row: 3;
+    }
+    .geometry-copy,
+    .geometry-caption {
+      grid-row: 4;
     }
     /* The bar reaches the screen's left edge even past the content width, and stays within one
        screen's height and its own source width, so it is seen whole and never upscaled. */
-    .geometry-image {
+    .geometry-image,
+    .geometry-annotations {
       --bleed: calc(var(--gutter) + max(0px, (100cqi - var(--content-width)) / 2));
       justify-self: start;
       width: min(100% + var(--bleed), (100svh - 6rem) * 1672 / 941, 1672px);
@@ -117,5 +191,61 @@
     .geometry-copy {
       padding-bottom: 0.4rem;
     }
+    /* Shown only inside the signature sequence (wide, tall screens with motion). The box is the
+       photograph's own box, so the leader's dot lands on the emboss at every size. */
+    :global(.campaign[data-cut='on']) .geometry-annotations {
+      display: block;
+      position: relative;
+      z-index: 2;
+      aspect-ratio: 1672 / 941;
+      pointer-events: none;
+    }
+  }
+  .geometry-leader {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .geometry-leader-line {
+    fill: none;
+    stroke: var(--color-copper);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  .geometry-leader-dot {
+    fill: var(--color-copper);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* Cream on the dark room (about 13:1); copper rules beside them. */
+  .geometry-annotation {
+    position: absolute;
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.7cqi, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    opacity: 0;
+  }
+  .geometry-annotation::before {
+    content: '';
+    display: block;
+    width: 2.2em;
+    height: 1px;
+    margin-bottom: 0.45em;
+    background: var(--color-copper);
+  }
+  .geometry-annotation-panels {
+    top: 30%;
+    left: calc(var(--bleed) + 1rem);
+  }
+  .geometry-annotation-emboss {
+    top: 26%;
+    left: 82.5%;
   }
 </style>

@@ -131,7 +131,7 @@ test('one lamp finds each occasion in turn, then the room falls dark into the cl
   // espresso, so the close begins without an edge.
   const foot = await page
     .locator('#ritual')
-    .evaluate((el) => el.offsetHeight - Math.round(innerHeight * 0.68));
+    .evaluate((el) => (el as HTMLElement).offsetHeight - Math.round(innerHeight * 0.68));
   await placeRitual(page, -foot);
   expect(await opacity(page, '.ritual-night')).toBe(1);
   await expect(page.locator('.ritual-light')).toHaveCSS('pointer-events', 'none');

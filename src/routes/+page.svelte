@@ -40,6 +40,12 @@
     <div class="break-sequence">
       <Geometry />
       <PerfectBreak />
+      <!-- V2.9: the copper edge of the diagonal cut, drawn over the screen while the broken
+           bar cuts in. A drawing, never a target; absent outside the held sequence. -->
+      <svg class="cut-seam" aria-hidden="true" focusable="false">
+        <line class="cut-seam-glow" x1="0" y1="0" x2="0" y2="0" />
+        <line class="cut-seam-line" x1="0" y1="0" x2="0" y2="0" />
+      </svg>
     </div>
     <LiquidIndulgence />
     <MidnightRitual />
@@ -88,6 +94,28 @@
   }
   .break-sequence {
     --cut-runway: 80vh;
+  }
+  .cut-seam {
+    display: none;
+  }
+  :global(.campaign[data-cut='on'] .cut-seam) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cut-seam-line {
+    stroke: #e8a06a;
+    stroke-width: 1.25;
+  }
+  .cut-seam-glow {
+    stroke: rgb(198 124 72 / 0.22);
+    stroke-width: 9;
   }
   /* KAI V2.7 philosophy card, enabled by the motion runtime only (wide screens, motion
      allowed, and only when the card fits one screen). The card holds on screen (CSS sticky)

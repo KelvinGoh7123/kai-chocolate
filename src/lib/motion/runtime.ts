@@ -591,6 +591,7 @@ export function mountMotion(root: HTMLElement): () => void {
               delete breakPhoto.dataset.staging;
               delete root.dataset.cut;
               delete root.dataset.philosophy;
+              first('.cut-seam')?.style.removeProperty('opacity');
             });
 
             const padding = () =>
@@ -628,17 +629,67 @@ export function mountMotion(root: HTMLElement): () => void {
               { clipPath: 'inset(0% 0% 0% 0%)' },
               {
                 clipPath: 'inset(0% 19.5% 0% 21%)',
-                duration: r * 0.4,
+                duration: r * 0.34,
                 ease: 'power3.inOut',
               },
-              r * 0.18,
+              r * 0.12,
             );
             // The dark does not fade through grey: it spreads outward from the bar's axis.
             cut.fromTo(
               '.geometry-veil',
               { opacity: 0.94, clipPath: 'inset(0% 50% 0% 50%)' },
-              { clipPath: 'inset(0% 0% 0% 0%)', duration: r * 0.42, ease: 'power2.inOut' },
-              r * 0.04,
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: r * 0.34, ease: 'power2.inOut' },
+              r * 0.02,
+            );
+            // V2.9 The survey: in the dark room a raking light crosses the held bar on the
+            // cut's diagonal. The lamp only takes light away, so what comes up in the band is
+            // the photograph's own light, panel by panel; the copper ray is a drawn line. As
+            // the room settles the architect's notes are set beside the bar and a leader finds
+            // the emboss as the light reaches it. The ray leaves on the right, where the cut
+            // will come back in.
+            cut.fromTo(
+              '.geometry-lamp',
+              { opacity: 0 },
+              { opacity: 1, duration: r * 0.08, ease: 'power1.out' },
+              r * 0.14,
+            );
+            cut.fromTo(
+              '.geometry-ray',
+              { opacity: 0 },
+              { opacity: 1, duration: r * 0.04 },
+              r * 0.2,
+            );
+            cut.fromTo(
+              ['.geometry-lamp', '.geometry-ray'],
+              { '--sweep': '-20%' },
+              { '--sweep': '120%', duration: r * 0.4, ease: 'power1.inOut' },
+              r * 0.18,
+            );
+            cut.to('.geometry-lamp', { opacity: 0, duration: r * 0.06 }, r * 0.54);
+            cut.to('.geometry-ray', { opacity: 0, duration: r * 0.03 }, r * 0.56);
+            cut.fromTo(
+              '.geometry-annotation-panels',
+              { opacity: 0, y: 14 },
+              { opacity: 1, y: 0, duration: r * 0.08, ease: 'power2.out' },
+              r * 0.34,
+            );
+            cut.fromTo(
+              '.geometry-leader-dot',
+              { opacity: 0, scale: 0 },
+              { opacity: 1, scale: 1, duration: r * 0.03, ease: 'back.out(3)' },
+              r * 0.38,
+            );
+            cut.fromTo(
+              '.geometry-leader-line',
+              { strokeDashoffset: 1000 },
+              { strokeDashoffset: 0, duration: r * 0.08, ease: 'power2.inOut' },
+              r * 0.4,
+            );
+            cut.fromTo(
+              '.geometry-annotation-emboss',
+              { opacity: 0, y: 14 },
+              { opacity: 1, y: 0, duration: r * 0.08, ease: 'power2.out' },
+              r * 0.45,
             );
             cut.fromTo(
               '#geometry-title',
@@ -675,7 +726,7 @@ export function mountMotion(root: HTMLElement): () => void {
             // Once the stage covers it, the intact bar leaves, so the settle reveals only
             // the dark room and the chapter rising into it.
             cut.fromTo(
-              '.geometry-image',
+              ['.geometry-image', '.geometry-annotations'],
               { opacity: 1 },
               { opacity: 0, duration: r * 0.06 },
               r * 0.94,
@@ -713,6 +764,36 @@ export function mountMotion(root: HTMLElement): () => void {
               });
             };
             const cutIn = r * 0.6;
+            // V2.9 The seam: a copper line rides the diagonal edge of the cut across the screen,
+            // so the ray that left the bar on the right comes back as the edge of the cut.
+            const seam = first('.cut-seam');
+            const seamLines = seam ? Array.from(seam.querySelectorAll('line')) : [];
+            const drawSeam = () => {
+              if (!seam) return;
+              const edges = /polygon\(\s*(-?[\d.]+)%[^,]*,[^,]*,[^,]*,\s*(-?[\d.]+)%/.exec(
+                breakPhoto.style.clipPath,
+              );
+              const box = breakPhoto.getBoundingClientRect();
+              const top = edges ? Number(edges[1]) : 0;
+              const bottom = edges ? Number(edges[2]) : 0;
+              // Only while the edge is crossing the screen; it fades in and out at the sides.
+              if (!edges || !box.height || top <= 0 || top >= 124) {
+                seam.style.opacity = '0';
+                return;
+              }
+              const x1 = box.left + (top / 100) * box.width;
+              const x2 = box.left + (bottom / 100) * box.width;
+              const slope = (x2 - x1) / box.height;
+              const ax = x1 - slope * box.top;
+              const bx = x1 + slope * (innerHeight - box.top);
+              for (const line of seamLines) {
+                line.setAttribute('x1', ax.toFixed(1));
+                line.setAttribute('y1', '0');
+                line.setAttribute('x2', bx.toFixed(1));
+                line.setAttribute('y2', String(innerHeight));
+              }
+              seam.style.opacity = String(Math.min(1, top / 10, (124 - top) / 10));
+            };
             cut.eventCallback('onUpdate', () => {
               const progress = cut.progress();
               // Before the cut the broken bar waits in its plate, below the screen, unclipped;
@@ -720,13 +801,26 @@ export function mountMotion(root: HTMLElement): () => void {
               if (progress <= cutIn) {
                 gsap.set(breakPhoto, { clearProps: 'transform,clipPath' });
                 delete breakPhoto.dataset.staging;
+                if (seam) seam.style.opacity = '0';
                 if (progress === 0) {
                   gsap.set('.geometry-image', { clearProps: 'clipPath' });
                   gsap.set('.geometry-veil', { clearProps: 'opacity,clipPath' });
+                  gsap.set(
+                    [
+                      '.geometry-lamp',
+                      '.geometry-ray',
+                      '.geometry-annotations',
+                      '.geometry-annotation',
+                      '.geometry-leader-dot',
+                      '.geometry-leader-line',
+                    ],
+                    { clearProps: 'all' },
+                  );
                 }
                 return;
               }
               place(progress);
+              drawSeam();
               // At rest the photograph carries no clipping edge for the Tasting Ritual, and
               // before the sequence the intact bar has none either.
               if (progress === 1) gsap.set(breakPhoto, { clearProps: 'clipPath' });
@@ -751,6 +845,44 @@ export function mountMotion(root: HTMLElement): () => void {
                 at: 0.05,
               },
             ]);
+            // V2.9 Phones and screens without the held sequence: the same raking light crosses
+            // the bar once, on native scroll, about a second and a half, and leaves no trace.
+            for (const figure of select('.geometry-image')) {
+              const lamp = figure.querySelector<HTMLElement>('.geometry-lamp');
+              const ray = figure.querySelector<HTMLElement>('.geometry-ray');
+              if (!lamp || !ray) continue;
+              const survey = gsap.timeline({
+                paused: true,
+                defaults: { ease: 'none' },
+                onComplete: () => {
+                  gsap.set([lamp, ray], { clearProps: 'all' });
+                },
+              });
+              survey
+                .fromTo(lamp, { opacity: 0 }, { opacity: 0.85, duration: 0.3 }, 0)
+                .fromTo(ray, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.15)
+                .fromTo(
+                  [lamp, ray],
+                  { '--sweep': '-20%' },
+                  { '--sweep': '120%', duration: 1.5, ease: 'power1.inOut' },
+                  0.1,
+                )
+                .to([lamp, ray], { opacity: 0, duration: 0.35 }, 1.35);
+              ScrollTrigger.create({
+                id: 'kai-geometry-survey',
+                trigger: figure,
+                start: 'top 55%',
+                once: true,
+                onEnter: () => {
+                  // A deep link past the bar never plays it.
+                  if (figure.getBoundingClientRect().bottom > 0) survey.play(0);
+                },
+              });
+              cleanups.push(() => {
+                survey.kill();
+                gsap.set([lamp, ray], { clearProps: 'all' });
+              });
+            }
             for (const node of select('.geometry-score')) {
               const draw = gsap.fromTo(
                 node,
