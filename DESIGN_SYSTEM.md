@@ -2,6 +2,17 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.6 — Composition that changes with scroll
+
+- The rule: a chapter's motion changes the picture's composition, not only its easing. Each character is a different kind of edge: the opening recedes (scale, parallax), Signature opens through a window (an inset as wide as the package), Geometry is cut with straight edges (slit, portrait frame, a veil that spreads from the bar's axis), the break is a full-screen stage that settles into its plate, Liquid opens on a soft ellipse and follows the wave, the close opens from a deep letterbox.
+- Opening (from scroll 0, every width): the hero stage falls behind the scroll by 45% of the hero height (wide only) and recedes to 0.8 and 25% opacity (0.9 and 55% below 1024px); "Midnight" and "Caramel" leave outward 30vw (45vw on phones) via inner `.hero-word` spans; the credits lift away. Signature is opaque and above the hero (z-index 1).
+- Signature (wide, scrubbed 0.5s): window inset 35.5% → 0, shade 0.9 → 0, shot 1.16 → 1, "The"/"signature" from ∓12vw. Below 1024px a once-only window from 24% with the shade clearing to 0.
+- Signature sequence (≥1024 × 640, motion): sticky Geometry through an 80vh runway; r = runway share. 0–r: portrait frame inset(0 19.5% 0 21%) and push-in to 1.06; veil at 94% espresso spreading from inset(0 50%) to 0; caption cocoa → copper; score draws. 0.6r–0.92r: the broken bar cuts in as a full-width stage centred in the screen behind a facet-diagonal polygon wipe; 0.94r: the intact bar leaves (opacity 0). r + 22% → r + 80% of the rise: the stage settles to the plate's live rectangle (power3.inOut); "break" lands at the end. The stage is `pointer-events: none` and hides the tasting marks (`data-staging`); at rest transform and clip are cleared. Below that size: one facet-diagonal wipe, once.
+- Liquid (wide): ellipse(24% 18% at 64% 54%) → full, scrub 1.4s; camera drift x ±3%, y ±3.5%, scale 1.14 → 1.10; title from above, paragraph from below, "to flow" against "From form". Below 1024px a once-only ellipse.
+- Close (wide): letterbox 22% → 0 with the shot 1.18 → 1 (scrub 0.8s, rests at the image centre); KAI rises 8vh with the foil highlight 100% → 55% by scroll. Below 1024px the V2.5 once-only letterbox, settle and foil sweep.
+- Tasting Ritual: other marks at 45% while one is traced; name ruled in (460ms clip); 160ms press nudge on the detail buttons.
+- Once-only steps may declare their resting pose (`to`), so a shade can rest at 0; every resting pose is still the static layout.
+
 ## KAI V2.5 — The Midnight Minute in motion
 
 - One language, distinct characters. Signature emerges from darkness; Geometry is precise (ruled slits and wipes, position-locked scrub, no scaling on entrance); the break is anticipation, then a cut; Liquid is slow and fluid (lagging scrub, layered drift); the conclusion is calm (letterbox, word by word, one foil sweep). Copper is the thread: the score line under "Before the break." becomes the copper edge of the seam.

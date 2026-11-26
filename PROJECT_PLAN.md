@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.6 — Advanced scroll choreography
+
+On `feat/kai-v2-6-advanced-scroll-choreography` from V2.5 `a099b2a`: record the V2.5 experience by real scrolling, identify why it still feels conventional, write a motion storyboard with a distinct character per chapter, and build working prototypes where composition genuinely changes with scroll: the opening receding into a windowed Signature, at least two Geometry-to-Perfect Break treatments compared from recordings (the stronger kept), a fluid Liquid and a confident closing scene, with a lightweight mobile alternative and none under reduced motion. No media, film, playback, dependency, audio, section, push, merge or deployment changes; Phase 4 not started. Status: implemented and verified (receding opening and Signature window, full-screen stage cut with portrait reframing and spreading dark chosen over facet slats, ellipse Liquid, scrubbed letterbox close and rising KAI, Tasting Ritual emphasis; the V2.5 phone Signature shade defect fixed); awaiting user review.
+
 ## KAI V2.5 — Cinematic motion
 
 On `feat/kai-v2-5-cinematic-motion` from V2.4 `18f4fb0`: review the V2.4 motion by real scrolling, develop one motion language with distinct chapter characters, prototype the Geometry-to-Perfect Break signature sequence (at most one short desktop-only held passage, native scrolling, a mobile alternative, none under reduced motion), compare it with V2.4 and implement the strongest treatment, then coordinate Signature, Geometry, the Tasting Ritual, Liquid and the Final Reveal. No media, film, playback, dependency, audio, section, push, merge or deployment changes; Phase 4A not started. Status: implemented and verified (held Geometry with a seam cut on wide screens, a diagonal cut on phones, scrubbed Signature handoff, ruled Geometry, fluid Liquid, calm close, focusing ring); awaiting user review.

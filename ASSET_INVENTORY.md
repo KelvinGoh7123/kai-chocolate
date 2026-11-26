@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.6 media status
+
+No media was added, re-encoded, cropped, renamed or edited. The motion transforms, clips or shades the existing WebP sets on screen only; no photograph is cloned (the rejected facet prototype cloned the break image temporarily and was removed). The break photograph's `sizes` is now `100vw`, so browsers choose a larger existing WebP from the same approved set for its full-screen stage. The film, poster, final frame, playback logic and masking overlay are unchanged, and scrolling never drives the film. Hash results are recorded in PROJECT_STATUS.md.
+
 ## KAI V2.5 media status
 
 No media was added, re-encoded, cropped, renamed or edited, and no image is shown twice: the motion only transforms, clips or shades the existing WebP sets on screen (the Geometry bar is never scaled on entrance; in the held passage it is pushed in to at most 1.05×). The film, poster, final frame, playback logic and masking overlay are unchanged, and scrolling never drives the film. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
