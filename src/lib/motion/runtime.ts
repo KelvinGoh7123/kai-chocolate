@@ -24,6 +24,11 @@ type Step = {
  *              the title travel at different rates.
  *   The moment calm: a letterbox opens, the shot settles back, the line rises word by word and
  *              the copper foil catches the light once.
+ * KAI V2.7 adds two intertitles, set as type rather than shot:
+ *   Philosophy the kinetic typography sequence: the statement assembles from both sides as
+ *              the card rises, then (wide, tall-enough screens) the card holds while the
+ *              manifesto is lit word by word and the wrapper's copper peaks are drawn.
+ *   Ritual     three occasions cross the page like lines of a score, each lit in turn.
  * Every scrubbed pose is a function of scroll position only, so deep links, fast and reverse
  * scrolling always land on the same frame, and every resting pose is the static layout.
  */
@@ -170,6 +175,20 @@ export function mountMotion(root: HTMLElement): () => void {
           const presented = (...selectors: string[]) => {
             for (const selector of selectors) select(selector).forEach((node) => seen.add(node));
           };
+
+          // The philosophy card holds only where it fits one screen; decided before any trigger
+          // is measured, because the hold changes the page's length.
+          const philosophy = first('.philosophy');
+          const philosophyStage = first('.philosophy-stage');
+          let philosophyHold = false;
+          if (cinema && philosophy && philosophyStage) {
+            root.dataset.philosophy = 'hold';
+            philosophyHold = philosophyStage.scrollHeight <= innerHeight + 1;
+            if (!philosophyHold) delete root.dataset.philosophy;
+            cleanups.push(() => {
+              delete root.dataset.philosophy;
+            });
+          }
 
           // The opening title sequence is CSS in the hero and header (V2.3): it starts with the
           // first paint, so the name is never shown at rest, hidden at hydration and shown again.
@@ -348,6 +367,108 @@ export function mountMotion(root: HTMLElement): () => void {
             },
           ]);
 
+          // ── Intertitle: The KAI philosophy — the statement is set, then read ──────────
+          // Typography is the picture here. The statement assembles as the card rises: the
+          // words of "Some moments" slide in from the left and "are worth keeping." from the
+          // right, each from its own distance, like type being set; "keeping." turns copper
+          // last. Then, on wide screens while the card holds, the manifesto is lit word by word
+          // with the scroll and the wrapper's copper peaks are drawn beneath it. Phones get
+          // the same three movements on native scroll, with no hold. Everything is
+          // position-locked: reverse, deep links and resizes land on the same frame.
+          if (philosophy && philosophyStage) {
+            presented('.ph-word', '.ph-lit', '.ph-horizon path');
+            const lineOne = select('.ph-line-1 .ph-word');
+            const lineTwo = select('.ph-line-2 .ph-word');
+            const reach = wide ? 0.24 : 0.34;
+            const assemble = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: {
+                id: 'kai-philosophy-set',
+                trigger: philosophy,
+                start: 'top 82%',
+                end: philosophyHold ? 'top top' : 'top 30%',
+                scrub: wide ? 0.6 : 0.4,
+                invalidateOnRefresh: true,
+              },
+            });
+            // Each line closes up behind its leading word: the word nearest the line's far end
+            // sets off first and travels least, so words never cross one another in flight.
+            lineOne.forEach((word, index) => {
+              const lag = lineOne.length - 1 - index;
+              assemble.fromTo(
+                word,
+                { x: () => -Math.round(innerWidth * reach * (1 + lag * 0.45)), opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out' },
+                lag * 0.08,
+              );
+            });
+            lineTwo.forEach((word, index) =>
+              assemble.fromTo(
+                word,
+                { x: () => Math.round(innerWidth * reach * (0.6 + index * 0.45)), opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out' },
+                0.18 + index * 0.08,
+              ),
+            );
+            assemble.fromTo(
+              '.ph-key',
+              { color: '#f5e6d3' },
+              { color: '#c67c48', duration: 0.25 },
+              0.75,
+            );
+
+            // The manifesto is read with the scroll: each word comes up from 18% as the one
+            // before it settles, so the light moves through the sentence at reading pace.
+            const reading = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: philosophyHold
+                ? {
+                    id: 'kai-philosophy-read',
+                    trigger: philosophy,
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 0.5,
+                    invalidateOnRefresh: true,
+                  }
+                : {
+                    id: 'kai-philosophy-read',
+                    trigger: '.ph-manifesto',
+                    start: 'top 82%',
+                    end: 'bottom 42%',
+                    scrub: 0.4,
+                    invalidateOnRefresh: true,
+                  },
+            });
+            const lit = select('.ph-lit');
+            const span = philosophyHold ? 0.78 : 0.92;
+            lit.forEach((word, index) =>
+              reading.fromTo(
+                word,
+                { opacity: 0.18 },
+                { opacity: 1, duration: 0.06 },
+                (index / lit.length) * (span - 0.06),
+              ),
+            );
+            // The wrapper's peaks, drawn: the horizon first, then the peaks from the largest.
+            const drawFrom = philosophyHold ? 0.3 : 0;
+            select('.ph-horizon path').forEach((path, index) =>
+              reading.fromTo(
+                path,
+                { strokeDasharray: 1000, strokeDashoffset: 1000 },
+                { strokeDashoffset: 0, duration: index ? 0.32 : 0.5, ease: 'power1.inOut' },
+                drawFrom + (index ? 0.18 + index * 0.06 : 0),
+              ),
+            );
+            // The card lets go: the statement drifts up a little as Geometry approaches.
+            if (philosophyHold)
+              reading.fromTo(
+                '.ph-title',
+                { y: 0 },
+                { y: () => -Math.round(innerHeight * 0.04), duration: 0.16, ease: 'power1.in' },
+                0.84,
+              );
+          }
+
           // ── 00:24 Geometry — precise, architectural ───────────────────────────────────
           // The bar opens from a ruled horizontal slit (a mould parting) on wide screens and
           // is ruled in from the left on phones. Never scaled on entrance: it stays sharp.
@@ -430,6 +551,7 @@ export function mountMotion(root: HTMLElement): () => void {
               geometry.style.removeProperty('--hold-top');
               delete breakPhoto.dataset.staging;
               delete root.dataset.cut;
+              delete root.dataset.philosophy;
             });
 
             const padding = () =>
@@ -635,6 +757,15 @@ export function mountMotion(root: HTMLElement): () => void {
               duration: 0.85,
             },
           ]);
+          // "Three elements. One experience." is cut in from below, one sentence after the other.
+          sequence('kai-sensory-statement', '.sensory-statement', [
+            {
+              selector: '.sensory-statement span',
+              from: { clipPath: 'inset(100% 0% -12% 0%)', y: mobile ? 10 : 18 },
+              duration: 0.8,
+              stagger: 0.14,
+            },
+          ]);
           sequence('kai-sensory-intro', '.sensory-intro', [
             {
               selector: '.sensory-intro',
@@ -775,6 +906,112 @@ export function mountMotion(root: HTMLElement): () => void {
               );
           }
 
+          // ── Intertitle: The Midnight Ritual — emotional, unhurried ────────────────────
+          // The one chapter without a photograph. The heading rises line by line, the copper
+          // peaks draw along the horizon, and the three occasions cross the page like lines
+          // of a score: each title drifts toward its numeral (alternating sides on wide screens) and its
+          // copper rule is drawn from the title's own side. Position-locked drifts only.
+          const ritual = first('.ritual');
+          if (ritual) {
+            presented('.ritual-horizon path', '.occasion-title span', '.occasion-rule');
+            sequence('kai-ritual-title', '.ritual-head h2', [
+              {
+                selector: '.ritual-head .rt-line',
+                from: { clipPath: 'inset(100% 0% -12% 0%)', y: mobile ? 14 : 30 },
+                duration: 1,
+                stagger: 0.16,
+              },
+            ]);
+            sequence('kai-ritual-intro', '.ritual-intro', [
+              {
+                selector: '.ritual-intro',
+                from: { y: mobile ? 8 : 14, opacity: 0.78 },
+                duration: 0.7,
+                at: 0.3,
+              },
+            ]);
+            const horizon = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: {
+                id: 'kai-ritual-horizon',
+                trigger: '.ritual-horizon',
+                start: 'top 96%',
+                end: 'top 52%',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            });
+            select('.ritual-horizon path').forEach((path, index) =>
+              horizon.fromTo(
+                path,
+                { strokeDasharray: 1000, strokeDashoffset: 1000 },
+                { strokeDashoffset: 0, duration: index ? 0.5 : 0.8, ease: 'power1.inOut' },
+                index ? 0.25 + index * 0.08 : 0,
+              ),
+            );
+            // Each title travels toward its numeral and stops just short of it; on wide screens
+            // the rows alternate sides, so the score reads left, right, left. The occasion
+            // nearest the middle of the screen is lit in full, the others rest at half light,
+            // so the three are met one at a time.
+            const drift = wide ? 0.1 : 0.08;
+            select('.occasion').forEach((row, index) => {
+              const direction = wide && index % 2 ? -1 : 1;
+              const title = row.querySelector<HTMLElement>('.occasion-title span');
+              if (title)
+                gsap
+                  .timeline({
+                    defaults: { ease: 'none' },
+                    scrollTrigger: {
+                      id: `kai-ritual-drift-${index}`,
+                      trigger: row,
+                      start: 'top bottom',
+                      end: 'bottom top',
+                      scrub: mobile ? 0.6 : 1.2,
+                      invalidateOnRefresh: true,
+                    },
+                  })
+                  .fromTo(
+                    title,
+                    { x: () => Math.round(innerWidth * drift * direction) },
+                    { x: () => -Math.round(innerWidth * drift * 0.2 * direction), duration: 1 },
+                    0,
+                  )
+                  .fromTo(title, { opacity: 0.5 }, { opacity: 1, duration: 0.3 }, 0.12)
+                  .fromTo(
+                    title,
+                    { opacity: 1 },
+                    { opacity: 0.5, duration: 0.3, immediateRender: false },
+                    0.62,
+                  );
+              const rule = row.querySelector<HTMLElement>('.occasion-rule');
+              if (rule)
+                gsap.fromTo(
+                  rule,
+                  { scaleX: 0 },
+                  {
+                    scaleX: 1,
+                    ease: 'power2.inOut',
+                    scrollTrigger: {
+                      id: `kai-ritual-rule-${index}`,
+                      trigger: row,
+                      start: 'top 94%',
+                      end: 'top 58%',
+                      scrub: 0.5,
+                      invalidateOnRefresh: true,
+                    },
+                  },
+                );
+            });
+            sequence('kai-ritual-line', '.occasion-line', [
+              {
+                selector: '.occasion-line',
+                from: { y: mobile ? 8 : 16, opacity: 0.78 },
+                duration: 0.7,
+                at: 0.15,
+              },
+            ]);
+          }
+
           // ── 01:00 The moment — confident, cinematic ───────────────────────────────────
           // The last shot opens from a deep letterbox to the full frame as it is reached and
           // settles back; the line rises word by word; then the copper KAI rises into place
@@ -907,6 +1144,7 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.motion;
     delete root.dataset.motionVariant;
     delete root.dataset.cut;
+    delete root.dataset.philosophy;
     throw error;
   }
   void document.fonts.ready.then(() => {
@@ -921,5 +1159,6 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.motion;
     delete root.dataset.motionVariant;
     delete root.dataset.cut;
+    delete root.dataset.philosophy;
   };
 }

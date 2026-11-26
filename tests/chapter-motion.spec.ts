@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 const manifest = JSON.parse(
   readFileSync(
     new URL('../.svelte-kit/output/client/.vite/manifest.json', import.meta.url),
@@ -7,6 +7,32 @@ const manifest = JSON.parse(
   ),
 ) as Record<string, { file: string }>;
 const runtimeFile = manifest['src/lib/motion/runtime.ts']!.file;
+
+// After a deep jump, headless Chrome decodes and rasterises the newly reached photographs in
+// the first frames; one such frame (measured at ~150 ms) can swallow two 100 ms stagger starts
+// in a single rAF sample. Wait until those photographs are decoded and frames are steady again,
+// so a timing assertion measures the motion rather than the renderer catching up.
+async function settleAfterJump(page: Page) {
+  await page.evaluate(async () => {
+    const near = Array.from(document.images).filter((img) => {
+      const bounds = img.getBoundingClientRect();
+      return bounds.bottom > -innerHeight && bounds.top < innerHeight * 2.5;
+    });
+    await Promise.all(near.map((img) => img.decode().catch(() => undefined)));
+    await new Promise<void>((resolve) => {
+      const deadline = performance.now() + 3000;
+      let last = performance.now();
+      let steady = 0;
+      const frame = (now: number) => {
+        steady = now - last < 34 ? steady + 1 : 0;
+        last = now;
+        if (steady >= 8 || now > deadline) resolve();
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  });
+}
 
 // Cross just inside the viewport edge and sample before a short reveal can finish.
 async function enterPhoto(figure: Locator) {
@@ -217,48 +243,55 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test('sensory stagger has distinct starts while terms stay paired with descriptions', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('./');
-  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-  await page
-    .locator('.sensory-list')
-    .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
-  const recording = page.locator('.sensory-note').evaluateAll(
-    (elements) =>
-      new Promise<number[]>((resolve) => {
-        const start = performance.now();
-        const observed = elements.map(() => -1);
-        let initialTravel = 0;
-        const sample = () => {
-          const travel = elements.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-          initialTravel = Math.max(initialTravel, ...travel);
-          travel.forEach((value, index) => {
-            if (observed[index] === -1 && value > 0.01 && value < initialTravel - 0.2)
-              observed[index] = performance.now() - start;
-          });
-          if (performance.now() - start < 1400) requestAnimationFrame(sample);
-          else resolve(observed);
-        };
-        requestAnimationFrame(sample);
-      }),
-  );
-  await page.mouse.wheel(0, 600);
-  const starts = await recording;
-  expect(starts.every((time) => time >= 0)).toBe(true);
-  expect(starts[1]! - starts[0]!).toBeGreaterThan(20);
-  expect(starts[2]! - starts[1]!).toBeGreaterThan(20);
-  for (const note of await page.locator('.sensory-note').all()) {
-    await expect(note).toHaveAttribute('data-reveal', 'complete');
-    const pair = await note.evaluate((el) => [
-      getComputedStyle(el.querySelector('dt')!).transform,
-      getComputedStyle(el.querySelector('dd')!).transform,
-    ]);
-    expect(pair).toEqual(['none', 'none']);
-  }
-});
+// Tagged @timing: it runs after the main suite, on its own, so sibling browsers cannot starve
+// the frames it samples (see playwright.config.ts).
+test(
+  'sensory stagger has distinct starts while terms stay paired with descriptions',
+  {
+    tag: '@timing',
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await page
+      .locator('.sensory-list')
+      .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
+    await settleAfterJump(page);
+    const recording = page.locator('.sensory-note').evaluateAll(
+      (elements) =>
+        new Promise<number[]>((resolve) => {
+          const start = performance.now();
+          const observed = elements.map(() => -1);
+          let initialTravel = 0;
+          const sample = () => {
+            const travel = elements.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+            initialTravel = Math.max(initialTravel, ...travel);
+            travel.forEach((value, index) => {
+              if (observed[index] === -1 && value > 0.01 && value < initialTravel - 0.2)
+                observed[index] = performance.now() - start;
+            });
+            if (performance.now() - start < 1400) requestAnimationFrame(sample);
+            else resolve(observed);
+          };
+          requestAnimationFrame(sample);
+        }),
+    );
+    await page.mouse.wheel(0, 600);
+    const starts = await recording;
+    expect(starts.every((time) => time >= 0)).toBe(true);
+    expect(starts[1]! - starts[0]!).toBeGreaterThan(20);
+    expect(starts[2]! - starts[1]!).toBeGreaterThan(20);
+    for (const note of await page.locator('.sensory-note').all()) {
+      await expect(note).toHaveAttribute('data-reveal', 'complete');
+      const pair = await note.evaluate((el) => [
+        getComputedStyle(el.querySelector('dt')!).transform,
+        getComputedStyle(el.querySelector('dd')!).transform,
+      ]);
+      expect(pair).toEqual(['none', 'none']);
+    }
+  },
+);
 
 test('enlarged mobile notes wait for their own viewport entry', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 320, height: 600 });

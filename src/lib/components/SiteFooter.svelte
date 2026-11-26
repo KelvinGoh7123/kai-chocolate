@@ -4,9 +4,11 @@
     <p>A fictional chocolate brand.<br />An independent portfolio concept.</p>
     <nav aria-label="Footer navigation">
       <a href="#signature">Signature</a>
+      <a href="#philosophy">Philosophy</a>
       <a href="#geometry">Geometry</a>
       <a href="#break">The break</a>
       <a href="#liquid">Liquid indulgence</a>
+      <a href="#ritual">The ritual</a>
       <a href="#reveal">The reveal</a>
       <a href="#page-top">Back to top ↑</a>
     </nav>
@@ -32,7 +34,7 @@
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, auto));
+    grid-template-columns: repeat(4, minmax(0, auto));
     min-width: 0;
     column-gap: 2.5rem;
   }

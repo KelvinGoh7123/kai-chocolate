@@ -1,0 +1,276 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// KAI V2.7 brand storytelling: two intertitles join the five timecoded chapters. The KAI
+// philosophy (between Signature and Geometry) is the kinetic typography sequence: the
+// statement assembles as the card rises, then, on wide screens while the card holds, the
+// manifesto is lit word by word with the scroll and the wrapper's copper peaks are drawn. The
+// Midnight Ritual (between Liquid and the close) sets three imagined occasions as type.
+
+const frame = (page: Page) =>
+  page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))),
+  );
+// Wheel the philosophy card so its top sits at `y` px from the top of the viewport.
+async function placePhilosophy(page: Page, y: number) {
+  const delta = await page
+    .locator('#philosophy')
+    .evaluate((el, y) => Math.round(el.getBoundingClientRect().top - y), y);
+  await page.mouse.wheel(0, delta);
+  await page.waitForFunction(
+    (y) => Math.abs(document.querySelector('#philosophy')!.getBoundingClientRect().top - y) < 3,
+    y,
+  );
+  // Scrubs lag the scroll by at most 0.6 s.
+  await page.waitForTimeout(900);
+  await frame(page);
+}
+const litOpacities = (page: Page) =>
+  page
+    .locator('.ph-lit')
+    .evaluateAll((words) => words.map((word) => Number(getComputedStyle(word).opacity)));
+const wordOffsets = (page: Page) =>
+  page
+    .locator('.ph-word')
+    .evaluateAll((words) =>
+      words.map((word) => new DOMMatrix(getComputedStyle(word).transform).m41),
+    );
+const peakOffsets = (page: Page) =>
+  page.locator('.ph-horizon path').evaluateAll((paths) =>
+    // Strokes have pathLength 1000: report the share still to be drawn.
+    paths.map((path) => (Number.parseFloat(getComputedStyle(path).strokeDashoffset) || 0) / 1000),
+  );
+
+test('the new chapters carry the brand idea, the elements and the occasions in order', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  expect(
+    await page.locator('main section').evaluateAll((sections) => sections.map((s) => s.id)),
+  ).toEqual(['hero', 'signature', 'philosophy', 'geometry', 'break', 'liquid', 'ritual', 'reveal']);
+  await expect(page.locator('#philosophy-title')).toHaveText('Some moments are worth keeping.');
+  await expect(page.locator('.ph-manifesto')).toHaveText(
+    'KAI is built on contrast. Deep cocoa and golden caramel. A clean snap, then a slow ribbon. The dark of midnight, the warmth of copper. Midnight Caramel is imagined for a single moment, and asks only that you stay with it.',
+  );
+  await expect(page.locator('#ritual-title')).toHaveText('Make the moment your own.');
+  const occasions = page.locator('#ritual').getByRole('list');
+  await expect(occasions.getByRole('heading', { level: 3 })).toHaveText([
+    'After dinner',
+    'A quiet interval',
+    'Made for sharing',
+  ]);
+  await expect(page.locator('.ritual-intro')).toContainText('imagined');
+  await expect(page.locator('.note-quality')).toHaveText(['Depth', 'Softness', 'Texture']);
+  await expect(page.locator('.sensory-statement')).toHaveText('Three elements. One experience.');
+  // Intertitles are title cards, not shots: they carry no timecode, and the five chapters
+  // keep theirs.
+  await expect(page.locator('#philosophy [data-timecode], #ritual [data-timecode]')).toHaveCount(0);
+  await expect(page.locator('[data-timecode]')).toHaveText([
+    '00:12',
+    '00:24',
+    '00:36',
+    '00:48',
+    '01:00',
+  ]);
+  // No new photographs, and nothing to buy.
+  await expect(page.locator('#philosophy img, #ritual img')).toHaveCount(0);
+  await expect(page.locator('#philosophy, #ritual').locator('a, button, input')).toHaveCount(0);
+  for (const [name, id] of [
+    ['Philosophy', 'philosophy'],
+    ['The ritual', 'ritual'],
+  ] as const) {
+    await page
+      .getByRole('navigation', { name: 'Footer navigation' })
+      .getByRole('link', { name, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+  }
+});
+
+for (const [width, height] of [
+  [1024, 768],
+  [1440, 900],
+  [1920, 1080],
+] as const) {
+  test(`the philosophy statement assembles and its manifesto is read with the scroll ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-philosophy', 'hold');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.philosophy-stage')).toHaveCSS('position', 'sticky');
+    const runway = await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>('#philosophy')!;
+      return section.offsetHeight - innerHeight;
+    });
+    expect(runway).toBeGreaterThan(height);
+    expect(runway).toBeLessThan(height * 1.2);
+
+    // Rising: the words are still travelling to their places, from both sides.
+    await placePhilosophy(page, Math.round(height * 0.55));
+    const rising = await wordOffsets(page);
+    expect(rising.slice(0, 2).every((x) => x < -4)).toBe(true);
+    expect(rising.slice(2).every((x) => x > 4)).toBe(true);
+
+    // Landed: the statement is set, the reading has not begun.
+    await placePhilosophy(page, 0);
+    expect((await wordOffsets(page)).every((x) => Math.abs(x) < 1)).toBe(true);
+    await expect(page.locator('.ph-key')).toHaveCSS('color', 'rgb(198, 124, 72)');
+    const start = await litOpacities(page);
+    expect(start.at(-1)).toBeLessThan(0.3);
+
+    // Halfway through the hold the light has reached the middle of the manifesto: words
+    // before it are lit, words after it still wait, and the card has not moved.
+    await placePhilosophy(page, -Math.round(runway / 2));
+    const half = await litOpacities(page);
+    expect(half[0]).toBe(1);
+    expect(half.at(-1)).toBeLessThan(0.3);
+    const litCount = half.filter((value) => value > 0.9).length;
+    expect(litCount).toBeGreaterThan(half.length * 0.35);
+    expect(litCount).toBeLessThan(half.length * 0.85);
+    const stage = await page
+      .locator('.philosophy-stage')
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(stage)).toBeLessThan(1);
+    const drawing = await peakOffsets(page);
+    expect(drawing[0]).toBeGreaterThan(0.01);
+    expect(drawing[0]).toBeLessThan(0.99);
+
+    // Released: every word is lit and every copper peak is drawn.
+    await placePhilosophy(page, -runway);
+    expect((await litOpacities(page)).every((value) => value === 1)).toBe(true);
+    expect((await peakOffsets(page)).every((value) => value < 0.001)).toBe(true);
+
+    // Reverse lands on the same frame: the reading is a function of scroll position only.
+    await placePhilosophy(page, -Math.round(runway / 2));
+    expect(await litOpacities(page)).toEqual(half);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('the philosophy hold never runs on phones, short screens or under reduced motion', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1366, 600],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+    await expect(page.locator('.campaign')).not.toHaveAttribute('data-philosophy', /.*/);
+    await expect(page.locator('.philosophy-stage')).not.toHaveCSS('position', 'sticky');
+    // Phones read the manifesto by native scroll: lit as the paragraph passes, no hold.
+    const manifesto = page.locator('.ph-manifesto');
+    await manifesto.evaluate((el) =>
+      scrollTo(0, scrollY + el.getBoundingClientRect().bottom - innerHeight * 0.3),
+    );
+    await expect
+      .poll(async () => (await litOpacities(page)).every((value) => value === 1))
+      .toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.locator('.campaign')).not.toHaveAttribute('data-philosophy', /.*/);
+  expect((await litOpacities(page)).every((value) => value === 1)).toBe(true);
+  expect((await wordOffsets(page)).every((value) => value === 0)).toBe(true);
+  await expect(page.locator('.ph-horizon path').first()).toHaveCSS('stroke-dasharray', 'none');
+  await expect(page.locator('#philosophy [style], #ritual [style]')).toHaveCount(0);
+});
+
+test('the occasions drift toward their numerals and never reach them', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator('.occasion');
+  const top = await page
+    .locator('#ritual')
+    .evaluate((el) => el.getBoundingClientRect().top + scrollY - innerHeight);
+  const end = await page
+    .locator('#reveal')
+    .evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const seen = new Set<number>();
+  for (let y = top; y <= end; y += 180) {
+    await page.evaluate((y) => scrollTo(0, y), y);
+    await page.waitForTimeout(80);
+    for (let index = 0; index < 3; index++) {
+      const row = rows.nth(index);
+      const [title, numeral, x] = await Promise.all([
+        row.locator('.occasion-title span').boundingBox(),
+        row.locator('.occasion-numeral').boundingBox(),
+        row
+          .locator('.occasion-title span')
+          .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41),
+      ]);
+      if (Math.abs(x) > 2) seen.add(index);
+      // Rows alternate sides: the numeral leads on the left, then on the right.
+      if (index % 2) expect(title!.x + title!.width).toBeLessThan(numeral!.x - 8);
+      else expect(title!.x).toBeGreaterThan(numeral!.x + numeral!.width + 8);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
+  }
+  expect([...seen].sort()).toEqual([0, 1, 2]);
+});
+
+test('selecting an element names its quality while the announcement stays unchanged', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const section = page.locator('#break');
+  const caramel = section.getByRole('button', { name: 'Golden caramel filling' });
+  await caramel.scrollIntoViewIfNeeded();
+  const caption = section.locator('.tasting-caption');
+  const before = (await caption.boundingBox())!.height;
+  await caramel.click();
+  await expect(section.locator('.tasting-quality')).toHaveText('Softness');
+  await expect(section.locator('.tasting-quality')).toHaveAttribute('aria-hidden', 'true');
+  await expect(section.getByRole('status')).toHaveText(
+    'Golden caramel filling · A golden ribbon stretches between the two pieces.',
+  );
+  // The caption's height is reserved: selecting a detail never moves the notes beneath it.
+  expect((await caption.boundingBox())!.height).toBe(before);
+  await caramel.click();
+  await expect(section.locator('.tasting-quality')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+for (const width of [320, 390, 768, 1024, 1366, 1920]) {
+  test(`the intertitles fit without overflow and read without JavaScript ${width}px`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width, height: 800 },
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(baseURL!);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      for (const selector of ['#philosophy-title', '.ph-manifesto', '#ritual-title']) {
+        await expect(page.locator(selector)).toBeVisible();
+        await expect(page.locator(selector)).toHaveCSS('opacity', '1');
+      }
+      for (const heading of await page.locator('.occasion-title').all()) {
+        const fits = await heading.evaluate((el) => {
+          const words = el.querySelector('span')!.getBoundingClientRect();
+          return words.left >= 0 && words.right <= innerWidth;
+        });
+        expect(fits).toBe(true);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}

@@ -3,9 +3,11 @@
   import SiteHeader from '../lib/components/SiteHeader.svelte';
   import StaticHero from '../lib/components/StaticHero.svelte';
   import Signature from '../lib/components/sections/Signature.svelte';
+  import Philosophy from '../lib/components/sections/Philosophy.svelte';
   import Geometry from '../lib/components/sections/Geometry.svelte';
   import PerfectBreak from '../lib/components/sections/PerfectBreak.svelte';
   import LiquidIndulgence from '../lib/components/sections/LiquidIndulgence.svelte';
+  import MidnightRitual from '../lib/components/sections/MidnightRitual.svelte';
   import FinalReveal from '../lib/components/sections/FinalReveal.svelte';
   import SiteFooter from '../lib/components/SiteFooter.svelte';
 </script>
@@ -32,6 +34,7 @@
   <main id="main" tabindex="-1">
     <StaticHero />
     <Signature />
+    <Philosophy />
     <!-- The signature sequence: on wide screens with motion, Geometry holds while the broken
          bar cuts in over it as a full-screen stage. Elsewhere this wrapper changes nothing. -->
     <div class="break-sequence">
@@ -39,6 +42,7 @@
       <PerfectBreak />
     </div>
     <LiquidIndulgence />
+    <MidnightRitual />
     <FinalReveal />
   </main>
   <SiteFooter />
@@ -84,5 +88,31 @@
   }
   .break-sequence {
     --cut-runway: 80vh;
+  }
+  /* KAI V2.7 philosophy card, enabled by the motion runtime only (wide screens, motion
+     allowed, and only when the card fits one screen). The card holds on screen (CSS sticky)
+     through a runway in which the statement assembles and the manifesto is lit word by word
+     with the scroll; every moment of the runway changes the type, and it holds no controls. */
+  :global(.campaign[data-philosophy='hold'] .philosophy) {
+    --philosophy-runway: 110vh;
+    height: calc(100vh + var(--philosophy-runway));
+  }
+  :global(.campaign[data-philosophy='hold'] .philosophy-stage) {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    gap: clamp(1rem, 3.2vh, 3.5rem);
+    padding-block: clamp(2rem, 6vh, 4rem);
+  }
+  /* The held card is sized by the screen's height as well as its width, so the whole card,
+     horizon included, is on screen at 1024×640 and on a 1366×768 laptop. */
+  :global(.campaign[data-philosophy='hold'] .ph-title) {
+    font-size: min(clamp(3.3rem, 1rem + 9vw, 11.5rem), 14.5vh);
+  }
+  :global(.campaign[data-philosophy='hold'] .ph-manifesto) {
+    font-size: min(clamp(1.55rem, 1.05rem + 1.35vw, 2.7rem), 3.4vh);
+  }
+  :global(.campaign[data-philosophy='hold'] .ph-horizon) {
+    --peak-height: min(clamp(4.5rem, 3rem + 5vw, 8rem), 11vh);
   }
 </style>

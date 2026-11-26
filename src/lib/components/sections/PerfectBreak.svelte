@@ -7,6 +7,7 @@
     {
       detailName: 'Dark chocolate shell',
       name: 'Dark Cocoa',
+      quality: 'Depth',
       description: 'Deep, rich character.',
       detail: 'Fine ridges catch the light on the shell.',
       x: 24,
@@ -15,6 +16,7 @@
     {
       detailName: 'Golden caramel filling',
       name: 'Caramel',
+      quality: 'Softness',
       description: 'Golden sweetness.',
       detail: 'A golden ribbon stretches between the two pieces.',
       x: 56,
@@ -23,6 +25,7 @@
     {
       detailName: 'Roasted almond texture',
       name: 'Roasted Almond',
+      quality: 'Texture',
       description: 'A satisfying crunch.',
       detail: 'A pale almond piece sits in the broken edge.',
       x: 77,
@@ -104,6 +107,10 @@
         <span class="tasting-folio" aria-hidden="true">
           {#if selected}{pad(selectedIndex!)}<small>/03</small>{:else}&#8212;{/if}
         </span>
+        <!-- The element's one quality, set large as the ring arrives (also read in the list). -->
+        <span class="tasting-quality" class:filled={selected !== null} aria-hidden="true">
+          {#if selected}{#key selectedIndex}<span>{selected.quality}</span>{/key}{/if}
+        </span>
         <span class="tasting-status" role="status">
           {#if selected}
             {#key selectedIndex}
@@ -124,6 +131,9 @@
       </figcaption>
     </figure>
     <div class="sensory-notes">
+      <p class="sensory-statement">
+        <span>Three elements.</span> <span>One experience.</span>
+      </p>
       <div class="sensory-intro">
         <h3 id="sensory-title">Sensory notes</h3>
         <span>An imagined tasting profile.</span>
@@ -137,6 +147,7 @@
             class:visited={visited[index]}
           >
             <span class="note-index" aria-hidden="true">{pad(index)}</span>
+            <span class="note-quality">{note.quality}</span>
             {#if enhanced}
               <button
                 class="note-trigger"
@@ -329,6 +340,22 @@
     font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3.5rem);
     line-height: 0.9;
   }
+  /* The element's quality, cut in from the left beside the folio as the ring arrives. */
+  .tasting-quality {
+    flex: 0 0 auto;
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .tasting-quality:not(.filled) {
+    display: none;
+  }
+  .tasting-quality span {
+    display: inline-block;
+    animation: caption-rule 520ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  }
   .tasting-folio small {
     font-size: 0.42em;
     color: rgb(245 230 211 / 0.72);
@@ -385,6 +412,21 @@
     flex-direction: column;
     min-width: 0;
   }
+  /* The three elements, named as one idea before they are taken one by one. */
+  .sensory-statement {
+    margin-bottom: clamp(1rem, 2vw, 1.5rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.4rem + 1.3vw, 2.9rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .sensory-statement span {
+    display: inline-block;
+  }
+  .sensory-statement span + span {
+    color: var(--color-copper);
+  }
   .sensory-intro {
     display: flex;
     flex-wrap: wrap;
@@ -435,8 +477,23 @@
   .sensory-note.muted > * {
     opacity: 0.66;
   }
+  /* Each element's one quality: Depth, Softness, Texture. */
+  .note-quality {
+    grid-column: 2;
+    padding-top: 0.15rem;
+    color: var(--color-copper);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    transition: color 360ms ease-out;
+  }
+  .sensory-note.current .note-quality {
+    color: var(--color-cream);
+  }
   .note-index {
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     padding-top: 0.55rem;
     color: var(--color-copper);
     font-family: var(--font-display);
@@ -542,12 +599,18 @@
   @container (max-width: 40rem) {
     /* On narrow screens the caption reads as the photograph's figure caption, one step below
        the detail names, and a copper rule opens the index of notes beneath it. */
+    /* The folio and the quality share a line; the detail's name and line read beneath. */
     .tasting-caption {
-      gap: 0.85rem;
-      min-block-size: 6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      min-block-size: 7.5rem;
       padding-top: 0.85rem;
     }
-    .tasting-folio {
+    .tasting-quality.filled + .tasting-status {
+      flex-basis: 100%;
+    }
+    .tasting-folio,
+    .tasting-quality {
       font-size: 1.85rem;
     }
     .tasting-name {
@@ -573,7 +636,7 @@
   /* The narrowest phones wrap the longest detail name, so reserve room for it up front. */
   @container (max-width: 24rem) {
     .tasting-caption {
-      min-block-size: 7.6rem;
+      min-block-size: 8.6rem;
     }
   }
   @container (min-width: 64rem) {
@@ -624,6 +687,7 @@
     .tasting-mark,
     .tasting-focus,
     .sensory-note > *,
+    .note-quality,
     .sensory-note::after,
     .note-index::after,
     button.note-trigger,
@@ -633,6 +697,7 @@
       transition: none;
     }
     .tasting-name,
+    .tasting-quality span,
     .tasting-status .tasting-detail:not(:only-child),
     .tasting-focus.active .tasting-ring {
       animation: none;

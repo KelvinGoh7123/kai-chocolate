@@ -76,7 +76,7 @@ test('the break presents three clearly fictional sensory notes', async ({ page }
   await expect(page.locator('#break .break-description')).toHaveText(
     'A delicate snap. A ribbon of golden caramel. The crunch of roasted almonds.',
   );
-  await expect(page.locator('main section')).toHaveCount(6);
+  await expect(page.locator('main section')).toHaveCount(8);
   await expect(page.locator('audio')).toHaveCount(0);
   expect((await page.locator('#break').boundingBox())!.height).toBeLessThan(1253);
 });
