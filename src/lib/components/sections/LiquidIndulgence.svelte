@@ -96,7 +96,7 @@
       font-size: clamp(4rem, 1rem + 5.4vw, 8.5rem);
     }
     h2 span {
-      display: inline;
+      display: inline-block;
       padding-inline-start: 0;
     }
   }

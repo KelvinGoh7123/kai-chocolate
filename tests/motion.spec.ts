@@ -60,10 +60,16 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     const geometryRest = await page
       .locator('.geometry-image img')
       .evaluate((el) => getComputedStyle(el).transform);
+    // From 1024px the bar is held and slowly pushed in before the break (V2.5): its pose is a
+    // function of scroll position only, so scrolling down and back returns exactly to rest.
     await page.evaluate(() => scrollBy(0, 150));
-    expect(
-      await page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).transform),
-    ).toBe(geometryRest);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    await page.evaluate(() => scrollBy(0, -150));
+    await expect
+      .poll(() =>
+        page.locator('.geometry-image img').evaluate((el) => getComputedStyle(el).transform),
+      )
+      .toBe(geometryRest);
     await page.locator('#liquid').scrollIntoViewIfNeeded();
     const flowBefore = await page
       .locator('.liquid-image img')
@@ -179,6 +185,12 @@ test('real GSAP context cleanup removes styles and remains inert on resize', asy
     };
     const fixture = document.createElement('div');
     fixture.innerHTML = document.querySelector('#geometry')!.outerHTML;
+    // Clone only markup; the page's scrubbed poses are live inline styles.
+    for (const node of fixture.querySelectorAll<HTMLElement>('[style]')) {
+      node.style.removeProperty('transform');
+      node.style.removeProperty('opacity');
+      node.style.removeProperty('clip-path');
+    }
     document.body.append(fixture);
     const stop = mountMotion(fixture);
     const figure = fixture.querySelector('.geometry-image')!;

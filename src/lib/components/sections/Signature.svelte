@@ -18,6 +18,8 @@
     </div>
     <figure class="signature-image shot">
       <ProductImage image="canonicalWrapper" {sizes} fit="cover" />
+      <!-- Motion only: the wrapper emerges from the film's darkness. Transparent at rest. -->
+      <span class="signature-shade" aria-hidden="true"></span>
     </figure>
   </div>
   <!-- The copy stands beneath the wrapper like a plaque beneath a monument. -->
@@ -55,6 +57,13 @@
     min-width: 0;
     aspect-ratio: 4 / 5;
     overflow: clip;
+  }
+  .signature-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--color-espresso);
+    opacity: 0;
+    pointer-events: none;
   }
   .signature-detail {
     margin-top: clamp(1.5rem, 3vw, 3rem);

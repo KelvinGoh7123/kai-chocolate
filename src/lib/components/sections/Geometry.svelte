@@ -19,12 +19,17 @@
       <span class="geometry-note">Eight panels. One emboss.</span>
       <p>Light traces the ridges; shadow settles into the facets of a surface still whole.</p>
     </div>
-    <p class="geometry-caption">Before the break.</p>
+    <p class="geometry-caption">
+      Before the break.<span class="geometry-score" aria-hidden="true"></span>
+    </p>
   </div>
+  <!-- Motion only: the light dims as the break approaches. Transparent at rest. -->
+  <div class="geometry-veil" aria-hidden="true"></div>
 </section>
 
 <style>
   .geometry {
+    position: relative;
     container-type: inline-size;
     background: var(--color-cream);
     color: var(--color-espresso);
@@ -72,6 +77,22 @@
     line-height: 0.95;
     letter-spacing: -0.02em;
     color: var(--color-cocoa);
+  }
+  /* A copper score line under the closing words: the one mark of the seam that will cut to
+     the break. At rest it is drawn in full; motion draws it as the break approaches. */
+  .geometry-score {
+    display: block;
+    height: 1px;
+    margin-top: 0.3em;
+    background: var(--color-copper);
+    transform-origin: right;
+  }
+  .geometry-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--color-espresso);
+    opacity: 0;
+    pointer-events: none;
   }
   /* Wide: the whole bar runs from the left edge to the frame's right margin, and the copy and
      the closing line share the row beneath it. */

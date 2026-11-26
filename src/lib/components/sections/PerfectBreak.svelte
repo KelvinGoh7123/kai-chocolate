@@ -56,6 +56,9 @@
      photographed detail in the photograph itself, and the caption beneath names it. The
      controls sit beside, never over, the food. -->
 <section id="break" class="perfect-break" aria-labelledby="break-title">
+  <!-- The cut: a copper-edged diagonal seam on the leading edge of the chapter. Shown only in
+       the desktop break sequence, where it closes as the chapter slides over Geometry. -->
+  <div class="break-cut" aria-hidden="true"><span></span></div>
   <div class="break-layout frame">
     <div class="break-copy">
       <span class="chapter-mark break-mark"
@@ -92,6 +95,8 @@
             style:--y={focusPoint.y + '%'}
             aria-hidden="true"
           >
+            <!-- The ring is re-cut on every selection so it focuses on arrival, like a lens. -->
+            {#key selectedIndex}<span class="tasting-ring"></span>{/key}
             <span class="tasting-tag">{pad(focusIndex)}</span>
           </div>
         {/if}
@@ -164,6 +169,9 @@
     background:
       radial-gradient(60% 55% at 30% 62%, rgb(97 54 33 / 0.34), transparent 70%),
       var(--color-espresso);
+  }
+  .break-cut {
+    display: none;
   }
   .break-layout {
     display: grid;
@@ -258,21 +266,35 @@
   .tasting-focus.active {
     opacity: 1;
   }
-  .tasting-focus::before,
+  .tasting-ring,
   .tasting-focus::after {
     content: '';
     position: absolute;
     inset: 0 auto auto 0;
-    transform: translate(-50%, -50%);
+    translate: -50% -50%;
     border-radius: 50%;
   }
-  .tasting-focus::before {
+  .tasting-ring {
     width: clamp(2.75rem, 5.5cqi, 4.5rem);
     height: clamp(2.75rem, 5.5cqi, 4.5rem);
     border: 1px solid var(--color-copper);
     box-shadow:
       0 0 0 1px rgb(22 10 7 / 0.5),
       inset 0 0 0 1px rgb(22 10 7 / 0.35);
+  }
+  /* On arrival the ring pulls focus: it closes from wide and soft onto the detail. */
+  .tasting-focus.active .tasting-ring {
+    animation: ring-focus 560ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  }
+  @keyframes ring-focus {
+    from {
+      scale: 1.7;
+      opacity: 0;
+    }
+    to {
+      scale: 1;
+      opacity: 1;
+    }
   }
   .tasting-focus::after {
     width: 5px;
@@ -557,7 +579,7 @@
       grid-row: 2;
     }
     h2 span {
-      display: inline;
+      display: inline-block;
       padding-inline-start: 0;
     }
     .break-description {
@@ -594,7 +616,8 @@
       transition: none;
     }
     .tasting-name,
-    .tasting-status .tasting-detail:not(:only-child) {
+    .tasting-status .tasting-detail:not(:only-child),
+    .tasting-focus.active .tasting-ring {
       animation: none;
     }
   }

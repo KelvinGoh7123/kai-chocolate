@@ -14,7 +14,10 @@
     <ProductImage image="master" sizes="(max-width: 1023px) 135vw, 100vw" fit="cover" />
   </figure>
   <div class="reveal-slate frame">
-    <h2 id="reveal-title">Crafted for the Moment.</h2>
+    <h2 id="reveal-title">
+      <span class="word">Crafted</span> <span class="word">for</span>
+      <span class="word">the</span> <span class="word">Moment.</span>
+    </h2>
     <p class="reveal-copy">
       <span class="reveal-kai">KAI</span>
       <span class="reveal-line">Chocolate &#8212; Midnight Caramel</span>
@@ -60,6 +63,10 @@
     font-size: clamp(2.85rem, 1.25rem + 5.2vw, 8rem);
     line-height: 0.95;
     text-wrap: balance;
+  }
+  /* Words are atoms so the closing line can rise word by word; wrapping is unchanged. */
+  .word {
+    display: inline-block;
   }
   .reveal-copy {
     display: grid;

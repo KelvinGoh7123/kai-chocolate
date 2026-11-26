@@ -50,33 +50,54 @@ async function enterPhoto(figure: Locator) {
   );
 }
 
-test('wide shots open like an aperture and clear their mask at rest', async ({ page }) => {
+// Computed style collapses equal edges, so one to four inset values may be reported.
+function insetEdges(clip: string) {
+  expect(clip).toMatch(/^inset\([\d.]+%( [\d.]+%){0,3}\)$/);
+  const [top, right = top, bottom = top, left = right] = clip
+    .slice(6, -1)
+    .split(' ')
+    .map(Number.parseFloat);
+  return { top: top!, right: right!, bottom: bottom!, left: left! };
+}
+
+test('wide shots open on their own chapter geometry and clear their mask at rest', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   await page.evaluate(() => document.fonts.ready);
-  for (const [selector, limit] of [
-    ['.geometry-image', 5],
-    ['.reveal-image', 8],
+  // Geometry parts like a mould along a ruled horizontal slit and is never scaled, so the bar
+  // stays sharp; the closing shot opens from a letterbox while it settles back (V2.5).
+  for (const [selector, limit, scaled] of [
+    ['.geometry-image', 49.5, false],
+    ['.reveal-image', 13, true],
   ] as const) {
     const figure = page.locator(selector);
     const photo = figure.locator('img');
     await expect(figure).toHaveCSS('clip-path', 'none');
     const first = await enterPhoto(figure);
-    // Clipping lives on the frame; the photograph inside only settles in scale.
+    // Clipping lives on the frame, never on the photograph.
     expect(first.clip).toBe('none');
-    // Computed style collapses equal edges, so one to four inset values may be reported.
-    expect(first.frameClip).toMatch(/^inset\([\d.]+%( [\d.]+%){0,3}\)$/);
-    const edges = first.frameClip.slice(6, -1).split(' ').map(Number.parseFloat);
-    for (const edge of edges) {
-      expect(edge).toBeGreaterThan(0);
-      expect(edge).toBeLessThanOrEqual(limit);
-    }
-    expect(first.scale).toBeGreaterThan(1);
-    expect(first.scale).toBeLessThanOrEqual(1.08);
+    const edges = insetEdges(first.frameClip);
+    expect(edges.left).toBe(0);
+    expect(edges.right).toBe(0);
+    expect(edges.top).toBeCloseTo(edges.bottom, 3);
+    expect(edges.top).toBeGreaterThan(0);
+    expect(edges.top).toBeLessThanOrEqual(limit);
+    if (scaled) {
+      expect(first.scale).toBeGreaterThan(1);
+      expect(first.scale).toBeLessThanOrEqual(1.08);
+    } else expect(first.scale).toBe(1);
     await expect(figure).toHaveAttribute('data-reveal', 'complete');
     await expect(figure).toHaveCSS('clip-path', 'none');
-    await expect(photo).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    // The closing shot's settle is scrubbed: at rest in the middle of the screen it is 1:1.
+    await figure.evaluate((el) =>
+      scrollTo(0, scrollY + el.getBoundingClientRect().top + el.clientHeight / 2 - innerHeight / 2),
+    );
+    await expect
+      .poll(() => photo.evaluate((el) => getComputedStyle(el).transform))
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
   }
 });
 
@@ -146,8 +167,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.goto('./');
     await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
     await page.getByRole('button', { name: 'Pause film' }).click();
+    // From 1024px the Signature entrance is scrubbed by scroll position (V2.5), not once-only.
     for (const selector of [
-      '.signature-image',
+      ...(width >= 1024 ? [] : ['.signature-image']),
       '.geometry-image',
       '.break-image',
       '.sensory-intro',
@@ -273,6 +295,12 @@ test('partial initialization failure restores content and removes pending state'
       document.querySelector('#geometry')!.outerHTML;
     for (const node of fixture.querySelectorAll('[data-reveal]'))
       node.removeAttribute('data-reveal');
+    // Clone only markup; the page's scrubbed poses are live inline styles.
+    for (const node of fixture.querySelectorAll<HTMLElement>('[style]')) {
+      node.style.removeProperty('transform');
+      node.style.removeProperty('opacity');
+      node.style.removeProperty('clip-path');
+    }
     document.body.append(fixture);
     const query = fixture.querySelectorAll.bind(fixture);
     fixture.querySelectorAll = ((selector: string) => {
