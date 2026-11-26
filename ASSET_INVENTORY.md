@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.3 media status
+
+No media was added, re-encoded, cropped, renamed or edited, and no close-up framing changed (a re-aimed Signature close-up was prototyped in the browser only and rejected). The film, poster, final frame, playback logic and masking overlay are unchanged. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
+
 ## KAI V2.2 media status
 
 No media was added, re-encoded, cropped, renamed or edited. The full-bleed desktop film is the same H.264 delivery file at its original 1248:704 ratio, uncropped; at 1920×1080 it is shown at 1.42× its source width in CSS pixels (V2.1: 1.13×), and at 1440×900 at 1.15× (V2.1: 0.90×). The poster, final frame, playback logic and masking overlay are unchanged. The film map and contact sheet in `artifacts/v22-review/filmmap/` were drawn in the browser from the delivery file; nothing was written beside it. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.

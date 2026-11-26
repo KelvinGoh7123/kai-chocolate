@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.3 — Creative finishing
+
+On `feat/kai-v2-3-creative-finishing` from V2.2 `3287215`: review the rendered site from the first film frame to the footer at 320–1920px, resting and animated, on mouse, keyboard and touch; name at most three remaining weaknesses with evidence, separating defects from preferences; prototype the strongest one or two against V2.2 in the real page and keep only a clear improvement. No media, film, playback, dependency, audio, section, push, merge or deployment changes. Status: implemented and verified (opening title sequence from first paint); the close-up reframe was rejected; awaiting user review.
+
 ## KAI V2.2 — Immersive cinematic opening
 
 On `feat/kai-v2-2-immersive-cinema` from V2.1 `14b152d`: develop and compare a full-bleed cinematic hero and an immersive editorial hero using the existing film, rebalance "Midnight", "Caramel" and the tagline around it, keep the product fully visible during real playback, keep the CTA and video controls discoverable, keep clean navigation and still chapter timecodes, and review whether repeated close-ups make the page unnecessarily long. Keep the strongest design only if it visibly improves V2.1. No media changes, audio, dependencies, new sections, push, merge or deployment. Status: implemented and verified; the full-bleed concept was kept; awaiting user review.

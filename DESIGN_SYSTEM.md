@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.3 — Opening title sequence from first paint
+
+- The opening entrance is CSS keyframes in `StaticHero` and `SiteHeader`, not GSAP: "Midnight" then "Caramel" (180 ms later) rise 1 s out of a clip window that reaches past the line box; the tagline, description, CTA, wordmark and navigation settle from 70% opacity and 0.5rem over 600 ms after 350 ms. Fill mode is `backwards`, so nothing stays clipped or offset once it ends.
+- Rule: an entrance on content that is on screen at first paint must start with that paint. Never hide already painted content when scripts arrive; scroll-triggered entrances below the fold stay in the GSAP runtime.
+- Reduced motion: no animation. Without JavaScript the sequence plays and ends on the resting layout.
+
 ## KAI V2.2 — Full-bleed title card
 
 - Desktop hero (from 1024px): the stage is the film frame itself, `width: min(100%, (100svh − 5.25rem) × 1.77273)`, so the whole 1248:704 frame fits the first screen and runs edge to edge wherever the height allows. The stage is an inline-size container; the title is `7.4cqw`, the tagline `max(1.25rem, 2.1cqw)` and the description `max(0.9375rem, 1.05cqw)`, so the words scale with the frame.

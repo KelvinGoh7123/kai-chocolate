@@ -2,6 +2,38 @@
 
 Updated: 2026-11-26 (Asia/Kuala_Lumpur).
 
+## KAI V2.3 — Creative finishing
+
+Branch `feat/kai-v2-3-creative-finishing` starts from V2.2 at `328721507260a0795def73e3244405a37ed5adae` (clean tree verified). The V2.2 branch is untouched as the comparison baseline; its build was kept in `artifacts/v23-review/v22-build/` and captured beside V2.3 with the same scripts.
+
+How the site was reviewed: in Chrome, from the first film frame to the footer. A visitor walk scrolled the page with the mouse wheel in half-screen steps at 1440×900 and 390×844, saving a frame mid-entrance and at rest after each step (`before/walk*`, `before/v22-1440-rest-*.jpg`, `before/v22-1440-mid.jpg`, `before/v22-390-rest.jpg`). The first seconds of a visit were recorded with an empty cache through a screencast from navigation, unthrottled and on a 9 Mbps, 60 ms link (`firstload.mjs`). Close-up magnification was measured from layout at seven sizes (`magnify.mjs`).
+
+Overall assessment of V2.2: strong. The full-bleed title card makes the film the first thing seen; the chapters alternate dark wide shot, cream editorial spread, dark interactive plate, full-bleed liquid and a closing shot with an end slate, so the scroll has a clear rhythm; the copper, Instrument Serif and still timecodes hold it together as one campaign; the entrances are short and never lag the scroll in the mid-entrance frames; the Final Reveal and copper KAI lockup close it like a commercial. None of these needed redesign.
+
+Three remaining weaknesses, ranked:
+
+1. Confirmed defect, fixed: the hero name blinked on load. The page is prerendered, so the title was painted at rest; when the motion runtime started it clipped the words away and wiped them in again. On the 9 Mbps link "Midnight" and "Caramel" were fully visible at 525 ms, cut away at 884 ms and back at 1134 ms; unthrottled, "Caramel" was full at 441 ms and cut at 566 ms (`compare/firstload-slow-1440.jpg`, `compare/firstload-fast-1440.jpg`). The credits and header also dimmed back to 70% when scripts arrived.
+2. Confirmed by measurement, not changed: the close-ups are crops, not magnifications. The Signature insert shows the wrapper at 0.48–0.92× the size of its own wide shot (0.50× at 390px, 0.88× at 1440px), so on phones it is a thumbnail of the lettering just seen; the Geometry insert is 0.95–0.96× on desktop and 1.28–1.35× on phones; the idle Tasting Ritual lens shows a dimmed 0.40–0.57× copy of the photograph above it (`before/v22-closeup-magnification.txt`). The 1672px sources already render at about 1:1 in the wide shots, so no framing can reveal finer detail. Prototype: the Signature close-up re-aimed at the hatched copper peaks (x 49%, y 66%, 4.2×) instead of the wordmark (`proto/closeup-sheet-*.jpg`, `compare/signature-closeup-*.jpg`). Rejected: on desktop those peaks sit directly above the insert at the moment it is seen, and on phones it is still a 104–131px thumbnail, so it is a lateral move, not an improvement. A real remedy needs either a macro photograph (new media, separate approval) or removing the Signature insert (a layout decision for the user).
+3. Subjective, not changed: before any selection the Tasting Ritual lens repeats the photograph directly above it, dimmed. The brief keeps the Tasting Ritual unless a concrete issue is found; this is a preference, recorded for the user's decision.
+
+Also observed and left as they are: on the 9 Mbps link the poster paints top-down for about 0.4 s before the film fades in (the browser's incremental image paint; changing it would touch the protected poster fallback), and for one frame before autoplay starts the control reads "Play film" (pre-existing playback-control state, protected).
+
+Implemented (commit `69b6dca98b708355cbda3e04e285c705fba9c5bf`):
+
+- The opening title sequence is CSS keyframes in `StaticHero.svelte` and `SiteHeader.svelte` that start with the first paint: the words rise 1 s out of a clip window (Caramel 180 ms later), and the tagline, description, CTA, wordmark and navigation settle from 70% opacity after 350 ms. The clip window reaches past the line box and the fill mode is `backwards`, so nothing stays clipped or offset when the animation ends. The GSAP hero block (and its `performance.now() < 1200` gate) is removed from `runtime.ts`; every chapter entrance is unchanged.
+- Result in the same captures: Resting heroes and the phone capture (`compare/firstload-slow-390.jpg`: V2.2 name visible at 471 ms, cut at 882 ms, back by 1252 ms) confirm the same. V2.3 never shows the name at rest before it rises; "Midnight" rises from 638 ms and both words are settled by 914 ms on the 9 Mbps link, about 220 ms earlier than V2.2 finished its second reveal. Unthrottled the words rise once from first paint (`compare/firstload-*.jpg`, `compare/load390/`).
+- Resting layout unchanged: the hero measurements at 320×720, 390×844, 768×1024, 1024×768, 1366×768, 1440×900 and 1920×1080 match V2.2 (`compare/hero/`), and the 200%-text and reduced-motion heroes match too.
+- Reduced motion: no animation (tested). Without JavaScript the same CSS sequence plays and ends on the resting layout (tested); a blocked or failed motion script can no longer leave the name hidden or show it twice, because scripts never touch it.
+- Tests: new `tests/opening.spec.ts` (3 tests). The first checks that the words and credits carry the CSS sequence, end unclipped and unshifted, and that no script writes a style to them; it fails on V2.2 (verified by stashing the change and rerunning) and passes on V2.3. No existing test was changed.
+
+Objectively observable: the hero name appears once on load instead of appearing, vanishing and reappearing. Subjective: none; the resting design is identical. My recommendation is to keep V2.3 and proceed to final QA.
+
+Evidence (ignored, local, `artifacts/v23-review/`): `before/` (V2.2 walks, sheets, first-load frames, magnification), `proto/` (close-up variants), `compare/` (first-load sheets V2.2 vs V2.3 at 1440 and 390, Signature close-up comparisons at seven sizes, `hero/` resting heroes, 200% text and reduced motion for both builds), `recordings/` (full visitor walks for both builds at 1440×900 and 390×844, starting from the first frame). Scripts: `walk.mjs`, `firstload.mjs`, `closeup-proto.mjs`, `magnify.mjs`, `sheet.py`.
+
+Verification: Svelte/TypeScript 0 errors and 0 warnings; ESLint and Prettier passed; 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 56 asset references). The Chrome suite passed 113/113 at both bases with three workers, including playback, autoplay rejection, final frame, reduced motion and no-JavaScript. All seven originals and both canonical masters matched their hashes; `static/` and the media JSON have no diff.
+
+Not covered: Safari, Firefox, physical touch devices and screen readers remain Phase 4 work; touch was exercised through Chrome's layout at phone widths and the existing tap regressions, not on a device. Audio remains deferred.
+
 ## KAI V2.2 — Immersive cinematic opening
 
 Branch `feat/kai-v2-2-immersive-cinema` starts from V2.1 at `14b152deaecaf9e83f9b7853ad0b1ee4afec4db7` (clean tree verified). The V2.1 branch is untouched as the comparison baseline; its build was kept in `artifacts/v22-review/v21-build/` and captured beside V2.2 with the same scripts, during real playback.
