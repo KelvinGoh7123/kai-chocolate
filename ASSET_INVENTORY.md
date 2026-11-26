@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.1 media status
+
+No media was added, re-encoded, cropped, renamed or edited. The larger desktop film is the same H.264 delivery file shown at its original 1248:704 ratio, at most 1.13× its source width in CSS pixels. The poster, final frame, playback logic and the masking overlay are unchanged; only the small in-film signature text is hidden on desktop. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
+
 ## KAI V2 media status
 
 No media was added, re-encoded, renamed or edited. The close-ups and the Tasting Ritual lens reuse the existing wrapper, bar and break WebP sets, scaled uniformly by CSS inside clipped windows, with the same `sizes` as their wide shots. The film, poster and final frame are unchanged. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.1 — Cinematic hero and editorial navigation
+
+On `feat/kai-v2-1-cinematic-hero` from V2 `de8d6a6`: make the existing film the desktop focal point (trial 15–25% wider), rebalance "Midnight" and "Caramel" around it, use clean chapter names in navigation with still editorial timecodes, and review mobile without enlarging its film. Keep the film files, poster, final frame, playback logic, every media byte, fonts, palette, GSAP architecture and the unrelated chapters. No audio, dependencies, new media, push, merge or deployment. Status: implemented and verified; awaiting user review.
+
 ## KAI V2 — Creative reinvention
 
 Reinvent the whole campaign on `feat/kai-v2-creative-reinvention`, keeping Phase 3.14 as the comparison baseline. Establish one concept from the existing film and photographs, prototype it, compare against 3.14 at 1440 and 390px, and implement only if it is clearly stronger. Keep the film files and playback semantics, every media byte, the fonts and palette, section IDs, deep links, the three Tasting Ritual details and their accessibility, the fictional disclosure, and native scrolling. No audio, dependencies, new media, push, merge or deployment. Phase 4 remains cross-browser, device, assistive-technology and publication review.

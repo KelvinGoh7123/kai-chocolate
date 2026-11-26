@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.1 — Film-led opening
+
+- Desktop hero (from 1024px): the film is the stage. "Midnight" and "Caramel" overhang its edge by 0.38 of a title line, into the dark masked top-left corner and the solid lower band, never over the product. The stage width is `min(100%, 92rem, max(40rem, (100svh − reserve) × 1.77273))`, with the reserve reduced by the overhang. The in-film signature is hidden where "Caramel" takes the lower band; the masking overlay is unchanged.
+- Timecodes are still editorial chapter marks beside headings only (00:12–01:00). No timecode sits in the navigation or beside the film, and none animates.
+- Navigation: clean chapter names in the header and footer.
+
 ## KAI V2 — The Midnight Minute
 
 The site is one commercial, cut from 00:00 to 01:00. Timecodes replace the roman-numeral folios: Instrument Serif tabular numerals in copper (cocoa on cream), a short rule, then a tracked uppercase descriptor (Anticipation, Geometry, The tasting ritual, Indulgence, The moment). Numerals are aria-hidden; descriptors are read.
@@ -13,7 +19,7 @@ The site is one commercial, cut from 00:00 to 01:00. Timecodes replace the roman
 - Signature: the wrapper is a monument; the title flanks it in the negative space (middle column 34% of the frame).
 - Tasting Ritual lens: the close-up follows the selection, 1.78× (whole break) at rest and 3× on a detail, 720ms ease; brightness 0.82 at rest, full when a detail is chosen.
 - Ending: full-width final shot fading into espresso, end slate with "Crafted for the Moment.", copper-foil KAI (gradient unchanged from 3.14) and the tracked product line. Tracking is balanced with leading padding rather than negative margins so nothing overflows.
-- Motion: opening words rise from their line; titles wipe up from the baseline; wide shots open like an aperture while the photo settles; close-ups cut in after; timecodes tick from the previous chapter. All once-only; reduced motion shows final states.
+- Motion: opening words rise from their line; titles wipe up from the baseline; wide shots open like an aperture while the photo settles; close-ups cut in after; chapter marks slide in (since V2.1 the timecodes no longer count up). All once-only; reduced motion shows final states.
 - Rejected: decorative slashes, scored corners or repeated diagonal patterns (KAI Score); type over the film; a second full-bleed shot for the Signature on phones (the 4:5 crop keeps the package readable).
 
 ## Phase 3.14 — The closing shot

@@ -2,6 +2,44 @@
 
 Updated: 2026-11-26 (Asia/Kuala_Lumpur).
 
+## KAI V2.1 — Cinematic hero and editorial navigation
+
+Branch `feat/kai-v2-1-cinematic-hero` starts from V2 at `de8d6a6b0d8a66ae94586b34f8e8370703db0520` (clean tree verified). The V2 branch is untouched as the comparison baseline; its build was kept in `artifacts/v21-review/v2-build/` and captured beside V2.1 with the same scripts.
+
+What the browser showed in V2: on desktop the film was height-bound because "Midnight" and "Caramel" each reserved a full title row above and below it, so the film was only 46–69vw wide (990px at 1440×900, 1193px at 1920×1080) and the type dominated. The "00:00 Midnight" slate sat right beside the playing film, where it read as a stuck playback clock, and the header and footer links carried timecodes that implied a one-minute film that is really about 20 seconds long. Chapter timecodes also counted up on scroll like a running clock.
+
+Implemented (commit `87e126d701ae74e0456ffe35dd8602151253a6c0`):
+
+- Desktop film (from 1024px): the heading is a subgrid of the stage rows and each word overhangs the frame edge by 0.38 of its line, "Midnight" into the dark masked top-left corner and "Caramel" into the dark lower band. The rows they no longer reserve go to the film. The diagonal concept, title sizes, tagline and CTA are kept; the description now runs on one line beside "Caramel". Measured in Chrome with the film playing:
+
+| Viewport  | V2 film           | V2.1 film         | Width gain | V2.1 scale of source | CTA on first screen |
+| --------- | ----------------- | ----------------- | ---------- | -------------------- | ------------------- |
+| 1024×768  | 856×483 (83.6vw)  | 921×520 (89.9vw)  | +8%        | 0.74× of 1248×704    | no → yes            |
+| 1280×720  | 710×400 (55.5vw)  | 817×461 (63.8vw)  | +15%       | 0.65×                | yes → yes           |
+| 1366×768  | 774×437 (56.7vw)  | 896×505 (65.6vw)  | +16%       | 0.72×                | yes → yes           |
+| 1440×900  | 990×558 (68.8vw)  | 1124×634 (78.1vw) | +14%       | 0.90×                | yes → yes           |
+| 1440×760  | 742×418 (51.5vw)  | 876×494 (60.8vw)  | +18%       | 0.70×                | yes → yes           |
+| 1920×1080 | 1193×673 (62.1vw) | 1407×794 (73.3vw) | +18%       | 1.13×                | yes → yes           |
+| 1920×900  | 874×493 (45.5vw)  | 1088×614 (56.7vw) | +24%       | 0.87×                | yes → yes           |
+
+The film keeps its 1248:704 ratio everywhere (tested). It is never shown above 1.13× its source width in CSS pixels, so it stays as sharp as V2 at 1440 and is only slightly softer at 1920×1080. The suggested 80–90vw was not reached on 16:9 and 16:10 desktops: at 1920×1080 an 85vw film would be about 920px tall, which pushes "Caramel" and the CTA below the fold. I chose to keep the whole opening on the first screen; the film still grows by the 15–25% the brief named as a starting point.
+
+- What the words cover: across five seeked film times (0.5, 5, 10, 15 and 19.5 s) and the final still, "Midnight" sits over the masked corner and background glow only, with the "g" descender clear of the package in the final frame, and "Caramel" sits inside the solid lower band. The small in-film "KAI Chocolate" signature is hidden on desktop because "Caramel" takes that position. The masking overlay itself (corner gradient and lower band) is unchanged, so the concealment is identical to V2.
+- Timecodes: the "00:00 Midnight" slate is removed from the hero at every width, because beside the real film it read as a playback readout. Header and footer links use clean chapter names. Timecodes remain beside chapter headings (00:12–01:00) as still editorial marks; the counting animation is removed, so no clock runs anywhere. The slide-in of each chapter mark is kept. Native anchors, link names and focus behaviour are unchanged.
+- Chapter-number alternative: I rendered the chapter marks as 01–05 for comparison (review only, `artifacts/v21-review/compare/alt-chapter-signature-*.png`). The numbers read as a sparse list and lose the Midnight Minute identity, while the timecodes, once they are off the navigation and away from the film, read clearly as editorial marks. I kept the timecodes.
+- Mobile and tablet: the film size is unchanged at 320, 390 and 768px. Removing the slate lifts the tagline, description and CTA by 41px at 320 and 390px. No horizontal overflow at any audited width; inline playback, controls and touch targets are unchanged.
+- Tests: added V2.1 regression tests for the desktop film stage at 1280×720, 1440×900 and 1920×1080 (minimum film width, word overhang limited to the masked margins, CTA on the first screen) and for clean navigation with still timecodes. No existing test was changed or weakened.
+
+Objectively observable: larger desktop film (table above); hero CTA now in view at 1024×768; no timecodes in navigation or beside the film; still timecodes. Subjective: that the overhanging words feel more cinematic, like titles laid on a picture, and that the film now leads. My recommendation is to keep V2.1.
+
+Evidence (ignored, local, `artifacts/v21-review/`): `compare/` holds V2 vs V2.1 side by side: `hero-*` at 320×720, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1440×760, 1920×1080 and 1920×900 (real playback with the film playing, not posters); `frame-*` at 1440×900 and 1920×1080 for five seeked film times and the final still; `reduced-hero-*`; `text200-hero-*`; `nav-*` and `footer-*` at 1440, 390 and 320px; `alt-chapter-signature-*`. `recordings/` holds hero-to-Signature recordings for both versions at 1440×900 and 390×844. Measurements are in `before/v2-hero-motion.json` and `after/v21-hero-motion.json`. Scripts: `hero.mjs`, `frames.mjs`, `nav.mjs`, `rec.mjs`, `compose.py`.
+
+Reduced motion and enlarged text: with reduced motion the hero shows the poster in the same V2.1 composition with no video request. At 200% text the desktop film keeps the existing minimum width and the hero scrolls; each title word stays on one line and nothing overflows.
+
+Verification: Svelte/TypeScript 0 errors and 0 warnings; ESLint and Prettier passed; 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 56 asset references). The Chrome suite passed 109/109 at both bases with three workers, including the video playback, autoplay-rejection, final-frame and reduced-motion regressions. All seven originals and both canonical masters (`149A338C…D13A2`, `ED30433D…1D394`) matched their hashes; `static/` and the media JSON have no diff.
+
+Not covered: Safari, Firefox, physical devices and screen readers remain Phase 4 work. Audio remains deferred.
+
 ## KAI V2 — Creative reinvention
 
 Branch `feat/kai-v2-creative-reinvention` starts from Phase 3.14 at `77e9838`. The baseline was clean, and the Phase 3.14 branch is untouched as the comparison baseline. Its build was kept in `artifacts/v2-review/baseline-build/` and captured beside the V2 build with the same scripts.
