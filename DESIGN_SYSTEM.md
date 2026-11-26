@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.5 — The Midnight Minute in motion
+
+- One language, distinct characters. Signature emerges from darkness; Geometry is precise (ruled slits and wipes, position-locked scrub, no scaling on entrance); the break is anticipation, then a cut; Liquid is slow and fluid (lagging scrub, layered drift); the conclusion is calm (letterbox, word by word, one foil sweep). Copper is the thread: the score line under "Before the break." becomes the copper edge of the seam.
+- Signature sequence (from 1024 × 640, motion allowed): Geometry holds on native scroll (CSS sticky, `--hold-top` from its height) for a 35vh runway; dolly 1 → 1.05, score line draws, ground dims to 18% and then 78% espresso. The break slides over behind a 16vh diagonal seam (espresso wedge, 2px copper edge) that scales flat as the chapter lands; the photograph rises 12vh slower and opens from a 34% diagonal; "break" lands from 6vw with `power4.in`. It ends below the scroll padding, where `#break` lands. At most one held passage on the site, never around interactive controls.
+- Below that: no hold. The broken bar is revealed once on a diagonal; the score line draws once.
+- Scrubbed poses are functions of scroll position; scrubbed nodes are marked as seen, so switching variants never replays them as entrances. Every resting pose is the static layout; reduced motion and no JavaScript show the static layout (score line drawn, shades transparent).
+- Tasting Ritual locator: the ring re-cuts on each selection and focuses from 1.7× in 560 ms.
+
 ## KAI V2.4 — One photograph, one relationship
 
 - Each approved photograph appears once. The V2 close-ups were crops, not magnifications (Signature 0.48–0.92× its wide shot; Geometry 0.95–0.96× on desktop and 1.28–1.35× on phones; the Tasting Ritual lens 0.32–0.57× idle and 0.54–0.96× with a detail selected), so they repeated the image beside them. They are removed; this supersedes the V2 "coverage" rule below. A true detail view needs a macro photograph (new media, separate approval).

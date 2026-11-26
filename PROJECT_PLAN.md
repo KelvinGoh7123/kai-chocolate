@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.5 — Cinematic motion
+
+On `feat/kai-v2-5-cinematic-motion` from V2.4 `18f4fb0`: review the V2.4 motion by real scrolling, develop one motion language with distinct chapter characters, prototype the Geometry-to-Perfect Break signature sequence (at most one short desktop-only held passage, native scrolling, a mobile alternative, none under reduced motion), compare it with V2.4 and implement the strongest treatment, then coordinate Signature, Geometry, the Tasting Ritual, Liquid and the Final Reveal. No media, film, playback, dependency, audio, section, push, merge or deployment changes; Phase 4A not started. Status: implemented and verified (held Geometry with a seam cut on wide screens, a diagonal cut on phones, scrubbed Signature handoff, ruled Geometry, fluid Liquid, calm close, focusing ring); awaiting user review.
+
 ## KAI V2.4 — Editorial refinement
 
 On `feat/kai-v2-4-editorial-refinement` from V2.3 `c4d51ef`: review whether the Signature and Geometry close-ups and the Tasting Ritual lens improve the story or repeat the photograph above them; prototype editorial compositions that make the main product photograph prominent and relate type to it, compare them with V2.3 at 320, 390, 768, 1024, 1440 and 1920px, and keep only changes that are visibly stronger; refine visible copy only where it repeats itself or restates the image. No hero, film, playback, media, dependency, audio, section, push, merge or deployment changes. Status: implemented and verified (close-ups and lens removed, Signature plaque, larger Geometry bar, two-line Tasting Ritual prompt, two copy refinements); awaiting user review.
