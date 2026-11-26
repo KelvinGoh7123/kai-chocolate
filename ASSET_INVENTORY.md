@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.7 media status
+
+No media was added, re-encoded, cropped, renamed or edited, and no photograph is reused: the two new chapters (The KAI philosophy and The Midnight Ritual) are set in type with an inline SVG line drawing of the wrapper's copper peaks, drawn in code (`PeakLine.svelte`), not traced from or derived from any image file. The film, poster, final frame, playback logic and masking overlay are unchanged, and scrolling never drives the film. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff, and both static builds still contain 55 files and 46 asset references.
+
 ## KAI V2.6 media status
 
 No media was added, re-encoded, cropped, renamed or edited. The motion transforms, clips or shades the existing WebP sets on screen only; no photograph is cloned (the rejected facet prototype cloned the break image temporarily and was removed). The break photograph's `sizes` is now `100vw`, so browsers choose a larger existing WebP from the same approved set for its full-screen stage. The film, poster, final frame, playback logic and masking overlay are unchanged, and scrolling never drives the film. Hash results are recorded in PROJECT_STATUS.md.
