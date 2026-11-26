@@ -110,8 +110,10 @@ for (const [width, height] of [
     expect(runway).toBeGreaterThan(height);
     expect(runway).toBeLessThan(height * 1.2);
 
-    // Rising: the words are still travelling to their places, from both sides.
-    await placePhilosophy(page, Math.round(height * 0.55));
+    // Rising: the words are still travelling to their places, from both sides. (V2.8 sets the
+    // statement by the time the card's top is a quarter of the way up, so "rising" is sampled
+    // lower than V2.7's 55%.)
+    await placePhilosophy(page, Math.round(height * 0.7));
     const rising = await wordOffsets(page);
     expect(rising.slice(0, 2).every((x) => x < -4)).toBe(true);
     expect(rising.slice(2).every((x) => x > 4)).toBe(true);
@@ -120,15 +122,19 @@ for (const [width, height] of [
     await placePhilosophy(page, 0);
     expect((await wordOffsets(page)).every((x) => Math.abs(x) < 1)).toBe(true);
     await expect(page.locator('.ph-key')).toHaveCSS('color', 'rgb(198, 124, 72)');
+    // V2.8: the manifesto is readable before the light reaches it. Unread words rest at 55%
+    // (5.3:1 on espresso) instead of V2.7's 18%; the light still travels through it.
     const start = await litOpacities(page);
-    expect(start.at(-1)).toBeLessThan(0.3);
+    expect(start.at(-1)).toBeCloseTo(0.55, 2);
+    expect(start.every((value) => value >= 0.55)).toBe(true);
 
     // Halfway through the hold the light has reached the middle of the manifesto: words
     // before it are lit, words after it still wait, and the card has not moved.
     await placePhilosophy(page, -Math.round(runway / 2));
     const half = await litOpacities(page);
     expect(half[0]).toBe(1);
-    expect(half.at(-1)).toBeLessThan(0.3);
+    expect(half.at(-1)).toBeCloseTo(0.55, 2);
+    expect(half.every((value) => value >= 0.55)).toBe(true);
     const litCount = half.filter((value) => value > 0.9).length;
     expect(litCount).toBeGreaterThan(half.length * 0.35);
     expect(litCount).toBeLessThan(half.length * 0.85);

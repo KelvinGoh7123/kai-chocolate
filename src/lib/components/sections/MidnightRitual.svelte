@@ -25,6 +25,14 @@
 <!-- Intertitle between Liquid and the closing shot: the product leaves the studio and enters
      an evening. No photograph: three occasions set as type on a warm cocoa ground. -->
 <section id="ritual" class="ritual" aria-labelledby="ritual-title">
+  <!-- Motion only (KAI V2.8): one lamp for three occasions. It finds each occasion in turn and
+       changes with it, then the room falls dark into the closing shot. Hidden at rest. -->
+  <div class="ritual-light" aria-hidden="true">
+    <span class="lamp-rig"
+      ><span class="lamp lamp-warm"></span><span class="lamp lamp-soft"></span></span
+    >
+  </div>
+  <span class="ritual-night" aria-hidden="true"></span>
   <div class="ritual-head frame">
     <span class="chapter-mark interlude-mark"><span>The Midnight Ritual</span></span>
     <h2 id="ritual-title">
@@ -61,6 +69,62 @@
       radial-gradient(70% 50% at 80% 0%, rgb(22 10 7 / 0.35), transparent 70%),
       radial-gradient(60% 45% at 12% 100%, rgb(22 10 7 / 0.4), transparent 70%), var(--color-cocoa);
     color: var(--color-cream);
+  }
+  /* The lamp and the falling night sit beneath the type; nothing here is ever a target. */
+  .ritual-light,
+  .ritual-night {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .ritual-light {
+    inset: 0;
+    overflow: clip;
+  }
+  .lamp-rig {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  /* A warm pool, like a low lamp over a table, and a paler, quieter one for the private
+     moment. Both are fixed gradients that motion only moves, scales and fades. */
+  .lamp {
+    position: absolute;
+    left: calc(var(--lamp-size) / -2);
+    top: calc(var(--lamp-size) / -2);
+    width: var(--lamp-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .lamp-rig {
+    --lamp-size: min(72vmax, 70rem);
+  }
+  .lamp-warm {
+    background: radial-gradient(
+      closest-side,
+      rgb(240 168 104 / 0.3),
+      rgb(198 124 72 / 0.12) 46%,
+      transparent
+    );
+  }
+  .lamp-soft {
+    opacity: 0;
+    background: radial-gradient(
+      closest-side,
+      rgb(245 230 211 / 0.13),
+      rgb(245 230 211 / 0.04) 50%,
+      transparent
+    );
+  }
+  .ritual-night {
+    inset: auto 0 0;
+    height: 55%;
+    background: linear-gradient(to top, var(--color-espresso) 14%, transparent);
+  }
+  .ritual-head,
+  .ritual-horizon,
+  .occasions {
+    position: relative;
   }
   .ritual-head {
     display: grid;

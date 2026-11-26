@@ -32,32 +32,66 @@ type Step = {
  * Every scrubbed pose is a function of scroll position only, so deep links, fast and reverse
  * scrolling always land on the same frame, and every resting pose is the static layout.
  */
+// Unread manifesto words rest here while the reading light travels (cream on espresso 5.3:1).
+const READ_FLOOR = 0.55;
+const CINEMA = '(min-width: 1024px) and (min-height: 640px)';
+
 export function mountMotion(root: HTMLElement): () => void {
   gsap.registerPlugin(ScrollTrigger);
   const seen = new WeakSet<Element>();
   const diagnostics = new Set<HTMLElement>();
   let disposed = false;
   const context = gsap.context(() => {}, root);
-  const media = gsap.matchMedia(root);
+  let media = gsap.matchMedia(root);
+  // V2.8: whether the philosophy card fitted one screen when the current variant started.
+  // A resize that changes the answer rebuilds the variant (see `refit` below), so the hold
+  // follows the window instead of waiting for the next media-query change.
+  let philosophyFit: boolean | undefined;
+  const fitsPhilosophy = () => {
+    const stage = root.querySelector<HTMLElement>('.philosophy-stage');
+    if (!stage) return false;
+    const had = root.dataset.philosophy;
+    root.dataset.philosophy = 'hold';
+    const fits = stage.scrollHeight <= innerHeight + 1;
+    if (had === undefined) delete root.dataset.philosophy;
+    else root.dataset.philosophy = had;
+    return fits;
+  };
   const select = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
   const clearDiagnostics = () => {
     for (const node of diagnostics) delete node.dataset.reveal;
     diagnostics.clear();
   };
   const restore = clearDiagnostics;
+  const conditions = {
+    desktop: '(min-width: 769px)',
+    mobile: '(max-width: 768px)',
+    wide: '(min-width: 1024px)',
+    // The held sequence needs room: a wide screen that is also tall enough to read it.
+    cinema: CINEMA,
+    reduce: '(prefers-reduced-motion: reduce)',
+  };
+  let build: (() => void) | undefined;
+  let refitTimer = 0;
+  const refit = () => {
+    clearTimeout(refitTimer);
+    refitTimer = window.setTimeout(() => {
+      if (disposed || philosophyFit === undefined || !build) return;
+      if (!matchMedia(CINEMA).matches) return;
+      if (fitsPhilosophy() === philosophyFit) return;
+      media.revert();
+      media = gsap.matchMedia(root);
+      build();
+      ScrollTrigger.refresh();
+    }, 180);
+  };
+  addEventListener('resize', refit);
   try {
-    context.add(() => {
-      media.add(
-        {
-          desktop: '(min-width: 769px)',
-          mobile: '(max-width: 768px)',
-          wide: '(min-width: 1024px)',
-          // The held sequence needs room: a wide screen that is also tall enough to read it.
-          cinema: '(min-width: 1024px) and (min-height: 640px)',
-          reduce: '(prefers-reduced-motion: reduce)',
-        },
-        (scope) => {
+    build = () =>
+      context.add(() => {
+        media.add(conditions, (scope) => {
           restore();
+          philosophyFit = undefined;
           if (scope.conditions?.reduce) {
             root.dataset.motion = 'reduced';
             delete root.dataset.motionVariant;
@@ -184,6 +218,7 @@ export function mountMotion(root: HTMLElement): () => void {
           if (cinema && philosophy && philosophyStage) {
             root.dataset.philosophy = 'hold';
             philosophyHold = philosophyStage.scrollHeight <= innerHeight + 1;
+            philosophyFit = philosophyHold;
             if (!philosophyHold) delete root.dataset.philosophy;
             cleanups.push(() => {
               delete root.dataset.philosophy;
@@ -380,13 +415,15 @@ export function mountMotion(root: HTMLElement): () => void {
             const lineOne = select('.ph-line-1 .ph-word');
             const lineTwo = select('.ph-line-2 .ph-word');
             const reach = wide ? 0.24 : 0.34;
+            // V2.8: the statement is set before the card arrives (its top at a quarter of the
+            // screen), so it is readable for the whole hold, not only once the card has landed.
             const assemble = gsap.timeline({
               defaults: { ease: 'none' },
               scrollTrigger: {
                 id: 'kai-philosophy-set',
                 trigger: philosophy,
                 start: 'top 82%',
-                end: philosophyHold ? 'top top' : 'top 30%',
+                end: philosophyHold ? 'top 25%' : 'top 30%',
                 scrub: wide ? 0.6 : 0.4,
                 invalidateOnRefresh: true,
               },
@@ -417,8 +454,10 @@ export function mountMotion(root: HTMLElement): () => void {
               0.75,
             );
 
-            // The manifesto is read with the scroll: each word comes up from 18% as the one
-            // before it settles, so the light moves through the sentence at reading pace.
+            // The manifesto is read with the scroll: each word comes up to full light as the one
+            // before it settles, so the light moves through the sentence at reading pace. V2.8:
+            // unread words rest at 55% (5.3:1 on espresso), so the whole manifesto is readable
+            // at every scroll position; the light is emphasis, never a gate (V2.7 rested at 18%).
             const reading = gsap.timeline({
               defaults: { ease: 'none' },
               scrollTrigger: philosophyHold
@@ -444,7 +483,7 @@ export function mountMotion(root: HTMLElement): () => void {
             lit.forEach((word, index) =>
               reading.fromTo(
                 word,
-                { opacity: 0.18 },
+                { opacity: READ_FLOOR },
                 { opacity: 1, duration: 0.06 },
                 (index / lit.length) * (span - 0.06),
               ),
@@ -1002,6 +1041,70 @@ export function mountMotion(root: HTMLElement): () => void {
                   },
                 );
             });
+            // V2.8 — one lamp, three occasions. A warm pool of light finds each occasion in
+            // turn beside its title: low and warm after dinner, smaller and paler for the quiet
+            // interval, broad and warm across the table for sharing. Then the room falls dark
+            // from below, so the ritual dissolves into the espresso of the closing shot rather
+            // than ending on an edge. Transform and opacity only; position-locked; never shown
+            // under reduced motion or without JavaScript (the static layout is unchanged).
+            const rig = first('.lamp-rig');
+            const light = first('.ritual-light');
+            const night = first('.ritual-night');
+            const rows = select('.occasion');
+            if (rig && light && night && rows.length === 3) {
+              presented('.lamp-rig', '.lamp', '.ritual-light', '.ritual-night');
+              const share = wide ? [0.3, 0.7, 0.5] : [0.38, 0.62, 0.5];
+              const at = (index: number) => () => {
+                const row = rows[index]!.getBoundingClientRect();
+                const top = ritual.getBoundingClientRect().top;
+                return {
+                  x: ritual.clientWidth * share[index]!,
+                  y: row.top - top + row.height * 0.55,
+                };
+              };
+              const pose = (index: number, scale: number) => ({
+                x: () => at(index)().x,
+                y: () => at(index)().y,
+                scale,
+              });
+              const lamp = gsap.timeline({
+                defaults: { ease: 'none', immediateRender: false },
+                scrollTrigger: {
+                  id: 'kai-ritual-lamp',
+                  trigger: '.occasions',
+                  start: 'top 78%',
+                  end: 'bottom 40%',
+                  scrub: mobile ? 0.6 : 1,
+                  invalidateOnRefresh: true,
+                },
+              });
+              lamp
+                .set(rig, pose(0, 0.82), 0)
+                // Each occasion holds the lamp while it is near the middle of the screen
+                // (about 32%, 56% and 80% of this passage); the lamp travels between them.
+                .fromTo(light, { opacity: 0 }, { opacity: 1, duration: 0.14 }, 0)
+                .to(rig, { ...pose(1, 0.62), duration: 0.16, ease: 'power2.inOut' }, 0.38)
+                .to('.lamp-warm', { opacity: 0.45, duration: 0.14 }, 0.39)
+                .to('.lamp-soft', { opacity: 1, duration: 0.14 }, 0.39)
+                .to(rig, { ...pose(2, 1.3), duration: 0.16, ease: 'power2.inOut' }, 0.62)
+                .to('.lamp-warm', { opacity: 1, duration: 0.14 }, 0.63)
+                .to('.lamp-soft', { opacity: 0.35, duration: 0.14 }, 0.63)
+                .to({}, { duration: 0.1 }, 0.9);
+              gsap
+                .timeline({
+                  defaults: { ease: 'none', immediateRender: false },
+                  scrollTrigger: {
+                    id: 'kai-ritual-night',
+                    trigger: ritual,
+                    start: 'bottom bottom',
+                    end: 'bottom 70%',
+                    scrub: mobile ? 0.6 : 1,
+                    invalidateOnRefresh: true,
+                  },
+                })
+                .fromTo(night, { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
+                .fromTo(rig, { autoAlpha: 1 }, { autoAlpha: 0.4, duration: 1 }, 0);
+            }
             sequence('kai-ritual-line', '.occasion-line', [
               {
                 selector: '.occasion-line',
@@ -1134,10 +1237,12 @@ export function mountMotion(root: HTMLElement): () => void {
             for (const cleanup of cleanups.splice(0)) cleanup();
             restore();
           };
-        },
-      );
-    });
+        });
+      });
+    build();
   } catch (error) {
+    removeEventListener('resize', refit);
+    clearTimeout(refitTimer);
     media.revert();
     context.revert();
     restore();
@@ -1153,6 +1258,8 @@ export function mountMotion(root: HTMLElement): () => void {
   return () => {
     if (disposed) return;
     disposed = true;
+    removeEventListener('resize', refit);
+    clearTimeout(refitTimer);
     media.revert();
     context.revert();
     restore();
