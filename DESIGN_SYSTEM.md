@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.9 — From Sculpture to Sensation
+
+- One shot, not four effects: in the Geometry hold (unchanged 80vh runway) the room darkens and the frame closes on the bar (now complete by 46% of the hold), then the survey: a lamp (`rgb(14 7 5 / 0.7)`) masked by a 113° linear gradient leaves a band of the photograph at full light behind a 1px copper ray (`#e8a06a` with a 3% copper glow); `--sweep` moves −20% → 120% between 18% and 58% of the hold. The angle is the cut's own diagonal, so the ray and the cut are one line.
+- Light is subtracted, never painted: the lamp only darkens; what comes up in the band is the photograph's own key light. Copper appears only as drawn lines.
+- Dark-room notes: "Eight panels." and "One emboss." in Instrument Serif, cream (`#f5e6d3`, about 13:1 on the darkened room), `clamp(1.75rem, 2.7cqi, 3.75rem)`, each under a 2.2em copper rule; a copper leader (non-scaling 1px, dot r5 in image space) is drawn to the right of the KAI emboss. They sit in a layer the size of the photograph's box, are `aria-hidden` (the chapter's own note carries the words) and exist only in the held sequence.
+- The seam: a fixed SVG line rides the diagonal edge of the cut across the whole screen (`#e8a06a` 1.25px over a 9px copper glow at 22%), fading in and out at the screen's sides; pointer-events none.
+- Phones and screens without the hold: the same lamp and ray cross the bar once (about 1.5 s) when it is 55% up the screen, then clear every inline style. Reduced motion and no JavaScript: none of it.
+
 ## KAI V2.8 — Light as storytelling; the product as an object
 
 - Canonical mould (the reference for any future asset or model): 2 × 4 square panels; each a low four-sided pyramid divided by both diagonals; in every panel one diagonal half (two adjacent triangles) is engraved with fine parallel lines running parallel to the dividing diagonal, the other half smooth and glossy; narrow V-grooves; a thin flat rim; KAI in a thin, wide geometric sans on the lower triangle of the second panel from the top in the right column. The film and the break photograph show a different, radial star mould; new assets must follow the canonical mould.
