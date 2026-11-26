@@ -2,6 +2,13 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.8 — Light as storytelling; the product as an object
+
+- Canonical mould (the reference for any future asset or model): 2 × 4 square panels; each a low four-sided pyramid divided by both diagonals; in every panel one diagonal half (two adjacent triangles) is engraved with fine parallel lines running parallel to the dividing diagonal, the other half smooth and glossy; narrow V-grooves; a thin flat rim; KAI in a thin, wide geometric sans on the lower triangle of the second panel from the top in the right column. The film and the break photograph show a different, radial star mould; new assets must follow the canonical mould.
+- Reading light, not a gate: kinetic emphasis never takes essential text below 4.5:1. The philosophy manifesto's unread words rest at 55% (5.3:1 on espresso) and the light lifts them to 100%; the statement is set before the card holds.
+- The Midnight Ritual lamp: one warm pool (radial `rgb(240 168 104 / 0.3)` → `rgb(198 124 72 / 0.12)` at 46% → transparent, `min(72vmax, 70rem)`) moves to each occasion beside its title (30%, 70%, 50% of the width; 38%, 62%, 50% on phones) and scales 0.82 → 0.62 → 1.3; for the quiet interval a paler cream pool (`rgb(245 230 211 / 0.13)`) takes over. Transform and opacity only. Nightfall: an espresso gradient over the chapter's lower 55% reaches full opacity when the chapter's foot is 70% down the screen, so the ritual dissolves into the close. Both are motion-only states; at rest the chapter is the V2.7 layout.
+- Real-time 3D, if ever approved: the bar keeps its text outside the canvas, renders on demand, never loops, never competes with the film for loading, uses the approved photograph as the fallback, and is judged against the photograph at the same framing before it ships.
+
 ## KAI V2.7 — Intertitles, kinetic type and the copper peak line
 
 - Structure: five timecoded chapters (shots) and two unnumbered intertitles (title cards between shots): Opening, 00:12 Signature, The KAI philosophy, 00:24 Geometry, 00:36 The break, 00:48 Liquid, The Midnight Ritual, 01:00 The moment. An intertitle uses the chapter mark without numerals (copper rule and label). Rhythm: cinematic opening, brand introduction, architectural precision, dramatic product discovery, fluid movement, emotional storytelling, confident conclusion.
