@@ -261,4 +261,45 @@
       transition: none;
     }
   }
+  /* The opening title sequence starts with the first paint of the page, not when scripts
+     arrive: the two words rise out of their own line once and the credits settle after them.
+     It needs no JavaScript, so a slow, blocked or failed script can never hide the name or
+     show it twice; every keyframe ends on the resting layout. */
+  @media (prefers-reduced-motion: no-preference) {
+    .title-line {
+      animation: title-rise 1s cubic-bezier(0.22, 0.8, 0.2, 1) backwards;
+    }
+    .title-caramel {
+      animation-delay: 180ms;
+    }
+    .hero-tagline,
+    .hero-description,
+    .explore {
+      animation: credit-settle 600ms cubic-bezier(0.33, 0.7, 0.3, 1) 350ms backwards;
+    }
+    .hero-description {
+      animation-delay: 390ms;
+    }
+    .explore {
+      animation-delay: 430ms;
+    }
+  }
+  @keyframes title-rise {
+    /* The window reaches past the line box, so glyphs that overhang it are never cut and
+       nothing changes when the animation lets go of the element. */
+    from {
+      clip-path: inset(-25% -5% 125% -5%);
+      transform: translateY(clamp(1.125rem, 2.5vw, 2.25rem));
+    }
+    to {
+      clip-path: inset(-25% -5% -25% -5%);
+      transform: none;
+    }
+  }
+  @keyframes credit-settle {
+    from {
+      opacity: 0.7;
+      transform: translateY(0.5rem);
+    }
+  }
 </style>

@@ -66,6 +66,20 @@
   .wordmark:hover span:last-child {
     color: var(--color-copper);
   }
+  /* Part of the opening title sequence (see StaticHero): it settles from the first paint, so
+     it never dims again when scripts arrive. */
+  @media (prefers-reduced-motion: no-preference) {
+    .wordmark,
+    nav a {
+      animation: credit-settle 600ms cubic-bezier(0.33, 0.7, 0.3, 1) 350ms backwards;
+    }
+  }
+  @keyframes credit-settle {
+    from {
+      opacity: 0.7;
+      transform: translateY(0.5rem);
+    }
+  }
   @media (max-width: 600px) {
     .site-header {
       padding-block: 1rem 0.25rem;

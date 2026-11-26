@@ -131,34 +131,8 @@ export function mountMotion(root: HTMLElement): () => void {
             }
           };
 
-          // The opening title sequence: the two words rise out of their own line, once, while
-          // the film (never targeted here) starts by itself. Nothing is hidden for long.
-          if (scrollY < 100 && performance.now() < 1200) {
-            const words = select('.hero-title .title-line').filter((node) => !seen.has(node));
-            const credits = select(
-              '.hero-tagline, .hero-description, .explore, .site-header .wordmark, .site-header nav a',
-            ).filter((node) => !seen.has(node));
-            [...words, ...credits].forEach((node) => seen.add(node));
-            if (words.length)
-              gsap.fromTo(
-                words,
-                { clipPath: 'inset(0% 0% 100% 0%)', y: mobile ? 18 : 36 },
-                {
-                  clipPath: 'inset(0% 0% -20% 0%)',
-                  y: 0,
-                  duration: 1,
-                  stagger: 0.18,
-                  ease: 'power3.out',
-                  clearProps: 'clipPath',
-                },
-              );
-            if (credits.length)
-              gsap.fromTo(
-                credits,
-                { y: mobile ? 4 : 8, opacity: 0.7 },
-                { y: 0, opacity: 1, duration: 0.6, stagger: 0.04, delay: 0.35, ease: 'power2.out' },
-              );
-          }
+          // The opening title sequence is CSS in the hero and header (V2.3): it starts with the
+          // first paint, so the name is never shown at rest, hidden at hydration and shown again.
 
           // Timecodes are editorial chapter marks, never a running clock: they stay still and
           // only the slate slides in with its chapter.
