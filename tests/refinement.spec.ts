@@ -62,11 +62,21 @@ for (const width of [768, 1000]) {
     await page.goto('./');
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-    const title = await page.locator('h1').evaluate((el) => ({
-      height: el.getBoundingClientRect().height,
-      leading: parseFloat(getComputedStyle(el).lineHeight),
-    }));
-    expect(title.height).toBeLessThan(title.leading * 2.1);
+    // Each word of the title owns one reserved row above or below the film: one line each.
+    for (const line of await page.locator('h1 .title-line').all()) {
+      const word = await line.evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        leading: parseFloat(getComputedStyle(el).lineHeight),
+      }));
+      expect(word.height).toBeLessThan(word.leading * 1.3);
+    }
+    const film = (await page.locator('.film-rectangle').boundingBox())!;
+    const [midnight, caramel] = await page.locator('h1 .title-line').all();
+    const top = (await midnight!.boundingBox())!;
+    const bottom = (await caramel!.boundingBox())!;
+    // Baselines sit on the film's edges; the words never cover the frame's interior.
+    expect(top.y + top.height * 0.75).toBeLessThan(film.y);
+    expect(bottom.y + bottom.height * 0.25).toBeGreaterThan(film.y + film.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

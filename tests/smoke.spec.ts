@@ -42,10 +42,12 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.getByRole('heading', { name: heading, exact: true }).scrollIntoViewIfNeeded();
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
+    // Film poster, five photographs and two close-ups, plus the decorative Tasting Ritual lens.
     const images = page.locator('main img');
-    await expect(images).toHaveCount(6);
+    await expect(images).toHaveCount(9);
+    await expect(page.locator('main [aria-hidden="true"] img')).toHaveCount(1);
     if (width === 320 || width === 1920) {
-      const breakImage = page.locator('#break img');
+      const breakImage = page.locator('#break .tasting-photo img');
       await breakImage.scrollIntoViewIfNeeded();
       await expect
         .poll(() => breakImage.evaluate((el) => (el as HTMLImageElement).currentSrc))
@@ -60,7 +62,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           ),
         )
         .toBe(true);
-      expect(await image.getAttribute('alt')).toBeTruthy();
+      // Only the decorative lens, whose detail the status text names, has an empty alternative.
+      if (await image.evaluate((el) => Boolean(el.closest('[aria-hidden="true"]'))))
+        expect(await image.getAttribute('alt')).toBe('');
+      else expect(await image.getAttribute('alt')).toBeTruthy();
       if (!(await image.getAttribute('class'))?.includes('poster'))
         expect(await image.getAttribute('srcset')).toContain('480w');
       expect(
@@ -111,7 +116,8 @@ test('reduced motion and no-JavaScript content', async ({ browser, baseURL }) =>
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
     }
-    await expect(page.locator('main img')).toHaveCount(6);
+    // Without JavaScript the decorative lens is never rendered.
+    await expect(page.locator('main img')).toHaveCount(8);
     await page.getByRole('link', { name: 'Liquid indulgence', exact: true }).click();
     await expect(page).toHaveURL(/#liquid$/);
     await page.getByRole('link', { name: 'Back to top' }).focus();

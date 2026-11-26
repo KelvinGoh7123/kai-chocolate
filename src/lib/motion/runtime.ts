@@ -13,9 +13,16 @@ export function mountMotion(root: HTMLElement): () => void {
   const context = gsap.context(() => {}, root);
   const media = gsap.matchMedia(root);
   const select = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+  const restoreText = new Map<HTMLElement, string>();
   const clearDiagnostics = () => {
     for (const node of diagnostics) delete node.dataset.reveal;
     diagnostics.clear();
+  };
+  // Timecodes are text, which GSAP's revert does not own: always return them to rest.
+  const restore = () => {
+    clearDiagnostics();
+    for (const [node, text] of restoreText) node.textContent = text;
+    restoreText.clear();
   };
   try {
     context.add(() => {
@@ -26,7 +33,7 @@ export function mountMotion(root: HTMLElement): () => void {
           reduce: '(prefers-reduced-motion: reduce)',
         },
         (scope) => {
-          clearDiagnostics();
+          restore();
           if (scope.conditions?.reduce) {
             root.dataset.motion = 'reduced';
             delete root.dataset.motionVariant;
@@ -130,20 +137,65 @@ export function mountMotion(root: HTMLElement): () => void {
             }
           };
 
-          // Preserve the already-readable opening and never target the film or its controls.
+          // The opening title sequence: the two words rise out of their own line, once, while
+          // the film (never targeted here) starts by itself. Nothing is hidden for long.
           if (scrollY < 100 && performance.now() < 1200) {
-            const opening = select(
-              '.hero-copy h1, .hero-tagline, .site-header .wordmark, .site-header nav a',
+            const words = select('.hero-title .title-line').filter((node) => !seen.has(node));
+            const credits = select(
+              '.hero-slate, .hero-tagline, .hero-description, .explore, .site-header .wordmark, .site-header nav a',
             ).filter((node) => !seen.has(node));
-            opening.forEach((node) => seen.add(node));
-            if (opening.length)
+            [...words, ...credits].forEach((node) => seen.add(node));
+            if (words.length)
               gsap.fromTo(
-                opening,
-                { y: mobile ? 4 : 8, opacity: 0.85 },
-                { y: 0, opacity: 1, duration: 0.55, stagger: 0.035, ease: 'power2.out' },
+                words,
+                { clipPath: 'inset(0% 0% 100% 0%)', y: mobile ? 18 : 36 },
+                {
+                  clipPath: 'inset(0% 0% -20% 0%)',
+                  y: 0,
+                  duration: 1,
+                  stagger: 0.18,
+                  ease: 'power3.out',
+                  clearProps: 'clipPath',
+                },
+              );
+            if (credits.length)
+              gsap.fromTo(
+                credits,
+                { y: mobile ? 4 : 8, opacity: 0.7 },
+                { y: 0, opacity: 1, duration: 0.6, stagger: 0.04, delay: 0.35, ease: 'power2.out' },
               );
           }
-          // Chapter folios draw in from their copper rule, once, ahead of each headline.
+
+          // Timecode slates tick on from the previous chapter's time, so the cut feels continuous.
+          const format = (seconds: number) => {
+            const whole = Math.round(seconds);
+            return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+          };
+          for (const node of select('[data-timecode]')) {
+            const to = Number(node.dataset.timecode);
+            const rest = format(to);
+            restoreText.set(node, rest);
+            if (node.getBoundingClientRect().top < innerHeight * 0.92) continue;
+            const counter = { value: Math.max(0, to - 12) };
+            const tick = gsap.to(counter, {
+              value: to,
+              duration: 0.9,
+              ease: 'power2.out',
+              paused: true,
+              onUpdate: () => {
+                node.textContent = format(counter.value);
+              },
+              onComplete: () => {
+                node.textContent = rest;
+              },
+            });
+            ScrollTrigger.create({
+              trigger: node,
+              start: 'top 92%',
+              once: true,
+              onEnter: () => tick.play(0),
+            });
+          }
           sequence('kai-chapter-mark', '.chapter-mark', [
             {
               selector: '.chapter-mark',
@@ -151,59 +203,83 @@ export function mountMotion(root: HTMLElement): () => void {
               duration: 0.6,
             },
           ]);
-          sequence('kai-signature-image', '.signature-image', [
-            {
-              selector: '.signature-image',
-              from: { y: mobile ? 14 : 28, scale: 0.975, opacity: 0.65 },
-              duration: 0.85,
-            },
-          ]);
-          sequence('kai-signature-title', '.signature-copy h2', [
-            {
-              selector: '.signature-copy h2',
-              from: { y: mobile ? 8 : 14, opacity: 0.78 },
-              duration: 0.65,
-            },
-          ]);
-          sequence('kai-signature-copy', '.signature-copy p', [
-            {
-              selector: '.signature-copy p',
-              from: { y: mobile ? 6 : 10, opacity: 0.78 },
-              duration: 0.6,
-              at: 0.1,
-            },
-          ]);
+
+          // Chapter titles wipe up from their baseline, the editorial counterpart of the opening.
+          for (const [id, selector] of [
+            ['signature', '.signature-copy h2 > span'],
+            ['geometry', '#geometry-title'],
+            ['break', '.break-copy h2'],
+            ['flow', '.liquid-copy h2'],
+            ['final', '#reveal-title'],
+          ] as const)
+            sequence(
+              `kai-${id}-title`,
+              selector,
+              [
+                {
+                  selector,
+                  from: { clipPath: 'inset(100% 0% -10% 0%)', y: mobile ? 10 : 22 },
+                  duration: 0.85,
+                },
+              ],
+              { offset: 0.12 },
+            );
+          for (const [id, selector] of [
+            ['signature', '.signature-text'],
+            ['geometry', '.geometry-copy p'],
+            ['geometry-line', '.geometry-caption'],
+            ['break', '.break-description'],
+            ['flow', '.liquid-copy p'],
+          ] as const)
+            sequence(`kai-${id}-copy`, selector, [
+              {
+                selector,
+                from: { y: mobile ? 8 : 14, opacity: 0.78 },
+                duration: 0.65,
+                at: 0.1,
+              },
+            ]);
+
+          // Wide shots open like a lens aperture; the photograph settles inside its frame.
+          for (const [id, selector, inset] of [
+            ['signature', '.signature-image', mobile ? 4 : 6],
+            ['geometry', '.geometry-image', mobile ? 3 : 5],
+            ['final', '.reveal-image', mobile ? 5 : 8],
+          ] as const)
+            sequence(
+              `kai-${id}-image`,
+              selector,
+              [
+                {
+                  selector,
+                  from: { clipPath: `inset(${inset}% ${inset}% ${inset}% ${inset}%)` },
+                  duration: id === 'final' ? 1.4 : 1,
+                  ease: 'power3.inOut',
+                },
+                {
+                  selector: `${selector} img`,
+                  from: { scale: id === 'final' ? 1.08 : 1.05 },
+                  duration: id === 'final' ? 2 : 1.4,
+                  ease: 'power2.out',
+                },
+              ],
+              { atViewportEdge: true },
+            );
+          // The close-ups cut in just after their wide shot, like a coverage insert.
           sequence(
-            'kai-geometry-image',
-            '.geometry-image',
-            mobile
-              ? []
-              : [
-                  {
-                    selector: '.geometry-image img',
-                    // This margin is entirely scenery in the existing narrow and wide crops.
-                    from: { clipPath: 'inset(0% 0% 0% 8%)' },
-                    duration: 0.5,
-                    ease: 'power2.out',
-                  },
-                ],
+            'kai-closeup',
+            '.signature-closeup, .geometry-closeup',
+            [
+              {
+                selector: '.closeup',
+                from: { clipPath: 'inset(0% 0% 0% 100%)' },
+                duration: 0.8,
+                at: 0.15,
+                ease: 'power3.inOut',
+              },
+            ],
             { atViewportEdge: true },
           );
-          sequence('kai-geometry-title', '#geometry-title', [
-            {
-              selector: '#geometry-title',
-              from: { x: mobile ? 6 : 14 },
-              duration: 0.7,
-            },
-          ]);
-          sequence('kai-geometry-copy', '.geometry-copy p', [
-            {
-              selector: '.geometry-copy p',
-              from: { y: mobile ? 5 : 8 },
-              duration: 0.65,
-              at: 0.1,
-            },
-          ]);
           sequence(
             'kai-break-image',
             '.break-image',
@@ -217,21 +293,6 @@ export function mountMotion(root: HTMLElement): () => void {
             ],
             { atViewportEdge: true },
           );
-          sequence('kai-break-title', '.break-copy h2', [
-            {
-              selector: '.break-copy h2',
-              from: { y: mobile ? 6 : 12, opacity: 0.78 },
-              duration: 0.65,
-              at: 0.1,
-            },
-          ]);
-          sequence('kai-break-copy', '.break-description', [
-            {
-              selector: '.break-description',
-              from: { y: mobile ? 8 : 14, opacity: 0.78 },
-              duration: 0.6,
-            },
-          ]);
           sequence('kai-sensory-intro', '.sensory-intro', [
             {
               selector: '.sensory-intro',
@@ -252,55 +313,21 @@ export function mountMotion(root: HTMLElement): () => void {
             ],
             { offset: mobile ? 0.07 : 0.1 },
           );
-          // Preserve the wave's gentle drift rather than adding another reveal mask.
-          for (const [index, selector] of ['.liquid-copy h2', '.liquid-copy p'].entries())
-            sequence(`kai-flow-copy-${index}`, selector, [
-              {
-                selector,
-                from: { y: (mobile ? 8 : 18) * 0.65, opacity: 0.78 },
-                duration: 0.75,
-                at: index * (mobile ? 0.035 : 0.07),
-                ease: 'power2.out',
-              },
-            ]);
-          // The closing shot settles like a camera finishing its push: the frame stays put while
-          // the photograph eases back to rest inside it, so nothing outside the frame moves.
-          sequence('kai-final-image', '.reveal-image', [
+          sequence('kai-final-identity', '.reveal-line', [
             {
-              selector: '.reveal-image',
-              from: { opacity: 0.75 },
-              duration: 0.9,
-            },
-            {
-              selector: '.reveal-image img',
-              from: { scale: mobile ? 1.03 : 1.05 },
-              duration: 1.6,
-              ease: 'power2.out',
-            },
-          ]);
-          sequence('kai-final-title', '#reveal-title', [
-            {
-              selector: '#reveal-title',
-              from: { y: mobile ? 7 : 14 },
+              selector: '.reveal-line',
+              from: { y: mobile ? 4 : 8, opacity: 0.7 },
               duration: 0.7,
-              at: 0.08,
+              at: 0.3,
             },
           ]);
-          sequence('kai-final-identity', '.reveal-copy p', [
-            {
-              selector: '.reveal-copy p',
-              from: { y: mobile ? 4 : 8 },
-              duration: 0.55,
-              at: 0.14,
-            },
-          ]);
-          // The end card's copper foil catches the light once, as the wrapper's lettering does in
-          // chapter I. Only the gradient's highlight moves; the lockup itself never shifts.
-          for (const node of select('.footer-kai')) {
+          // The end card's copper foil catches the light once, as the wrapper's lettering does.
+          // Only the gradient's highlight moves; the lockup itself never shifts.
+          for (const node of select('.reveal-kai')) {
             const sweep = gsap.fromTo(
               node,
               { '--foil-x': '96%' },
-              { '--foil-x': '55%', duration: 1.6, ease: 'power2.inOut', paused: true },
+              { '--foil-x': '55%', duration: 1.8, ease: 'power2.inOut', paused: true },
             );
             ScrollTrigger.create({
               id: 'kai-foil-sweep',
@@ -314,10 +341,10 @@ export function mountMotion(root: HTMLElement): () => void {
             gsap.fromTo(
               node,
               // A constant slight scale keeps the full-bleed frame filled while the wave drifts.
-              { y: mobile ? 6 : 18, scale: mobile ? 1.06 : 1.05 },
+              { y: mobile ? -10 : -24, scale: mobile ? 1.08 : 1.06 },
               {
-                y: mobile ? -6 : -18,
-                scale: mobile ? 1.06 : 1.05,
+                y: mobile ? 10 : 24,
+                scale: mobile ? 1.08 : 1.06,
                 ease: 'none',
                 immediateRender: false,
                 scrollTrigger: {
@@ -330,14 +357,14 @@ export function mountMotion(root: HTMLElement): () => void {
                 },
               },
             );
-          return clearDiagnostics;
+          return restore;
         },
       );
     });
   } catch (error) {
     media.revert();
     context.revert();
-    clearDiagnostics();
+    restore();
     delete root.dataset.motion;
     delete root.dataset.motionVariant;
     throw error;
@@ -350,7 +377,7 @@ export function mountMotion(root: HTMLElement): () => void {
     disposed = true;
     media.revert();
     context.revert();
-    clearDiagnostics();
+    restore();
     delete root.dataset.motion;
     delete root.dataset.motionVariant;
   };

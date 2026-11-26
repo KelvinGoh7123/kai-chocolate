@@ -11,49 +11,86 @@ test('wide Break keeps the headline above a dominant photograph and a separate n
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   const title = (await page.locator('#break h2').boundingBox())!;
-  const image = (await page.locator('#break img').boundingBox())!;
+  const image = (await page.locator('#break .tasting-photo img').boundingBox())!;
   const notes = (await page.locator('#break .sensory-notes').boundingBox())!;
+  const lens = (await page.locator('#break .tasting-lens').boundingBox())!;
   expect(title.y + title.height).toBeLessThan(image.y);
   expect(image.width).toBeGreaterThan(1440 * 0.63);
   expect(image.x + image.width).toBeLessThan(notes.x);
   expect(notes.y).toBeLessThan(image.y + image.height);
+  // The close-up lens is cut beneath the wide shot, never laid over the food.
+  expect(lens.y).toBeGreaterThanOrEqual(image.y + image.height);
 });
 
-test('cream Geometry gives the heading its own row and preserves the complete bar', async ({
-  page,
-}) => {
+test('cream Geometry pairs the whole bar with a close-up beside it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  const image = (await page.locator('#geometry img').boundingBox())!;
+  const image = (await page.locator('.geometry-image img').boundingBox())!;
   const title = (await page.locator('#geometry h2').boundingBox())!;
+  const closeup = (await page.locator('.geometry-closeup .closeup').boundingBox())!;
   const copy = (await page.locator('.geometry-copy').boundingBox())!;
   expect(image.width / image.height).toBeCloseTo(1672 / 941, 2);
   expect(image.width).toBeGreaterThan(1440 * 0.63);
   expect(title.y + title.height).toBeLessThan(image.y);
-  expect(copy.x + copy.width).toBeLessThan(image.x);
+  expect(image.x + image.width).toBeLessThan(closeup.x);
+  expect(closeup.y + closeup.height).toBeLessThan(copy.y);
+  expect(closeup.width).toBeCloseTo(closeup.height, 0);
 });
 
-test('closing frame centers the complete ensemble between tagline and signature', async ({
+test('close-ups reframe the approved photographs without distorting them', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  for (const selector of ['.signature-closeup', '.geometry-closeup', '.tasting-lens']) {
+    const plate = page.locator(selector).locator('img');
+    await plate.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => plate.evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+    const frame = await plate.evaluate((el) => {
+      const img = el as HTMLImageElement;
+      const r = img.getBoundingClientRect();
+      const view = img.parentElement!.getBoundingClientRect();
+      return {
+        ratio: r.width / r.height,
+        source: img.naturalWidth / img.naturalHeight,
+        covers:
+          r.left <= view.left + 1.5 &&
+          r.right >= view.right - 1.5 &&
+          r.top <= view.top + 1.5 &&
+          r.bottom >= view.bottom - 1.5,
+        path: new URL(img.currentSrc).pathname,
+      };
+    });
+    // Uniform scale only, and the window is always filled by the photograph itself.
+    expect(Math.abs(frame.ratio - frame.source)).toBeLessThan(0.01);
+    expect(frame.covers).toBe(true);
+    expect(frame.path).toMatch(/\/media\/images\/kai-[a-z-]+-(480|800|1200|1672)\.webp$/);
+  }
+});
+
+test('the closing shot runs full width, then the end slate centers line and lockup', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
+  const mark = (await page.locator('#reveal .chapter-mark').boundingBox())!;
   const title = (await page.locator('#reveal h2').boundingBox())!;
-  const image = (await page.locator('#reveal img').boundingBox())!;
+  const image = (await page.locator('#reveal .reveal-image img').boundingBox())!;
   const identity = (await page.locator('#reveal .reveal-copy').boundingBox())!;
   const center = (box: { x: number; width: number }) => box.x + box.width / 2;
-  expect(title.y + title.height).toBeLessThan(image.y);
-  expect(image.y + image.height).toBeLessThan(identity.y);
-  // The photograph, not the wordmark, carries the final frame: unframed, at full frame width.
-  expect(image.width).toBeGreaterThan(1440 * 0.85);
-  expect(image.width).toBeGreaterThan(identity.width * 2);
+  expect(mark.y + mark.height).toBeLessThan(image.y);
+  expect(image.y + image.height).toBeLessThan(title.y);
+  expect(title.y + title.height).toBeLessThan(identity.y);
+  // The photograph, not a mount, carries the final frame: unframed, at full screen width.
+  expect(image.x).toBeCloseTo(0, 0);
+  expect(image.width).toBeCloseTo(1440, 0);
+  expect(image.width / image.height).toBeCloseTo(1672 / 941, 2);
   await expect(page.locator('#reveal .reveal-image')).toHaveCSS('border-top-width', '0px');
-  await expect(page.locator('#reveal .reveal-mark')).toHaveCount(0);
-  for (const box of [title, image, identity]) expect(Math.abs(center(box) - 720)).toBeLessThan(2);
-  // Title card and photograph share one screen; the section stays a single closing frame.
-  expect(image.y + image.height - title.y).toBeLessThan(900);
-  expect((await page.locator('#reveal').boundingBox())!.height).toBeLessThan(1120);
+  for (const box of [mark, title, identity]) expect(Math.abs(center(box) - 720)).toBeLessThan(4);
+  // The campaign ends in the slate; the footer is a separate, quieter cocoa band.
+  await expect(page.locator('.site-footer')).toHaveCSS('background-color', 'rgb(97, 54, 33)');
+  await expect(page.locator('.site-footer .reveal-kai, .site-footer .footer-kai')).toHaveCount(0);
 });
 
 test('narrow closing shot runs edge to edge and keeps the whole product in its crop', async ({
@@ -82,25 +119,50 @@ test('narrow closing shot runs edge to edge and keeps the whole product in its c
 test('copper end card keeps the KAI Chocolate lockup as readable text', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  const kai = page.locator('.footer-kai');
+  const kai = page.locator('.reveal-kai');
   await expect(kai).toHaveText('KAI');
-  await expect(page.locator('.footer-chocolate')).toHaveText('Chocolate');
+  await expect(page.locator('.reveal-line')).toHaveText('Chocolate — Midnight Caramel');
+  await expect(page.locator('.reveal-copy')).toHaveText('KAI Chocolate — Midnight Caramel');
   await expect(kai).toHaveCSS('color', 'rgb(198, 124, 72)');
   const lockup = await page.evaluate(() => {
-    const k = document.querySelector('.footer-kai')!.getBoundingClientRect();
-    const c = document.querySelector('.footer-chocolate')!.getBoundingClientRect();
-    return { below: c.top >= k.bottom - 1, left: c.left - k.left, right: k.right - c.right };
+    const line = document.querySelector<HTMLElement>('.reveal-line')!;
+    const k = document.querySelector('.reveal-kai')!.getBoundingClientRect();
+    const c = line.getBoundingClientRect();
+    return {
+      below: c.top >= k.bottom - 1,
+      offset: c.left + c.width / 2 - (k.left + k.width / 2),
+      lines: Math.round(c.height / parseFloat(getComputedStyle(line).lineHeight)),
+    };
   });
   expect(lockup.below).toBe(true);
-  expect(Math.abs(lockup.left)).toBeLessThan(2);
-  // Trailing tracking is trimmed by different amounts, so the right edges differ by a few px.
-  expect(Math.abs(lockup.right)).toBeLessThan(10);
+  // Trailing tracking is trimmed by different amounts, so the centres differ by a few px.
+  expect(Math.abs(lockup.offset)).toBeLessThan(10);
+  expect(lockup.lines).toBe(1);
   // Reduced motion: the foil highlight rests in place and never sweeps.
   await kai.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   expect(await kai.evaluate((el) => getComputedStyle(el).getPropertyValue('--foil-x').trim())).toBe(
     '55%',
   );
+});
+
+test('wide Signature flanks the wrapper with its title and never covers the package', async ({
+  page,
+}) => {
+  for (const width of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const image = (await page.locator('.signature-image img').boundingBox())!;
+    const the = (await page.locator('#signature-title .title-the').boundingBox())!;
+    const word = (await page.locator('#signature-title .title-word').boundingBox())!;
+    // The centred wrapper spans 37–63% of the uncropped full-width source.
+    expect(the.x + the.width).toBeLessThan(image.x + image.width * 0.37);
+    expect(word.x).toBeGreaterThan(image.x + image.width * 0.63);
+    expect(Math.abs(the.y - word.y)).toBeLessThan(2);
+    expect(the.y).toBeGreaterThan(image.y);
+    expect(word.y + word.height).toBeLessThan(image.y + image.height);
+  }
 });
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
@@ -124,36 +186,62 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.evaluate((scale) => {
         document.documentElement.style.fontSize = `${scale * 100}%`;
       }, textScale);
-      for (const id of ['signature', 'geometry', 'break', 'reveal']) {
+      const shots = {
+        signature: '.signature-image img',
+        geometry: '.geometry-image img',
+        break: '.tasting-photo img',
+        reveal: '.reveal-image img',
+      };
+      for (const id of ['signature', 'geometry', 'break', 'reveal'] as const) {
         const section = page.locator('#' + id);
-        await section.locator('img').scrollIntoViewIfNeeded();
+        const photo = page.locator(shots[id]);
+        await photo.scrollIntoViewIfNeeded();
         await expect
           .poll(() =>
-            section.locator('img').evaluate((el) => {
+            photo.evaluate((el) => {
               const img = el as HTMLImageElement;
               return img.complete && img.naturalWidth > 0;
             }),
           )
           .toBe(true);
-        const image = (await section.locator('img').boundingBox())!;
-        for (const selector of ['h2', 'p']) {
-          const node = section.locator(selector);
+        const image = (await photo.boundingBox())!;
+        // Wide Signature sets its title in the dark negative space of the full-bleed shot, so
+        // there the protected area is the centred package (37–63% of the frame) alone.
+        const flanked = id === 'signature' && width >= 1024;
+        const guard = flanked
+          ? { ...image, x: image.x + image.width * 0.37, width: image.width * 0.26 }
+          : image;
+        for (const node of await section.locator('h2, p').all()) {
           await expect(node).toBeVisible();
           expect(await node.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-          const rect = (await node.boundingBox())!;
-          const overlapX =
-            Math.min(rect.x + rect.width, image.x + image.width) - Math.max(rect.x, image.x);
-          const overlapY =
-            Math.min(rect.y + rect.height, image.y + image.height) - Math.max(rect.y, image.y);
-          expect(overlapX <= 1 || overlapY <= 1).toBe(true);
+          const boxes = flanked
+            ? await node.evaluate((el) =>
+                (el.matches('h2') ? Array.from(el.children) : [el]).map((part) => {
+                  const r = part.getBoundingClientRect();
+                  return { x: r.x, y: r.y, width: r.width, height: r.height };
+                }),
+              )
+            : [(await node.boundingBox())!];
+          for (const rect of boxes) {
+            const overlapX =
+              Math.min(rect.x + rect.width, guard.x + guard.width) - Math.max(rect.x, guard.x);
+            const overlapY =
+              Math.min(rect.y + rect.height, guard.y + guard.height) - Math.max(rect.y, guard.y);
+            expect(overlapX <= 1 || overlapY <= 1).toBe(true);
+          }
         }
-        if (id === 'geometry' || id === 'reveal') {
+        // Cream is the one quiet editorial spread; the closing shot ends on espresso.
+        if (id === 'geometry') {
           await expect(section).toHaveCSS('background-color', 'rgb(245, 230, 211)');
           await expect(section.locator('h2')).toHaveCSS('color', 'rgb(22, 10, 7)');
         }
+        if (id === 'reveal') {
+          await expect(section).toHaveCSS('background-color', 'rgb(22, 10, 7)');
+          await expect(section.locator('h2')).toHaveCSS('color', 'rgb(245, 230, 211)');
+        }
         // Below 1024px the closing shot deliberately crops to the product (tested above).
         if (id === 'geometry' || (id === 'reveal' && width >= 1024)) {
-          const ratio = await section.locator('img').evaluate((el) => {
+          const ratio = await photo.evaluate((el) => {
             const img = el as HTMLImageElement;
             const rect = img.getBoundingClientRect();
             return rect.width / rect.height - img.naturalWidth / img.naturalHeight;
@@ -164,28 +252,33 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           true,
         );
       }
-      await expect(page.locator('#geometry img')).toHaveCSS('object-fit', 'contain');
-      const retainedWrapperWidth = await page.locator('#signature img').evaluate((el) => {
+      await expect(page.locator('.geometry-image img')).toHaveCSS('object-fit', 'contain');
+      const retainedWrapperWidth = await page.locator('.signature-image img').evaluate((el) => {
         const img = el as HTMLImageElement;
         const scale = Math.max(img.width / img.naturalWidth, img.height / img.naturalHeight);
         return img.width / scale / img.naturalWidth;
       });
       // The centered wrapper's silhouette spans roughly 37–63% of its source.
-      await expect(page.locator('#signature img')).toHaveCSS('object-position', '50% 50%');
+      await expect(page.locator('.signature-image img')).toHaveCSS('object-position', '50% 50%');
       expect(retainedWrapperWidth).toBeGreaterThan(0.27);
       for (const [id, image] of [
         ['signature', 'canonical-wrapper'],
         ['geometry', 'canonical-bar'],
       ]) {
-        const source = await page.locator(`#${id} img`).evaluate((el) => {
+        const source = await page.locator(`.${id}-image img`).evaluate((el) => {
           const img = el as HTMLImageElement;
           return new URL(img.currentSrc).pathname;
         });
         expect(source).toMatch(
           new RegExp(`/media/images/kai-${image}-(480|800|1200|1672)\\.webp$`),
         );
+        // The 4:5 phone crop shows the wrapper about 2.2 times wider than its frame.
         if (width <= 390) {
-          expect(source.endsWith(id === 'signature' ? '-800.webp' : '-480.webp')).toBe(true);
+          expect(
+            source.endsWith(
+              id === 'signature' ? (width === 320 ? '-800.webp' : '-1200.webp') : '-480.webp',
+            ),
+          ).toBe(true);
         }
       }
       // At the narrowest enlarged layout, keep the chapter's key word intact.
@@ -201,7 +294,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         });
         expect(wordLines).toBe(1);
       }
-      const breakCrop = await page.locator('#break img').evaluate((el) => {
+      const breakCrop = await page.locator('#break .tasting-photo img').evaluate((el) => {
         const img = el as HTMLImageElement;
         const scale = Math.max(img.width / img.naturalWidth, img.height / img.naturalHeight);
         const retained = img.width / scale / img.naturalWidth;
@@ -223,15 +316,16 @@ test('geometry discovery settles without clipping the photograph at its frame ed
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-  await page.locator('#geometry img').scrollIntoViewIfNeeded();
+  await page.locator('.geometry-image img').scrollIntoViewIfNeeded();
   await page.evaluate(() => {
     const section = document.querySelector<HTMLElement>('#geometry')!;
     const top = section.getBoundingClientRect().top + scrollY;
     scrollTo(0, top - innerHeight + (innerHeight + section.offsetHeight) * 0.25);
   });
   await expect(page.locator('.geometry-image')).toHaveAttribute('data-reveal', 'complete');
-  await expect(page.locator('#geometry img')).toHaveCSS('clip-path', 'none');
-  const clipping = await page.locator('#geometry img').evaluate((image) => {
+  await expect(page.locator('.geometry-image')).toHaveCSS('clip-path', 'none');
+  await expect(page.locator('.geometry-image img')).toHaveCSS('clip-path', 'none');
+  const clipping = await page.locator('.geometry-image img').evaluate((image) => {
     const rect = image.getBoundingClientRect();
     const clipped: string[] = [];
     for (

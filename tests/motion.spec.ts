@@ -40,7 +40,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
-        page.locator('.signature-copy h2').evaluate((el) => Number(getComputedStyle(el).opacity)),
+        page
+          .locator('#signature-title .title-word')
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
       )
       .toBe(1);
     // Native fast jumps and reversal must not replay completed text reveals or move focus.
@@ -98,10 +100,12 @@ test('motion preference changes restore static content and rebuild responsive va
   await page.locator('#signature').scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
-      page.locator('.signature-copy h2').evaluate((el) => Number(getComputedStyle(el).opacity)),
+      page
+        .locator('#signature-title .title-word')
+        .evaluate((el) => Number(getComputedStyle(el).opacity)),
     )
     .toBe(1);
-  await expect(page.locator('.signature-copy h2')).toHaveCSS(
+  await expect(page.locator('#signature-title .title-word')).toHaveCSS(
     'transform',
     'matrix(1, 0, 0, 1, 0, 0)',
   );
@@ -113,16 +117,18 @@ test('motion preference changes restore static content and rebuild responsive va
     );
     await expect
       .poll(() =>
-        page.locator('.signature-copy h2').evaluate((el) => Number(getComputedStyle(el).opacity)),
+        page
+          .locator('#signature-title .title-word')
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
       )
       .toBe(1);
     expect(
       await page
-        .locator('.signature-copy h2')
+        .locator('#signature-title .title-word')
         .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42),
     ).toBe(0);
-    await page.locator('.signature-copy h2').scrollIntoViewIfNeeded();
-    const lowestOpacity = await page.locator('.signature-copy h2').evaluate(
+    await page.locator('#signature-title .title-word').scrollIntoViewIfNeeded();
+    const lowestOpacity = await page.locator('#signature-title .title-word').evaluate(
       (el) =>
         new Promise<number>((resolve) => {
           let lowest = 1;
@@ -176,7 +182,7 @@ test('real GSAP context cleanup removes styles and remains inert on resize', asy
     const figure = fixture.querySelector('.geometry-image')!;
     scrollTo(0, scrollY + figure.getBoundingClientRect().top - innerHeight + 12);
     const animated = await new Promise<boolean>((resolve) => {
-      const photo = figure.querySelector('img')!;
+      const photo = figure as HTMLElement;
       const deadline = performance.now() + 3000;
       const sample = () => {
         if (photo.style.clipPath) resolve(true);
@@ -203,7 +209,9 @@ test('real GSAP context cleanup removes styles and remains inert on resize', asy
   await page.locator('#cleanup-fixture').scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
-      page.locator('#cleanup-fixture img').evaluate((el) => getComputedStyle(el).transform),
+      page
+        .locator('#cleanup-fixture .geometry-image img')
+        .evaluate((el) => getComputedStyle(el).transform),
     )
     .toBe('none');
   await page.locator('#cleanup-fixture').evaluate((el) => el.remove());

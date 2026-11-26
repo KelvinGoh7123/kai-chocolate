@@ -2,98 +2,129 @@
   import ProductImage from '../ProductImage.svelte';
 </script>
 
-<section id="reveal" class="reveal chapter" aria-labelledby="reveal-title">
-  <div class="reveal-layout frame">
-    <span class="chapter-mark reveal-folio"><b>V</b> The complete bar</span>
+<!-- 01:00 — The moment. The last shot of the commercial: the complete product at full screen
+     width, then the end slate on black: the line, then the copper KAI lockup. -->
+<section id="reveal" class="reveal" aria-labelledby="reveal-title">
+  <div class="reveal-head frame">
+    <span class="chapter-mark reveal-folio"
+      ><b data-timecode="60" aria-hidden="true">01:00</b><span>The moment</span></span
+    >
+  </div>
+  <figure class="reveal-image shot">
+    <ProductImage image="master" sizes="(max-width: 1023px) 135vw, 100vw" fit="cover" />
+  </figure>
+  <div class="reveal-slate frame">
     <h2 id="reveal-title">Crafted for the Moment.</h2>
-    <figure class="reveal-image">
-      <ProductImage
-        image="master"
-        sizes="(max-width: 1023px) 100vw, (max-width: 1500px) 90vw, 84rem"
-        fit="cover"
-      />
-    </figure>
-    <div class="reveal-copy">
-      <p>KAI Chocolate &#8212; Midnight Caramel</p>
-    </div>
+    <p class="reveal-copy">
+      <span class="reveal-kai">KAI</span>
+      <span class="reveal-line">Chocolate &#8212; Midnight Caramel</span>
+    </p>
   </div>
 </section>
 
 <style>
-  /* The closing shot: a title card, the complete product at full frame width, then the
-     product line. The copper KAI end card follows in the footer, so no second wordmark here. */
   .reveal {
     container-type: inline-size;
-    background: var(--color-cream);
-    color: var(--color-espresso);
-    color-scheme: light;
-    padding-block: clamp(3rem, 5vw, 4.5rem) clamp(2.5rem, 4vw, 3.75rem);
+    padding-block: clamp(3rem, 6vw, 6rem) clamp(4.5rem, 9vw, 9rem);
+    background: var(--color-espresso);
   }
-  .reveal-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
+  .reveal-head {
+    display: flex;
+    justify-content: center;
   }
   .reveal-folio {
-    flex-wrap: wrap;
     justify-content: center;
-    margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
-    color: var(--color-cocoa);
   }
-  .reveal-folio::after {
+  /* Full screen width, unframed. The source ratio is kept wherever the screen is wide. */
+  .reveal-image {
+    position: relative;
+    aspect-ratio: 1672 / 941;
+    max-height: 100svh;
+    overflow: clip;
+  }
+  .reveal-image::after {
     content: '';
-    width: clamp(2rem, 4vw, 3.5rem);
-    height: 1px;
-    background: currentColor;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-espresso), transparent 16%);
+    pointer-events: none;
+  }
+  .reveal-slate {
+    display: grid;
+    justify-items: center;
+    margin-top: clamp(1.75rem, 3.5vw, 3.5rem);
+    text-align: center;
   }
   h2 {
-    font-size: clamp(2.85rem, 1.5rem + 4.4vw, 6.75rem);
+    max-width: 14ch;
+    font-size: clamp(2.85rem, 1.25rem + 5.2vw, 8rem);
     line-height: 0.95;
-    max-width: 16ch;
     text-wrap: balance;
-  }
-  /* Unframed and as wide as the editorial frame: the product, not a mount, carries the end.
-     The full source ratio is kept wherever the frame is wide enough to show the bar large. */
-  .reveal-image {
-    /* Capped so the title card and the whole shot share one 1080px-tall screen. */
-    width: min(100%, 84rem);
-    margin-top: clamp(1.5rem, 3vw, 2.75rem);
-    aspect-ratio: 1672 / 941;
-    overflow: clip;
   }
   .reveal-copy {
     display: grid;
     justify-items: center;
+    gap: 0.6rem;
     max-width: 100%;
-    overflow-wrap: anywhere;
-    margin-top: clamp(1.25rem, 2.25vw, 2rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
     min-width: 0;
   }
-  p {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+  /* The end card borrows the wrapper's lockup: copper-foil KAI in a light, tracked sans. The
+     foil is a fixed gradient; motion only moves its highlight once (see the motion runtime). */
+  .reveal-kai {
+    font-size: min(clamp(5rem, 9vw, 10.5rem), 26vw);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    /* Balances the trailing tracking so the word sits optically centred. */
+    padding-inline-start: 0.12em;
+    color: var(--color-copper);
   }
-  @container (min-width: 60rem) {
-    h2 {
-      max-width: none;
+  /* The resting highlight sits on the K; every stop stays at least 4.6:1 on espresso. */
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .reveal-kai {
+      --foil-x: 55%;
+      background: linear-gradient(
+          100deg,
+          #b06a3c 0%,
+          var(--color-copper) 28%,
+          #f0c8a0 46%,
+          var(--color-copper) 62%,
+          #b06a3c 100%
+        )
+        var(--foil-x) 0 / 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
   }
-  /* Phones and tablets: the shot runs edge to edge and closes in on the wrapper, bar and
-     broken pieces, which would otherwise shrink to a thin strip of the wide source. */
-  /* A media query, not a container query: the crop depends on the screen, not on text size. */
+  .reveal-line {
+    max-width: 100%;
+    font-size: min(clamp(0.8rem, 0.6rem + 0.5vw, 1.1rem), 4vw);
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    padding-inline-start: 0.32em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  /* Phones and tablets: the shot closes in on the wrapper, bar and broken pieces, which would
+     otherwise shrink to a thin strip of the wide source. A media query: the crop depends on
+     the screen, not on text size. */
   @media (max-width: 63.99rem) {
     .reveal-image {
-      width: calc(100% + 2 * var(--gutter));
-      margin-inline: calc(-1 * var(--gutter));
       aspect-ratio: 1.3;
     }
   }
+  @container (min-width: 30.01rem) {
+    .reveal-line {
+      white-space: nowrap;
+    }
+  }
   @container (max-width: 30rem) {
-    p {
-      letter-spacing: 0.06em;
+    .reveal-line {
+      letter-spacing: 0.16em;
+      padding-inline-start: 0.16em;
     }
   }
 </style>

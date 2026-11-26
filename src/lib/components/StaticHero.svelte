@@ -2,90 +2,127 @@
   import CinematicVideo from './CinematicVideo.svelte';
 </script>
 
+<!-- 00:00 — Midnight. A title sequence: the two words of the name bracket the film on a
+     diagonal, as the facets on the bar do, and the film itself is never covered by type. -->
 <section id="hero" class="hero" aria-labelledby="hero-title">
-  <div class="hero-media"><CinematicVideo /></div>
-  <div class="hero-content frame">
-    <div class="hero-copy">
-      <h1 id="hero-title">Midnight<br />Caramel</h1>
-      <div class="hero-message">
-        <p class="hero-tagline">Crafted for the Moment.</p>
-        <p class="hero-description">
-          Dark chocolate, caramel<br class="desktop-break" /> and roasted almond pieces.
-        </p>
-      </div>
+  <div class="hero-stage">
+    <h1 id="hero-title" class="hero-title">
+      <span class="title-line title-midnight">Midnight</span><br /><span
+        class="title-line title-caramel">Caramel</span
+      >
+    </h1>
+    <div class="hero-top">
+      <span class="hero-slate" aria-hidden="true"><b>00:00</b> Midnight</span>
+      <p class="hero-tagline">Crafted for the Moment.</p>
     </div>
-    <a class="explore" href="#signature"
-      >Discover the details <span class="explore-line" aria-hidden="true"></span><span
-        aria-hidden="true">&#8595;</span
-      ></a
-    >
+    <div class="hero-media"><CinematicVideo /></div>
+    <div class="hero-bottom">
+      <p class="hero-description">Dark chocolate, caramel and roasted almond pieces.</p>
+      <a class="explore" href="#signature"
+        >Discover the details <span class="explore-line" aria-hidden="true"></span><span
+          aria-hidden="true">&#8595;</span
+        ></a
+      >
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
+    /* One title line: its row is reserved above and below the film. */
+    --title: clamp(3.75rem, 1rem + 7.4vw, 10.5rem);
+    --line: calc(var(--title) * 0.92);
+    --film-reserve: calc(4.75rem + 2 * var(--line) + 2.5rem);
+    --film-rect-w: 100%;
     position: relative;
-    min-height: calc(100svh - 6.25rem);
+    overflow-x: clip;
+    padding-block: 0.5rem clamp(1.5rem, 3vw, 2.5rem);
+    background: radial-gradient(70% 60% at 50% 55%, rgb(97 54 33 / 0.32), transparent 75%);
+  }
+  .hero-stage {
     display: grid;
-    isolation: isolate;
-  }
-  .hero-media {
-    position: absolute;
-    inset: 0;
-    z-index: auto;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      90deg,
-      rgb(22 10 7 / 0.88),
-      rgb(22 10 7 / 0.45) 35%,
-      transparent 60%
+    grid-template-columns: minmax(
+      0,
+      min(100%, max(36rem, calc((100svh - var(--film-reserve)) * 1.77273)))
     );
-    pointer-events: none;
+    grid-template-rows: var(--line) auto minmax(var(--line), auto);
+    justify-content: center;
+    padding-inline: var(--gutter);
   }
-  .hero-content {
-    position: relative;
+  /* The heading spans all three rows; each word owns one reserved row. Pointer events pass
+     through to the film controls, which the words never cover. */
+  .hero-title {
+    grid-area: 1 / 1 / 4 / 2;
     z-index: 2;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: var(--title);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .hero-title br {
+    display: none;
+  }
+  .title-line {
+    display: block;
+    padding-bottom: 0.06em;
+  }
+  .title-midnight {
+    align-self: flex-start;
+    margin-inline-start: -0.04em;
+  }
+  .title-caramel {
+    align-self: flex-end;
+    color: var(--color-copper);
+  }
+  .hero-top {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     justify-content: flex-end;
-    padding-block: 4rem 2.25rem;
+    gap: 0.35rem;
+    padding-bottom: 0.9rem;
+    text-align: end;
   }
-  .hero-copy {
-    max-width: 43%;
+  .hero-slate {
+    color: var(--color-copper);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
-  h1 {
-    font-size: clamp(4.5rem, 6.5vw, 7rem);
-    line-height: 0.9;
-    letter-spacing: -0.035em;
+  .hero-slate b {
+    margin-inline-end: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0;
   }
   .hero-tagline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 2.25rem;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.1vw, 2.35rem);
-    line-height: 1.1;
+    font-size: clamp(1.5rem, 1rem + 1.1vw, 2.4rem);
+    line-height: 1.05;
   }
-  /* A copper rule ties the opening line to the chapter folios that follow. */
-  .hero-tagline::before {
-    content: '';
-    flex: 0 0 auto;
-    width: clamp(2rem, 3.5vw, 3.5rem);
-    height: 1px;
-    background: var(--color-copper);
+  .hero-media {
+    grid-area: 2 / 1;
+    position: relative;
+  }
+  .hero-bottom {
+    grid-area: 3 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    max-width: 55%;
+    padding-top: 1.1rem;
   }
   .hero-description {
-    max-width: 25ch;
-    margin-top: 1rem;
-    font-size: 1.125rem;
+    max-width: 30ch;
+    font-size: 1rem;
     color: rgb(245 230 211 / 0.86);
   }
   .explore {
@@ -95,9 +132,9 @@
     gap: 0.5rem 1rem;
     align-items: center;
     min-height: 44px;
-    margin-top: 3rem;
-    font-size: 1rem;
-    letter-spacing: 0.14em;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     text-decoration: none;
   }
@@ -118,47 +155,53 @@
   .explore:hover {
     color: var(--color-copper);
   }
-  @media (max-width: 1000px) {
-    .hero {
-      display: flex;
-      flex-direction: column;
-      min-height: calc(100svh - 8rem);
+  /* Below desktop the credits follow the film, so the words above and below it own their
+     rows outright, also with enlarged text. */
+  @media (max-width: 1023px) {
+    .hero-stage {
+      grid-template-rows: var(--line) auto var(--line) auto auto auto;
     }
-    .hero::before {
-      display: none;
-    }
-    .hero-content {
+    .hero-top {
       display: contents;
     }
-    .hero-copy {
-      pointer-events: auto;
-      order: 0;
-      max-width: none;
-      padding: 2.5rem var(--gutter) 1rem;
+    .hero-slate {
+      grid-area: 4 / 1;
+      padding-top: 1.5rem;
     }
     .hero-tagline {
-      margin-top: 1.75rem;
+      grid-area: 5 / 1;
+      padding-top: 0.35rem;
+      text-align: start;
     }
-    .hero-description {
+    .hero-bottom {
+      grid-area: 6 / 1;
       max-width: none;
-      margin-top: 0.65rem;
+      padding-top: 0.6rem;
     }
-    .desktop-break {
-      display: none;
+    .hero-slate,
+    .hero-tagline {
+      justify-self: start;
     }
-    .hero-media {
-      position: relative;
-      order: 1;
-      z-index: 0;
-      margin-top: 0.75rem;
-      width: 100%;
-      aspect-ratio: 1248 / 704;
-      padding-bottom: 3.5rem;
-      box-sizing: content-box;
+  }
+  /* Phones: the film runs edge to edge between the two words. */
+  @media (max-width: 700px) {
+    .hero {
+      --title: min(23.5vw, 7rem);
+      --line: calc(var(--title) * 0.9);
+      padding-top: 0.25rem;
+    }
+    .hero-stage {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 0;
+    }
+    .hero-title,
+    .hero-slate,
+    .hero-tagline,
+    .hero-bottom {
+      padding-inline: var(--gutter);
     }
     .explore {
-      order: 2;
-      margin: 0.5rem var(--gutter) 1.25rem;
+      width: 100%;
     }
     .explore-line {
       flex: 1 1 auto;
@@ -167,26 +210,6 @@
   @media (prefers-reduced-motion: reduce) {
     .explore-line {
       transition: none;
-    }
-  }
-  @media (min-width: 701px) and (max-width: 1000px) {
-    .hero-copy {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem 2rem;
-      padding-block: 2rem 1rem;
-    }
-    h1,
-    .hero-message {
-      flex: 1 1 16rem;
-    }
-    .hero-tagline {
-      margin: 0;
-    }
-    .hero-description {
-      margin-top: 0.5rem;
-      max-width: 25ch;
     }
   }
 </style>

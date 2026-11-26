@@ -251,7 +251,8 @@
   }
   .film-rectangle {
     position: relative;
-    width: min(100%, calc((100svh - 6.25rem) * 1.77273));
+    /* The surrounding stage may size the frame; the 1248:704 ratio itself never changes. */
+    width: var(--film-rect-w, min(100%, calc((100svh - 6.25rem) * 1.77273)));
     aspect-ratio: 1248 / 704;
   }
   img,
@@ -273,21 +274,24 @@
   video.revealed {
     opacity: 1;
   }
+  /* The control rests in the frame's top-right corner, clear of the title words. */
   .playback {
     position: absolute;
-    top: 1rem;
-    right: var(--gutter);
+    top: 0.75rem;
+    right: 0.75rem;
     z-index: 3;
     padding-inline: 0.65rem;
     background: rgb(22 10 7 / 0.92);
   }
   @media (max-width: 1000px) {
     .film-rectangle {
-      width: 100%;
+      width: var(--film-rect-w, 100%);
     }
+  }
+  @media (max-width: 700px) {
     .playback {
-      top: 100%;
-      margin-top: 0.25rem;
+      top: 0.5rem;
+      right: 0.5rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
