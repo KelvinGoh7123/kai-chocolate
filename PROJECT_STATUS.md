@@ -2,6 +2,52 @@
 
 Updated: 2026-11-26 (Asia/Kuala_Lumpur).
 
+## KAI V2.2 — Immersive cinematic opening
+
+Branch `feat/kai-v2-2-immersive-cinema` starts from V2.1 at `14b152deaecaf9e83f9b7853ad0b1ee4afec4db7` (clean tree verified). The V2.1 branch is untouched as the comparison baseline; its build was kept in `artifacts/v22-review/v21-build/` and captured beside V2.2 with the same scripts, during real playback.
+
+What the browser showed in V2.1: on desktop the film still sat in a centred stage with page margins on both sides, 61–66vw wide on 16:9 laptops (817px at 1280×720, 896px at 1366×768). "Midnight" and the tagline reserved a row above the frame and "Caramel" and the CTA a row below it, so the film was height-bound.
+
+Film map first: a contact sheet and a brightness composite of the whole film (`artifacts/v22-review/filmmap/`) show the product touching every frame edge at some point (the wrapper near the top at 2–3 s, the broken bar at the left edge at 8–13 s, the splash across the full width at 15 s). The frame therefore cannot be cropped without hiding product. The only product-free zones across all 20 seconds are the top-left corner the masking overlay darkens and the overlay's solid lower band (below 88% of the height).
+
+Two concepts were built in the real page and compared with the film playing:
+
+- A, full-bleed title card (kept): the stage is the film frame itself, as wide as the first screen allows with the whole frame visible. Every word sits inside the frame on the two safe zones, sized in container units of the frame.
+- B, immersive editorial (rejected): a left editorial rail with the stacked name, tagline and CTA, and the film bleeding off the right edge. The rail takes the width the film needs: at 1440×900 the film shrank to 1037px (72vw), smaller than V2.1's 1124px, and the product read as secondary. Evidence: `compare/concepts-1440x900.png`, `compare/concepts-1366x768.png`; the B source is kept as `artifacts/v22-review/StaticHero.concept-b.svelte`.
+
+Implemented (commit `695aa757c511bd78272deeec047ae65b3e0726ec`):
+
+| Viewport  | V2.1 film         | V2.2 film         | Width gain | V2.2 scale of source | CTA on first screen |
+| --------- | ----------------- | ----------------- | ---------- | -------------------- | ------------------- |
+| 320×720   | 320×181 (100vw)   | 320×181 (100vw)   | 0%         | 0.34× of 936×528     | yes → yes           |
+| 390×844   | 390×220 (100vw)   | 390×220 (100vw)   | 0%         | 0.42×                | yes → yes           |
+| 768×1024  | 691×390 (90vw)    | 768×433 (100vw)   | +11%       | 0.82×                | yes → yes           |
+| 1024×768  | 921×520 (89.9vw)  | 1024×578 (100vw)  | +11%       | 0.82× of 1248×704    | yes → yes           |
+| 1280×720  | 817×461 (63.8vw)  | 1127×636 (88vw)   | +38%       | 0.90×                | yes → yes           |
+| 1366×768  | 896×505 (65.6vw)  | 1213×684 (88.8vw) | +35%       | 0.97×                | yes → yes           |
+| 1440×900  | 1124×634 (78.1vw) | 1440×812 (100vw)  | +28%       | 1.15×                | yes → yes           |
+| 1440×760  | 876×494 (60.8vw)  | 1198×676 (83.2vw) | +37%       | 0.96×                | yes → yes           |
+| 1920×1080 | 1407×794 (73.3vw) | 1766×996 (92vw)   | +26%       | 1.42×                | yes → yes           |
+| 1920×900  | 1088×614 (56.7vw) | 1447×816 (75.4vw) | +33%       | 1.16×                | yes → yes           |
+
+- Placement: "Midnight" and "Crafted for the Moment." sit in the darkened top-left corner; "Caramel" on the right of the solid lower band; the description and "Discover the details" on its left. Words align with the header's wordmark and navigation margin where the frame allows. The playback control keeps its corner position and stays the topmost element under the pointer (tested at 600 and 1000px heights).
+- Full product visibility during playback: checked on seeked frames at 0.5, 3, 8, 12, 15 and 17 s and the final still at 390×844, 1280×720, 1366×768, 1440×900 and 1920×1080. No word covers the product in any of them; in the final still "Midnight" ends left of the wrapper. The masking overlay is unchanged.
+- Enlarged text: the credits start at the band and run downward, so at 200% text the description and CTA extend below the film instead of rising over the product (`after/v22-hero-1440x900-text200.png`).
+- Tablets: the film runs edge to edge as on phones; the stacked title rows of V2.1 are unchanged below 1024px.
+- Navigation: unchanged clean chapter names; timecodes stay still beside chapter headings, and none sits on or beside the film.
+- Sharpness trade-off: at 1920×1080 the film is shown at 1.42× its 1248px source (V2.1: 1.13×). In the screenshots the softening is visible only on close inspection of the facets; the 1440×900 case is 1.15×.
+- Page length: at 1440×900 the page is 7,157px (8.0 screens) and at 390×844 5,477px (6.5 screens), the same as V2.1. Hiding both close-ups would save 87px (about 1%) at 1440 and adds 42px at 390 because the copy reflows; they share a row with the copy instead of adding height. The close-ups are not what makes the page long, so no chapter was cut or shortened.
+
+Objectively observable: a 26–38% wider desktop film on every audited laptop and desktop size, edge to edge at 1024×768 and 1440×900, with the CTA still on the first screen and no word over the product. Subjective: that the opening now reads as a cinematic title card rather than a video in a box. My recommendation is to keep V2.2.
+
+Evidence (ignored, local, `artifacts/v22-review/`): `compare/hero-*` V2.1 vs V2.2 with the film playing at 320×720, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1440×760, 1920×1080 and 1920×900; `compare/frame-*` for six seeked times and the final still at 390×844, 1366×768, 1440×900 and 1920×1080; `compare/concepts-*`; `compare/full-1440.png`; `after/` reduced-motion and 200%-text heroes; `recordings/` hero-to-Signature recordings for both versions at 1440×900 and 1366×768 and V2.2 at 390×844; `filmmap/`. Measurements: `before/v21-hero-motion.json`, `after/v22-hero-*.json`. Scripts: `filmmap.mjs`, `contact.mjs`, `hero.mjs`, `frames.mjs`, `rec.mjs`, `length.mjs`, `fullpage.mjs`, `sheet.py`.
+
+Reduced motion and no JavaScript: with reduced motion the poster takes the same full-bleed composition with no video request (`after/v22-hero-*-reduced.png`); the composition is CSS only, and the no-JavaScript regression still passes.
+
+Verification: Svelte/TypeScript 0 errors and 0 warnings; ESLint and Prettier passed; 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 56 asset references). The Chrome suite passed 110/110 at both bases with three workers, including playback, autoplay rejection, final frame, reduced motion and no-JavaScript. The V2.1 desktop stage tests encoded the V2.1 layout (film at most 92vw, words overhanging the frame) and were replaced by V2.2 tests at 1280×720, 1366×768, 1440×900 and 1920×1080 that check the film width, the whole frame on the first screen, every word inside its safe zone and the CTA in view. All seven originals and both canonical masters matched their hashes; `static/` and the media JSON have no diff.
+
+Not covered: Safari, Firefox, physical devices and screen readers remain Phase 4 work. Audio remains deferred.
+
 ## KAI V2.1 — Cinematic hero and editorial navigation
 
 Branch `feat/kai-v2-1-cinematic-hero` starts from V2 at `de8d6a6b0d8a66ae94586b34f8e8370703db0520` (clean tree verified). The V2 branch is untouched as the comparison baseline; its build was kept in `artifacts/v21-review/v2-build/` and captured beside V2.1 with the same scripts.

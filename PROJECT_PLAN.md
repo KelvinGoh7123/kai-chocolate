@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.2 — Immersive cinematic opening
+
+On `feat/kai-v2-2-immersive-cinema` from V2.1 `14b152d`: develop and compare a full-bleed cinematic hero and an immersive editorial hero using the existing film, rebalance "Midnight", "Caramel" and the tagline around it, keep the product fully visible during real playback, keep the CTA and video controls discoverable, keep clean navigation and still chapter timecodes, and review whether repeated close-ups make the page unnecessarily long. Keep the strongest design only if it visibly improves V2.1. No media changes, audio, dependencies, new sections, push, merge or deployment. Status: implemented and verified; the full-bleed concept was kept; awaiting user review.
+
 ## KAI V2.1 — Cinematic hero and editorial navigation
 
 On `feat/kai-v2-1-cinematic-hero` from V2 `de8d6a6`: make the existing film the desktop focal point (trial 15–25% wider), rebalance "Midnight" and "Caramel" around it, use clean chapter names in navigation with still editorial timecodes, and review mobile without enlarging its film. Keep the film files, poster, final frame, playback logic, every media byte, fonts, palette, GSAP architecture and the unrelated chapters. No audio, dependencies, new media, push, merge or deployment. Status: implemented and verified; awaiting user review.

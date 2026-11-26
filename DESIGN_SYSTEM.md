@@ -2,6 +2,13 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.2 — Full-bleed title card
+
+- Desktop hero (from 1024px): the stage is the film frame itself, `width: min(100%, (100svh − 5.25rem) × 1.77273)`, so the whole 1248:704 frame fits the first screen and runs edge to edge wherever the height allows. The stage is an inline-size container; the title is `7.4cqw`, the tagline `max(1.25rem, 2.1cqw)` and the description `max(0.9375rem, 1.05cqw)`, so the words scale with the frame.
+- Product-safe zones, mapped from the whole film (`artifacts/v22-review/filmmap/`): the product reaches every frame edge at some point, so the frame is never cropped. Words may sit only on the top-left corner the overlay darkens (top 30% of height, left 32% of width) and the solid lower band (below 88%). "Midnight" and the tagline use the corner; "Caramel" takes the right of the band, the description and CTA the left. The credits start at the band and run downward, so enlarged text extends below the film rather than over it.
+- Words share the header's editorial margin (`--inset`, clamped to 3.2–6cqw of the frame). The playback control stays in the frame's top-right corner.
+- Below 1024px the V2.1 stacked title rows remain; the film now runs edge to edge on tablets as on phones.
+
 ## KAI V2.1 — Film-led opening
 
 - Desktop hero (from 1024px): the film is the stage. "Midnight" and "Caramel" overhang its edge by 0.38 of a title line, into the dark masked top-left corner and the solid lower band, never over the product. The stage width is `min(100%, 92rem, max(40rem, (100svh − reserve) × 1.77273))`, with the reserve reduced by the overhang. The in-film signature is hidden where "Caramel" takes the lower band; the masking overlay is unchanged.
