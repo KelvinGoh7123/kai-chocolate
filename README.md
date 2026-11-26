@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+KAI V2 is on `feat/kai-v2-creative-reinvention`. The site is now cut like one commercial, "The Midnight Minute", timecoded from 00:00 (the film) to 01:00 (the final shot). "Midnight" and "Caramel" bracket the film, each product chapter pairs a wide shot with a close-up of the same photograph, the Tasting Ritual has a close-up lens that follows the selected detail, and the campaign ends on a full-width product shot and an end slate with the copper KAI lockup, above a separate cocoa footer. Media bytes and film playback are unchanged. See PROJECT_STATUS.md for evidence.
+
 Phase 3.14 is on `feat/phase-3-14-cinematic-art-direction`. The campaign now ends like a commercial. The tagline sits on a cream title card above the complete product, which is shown unframed at full width, and edge to edge on phones. The product line follows, then an espresso end card with KAI in the wrapper's copper-foil lockup. See PROJECT_STATUS.md for the evidence.
 
 Phase 3.13 is a final refinement on `feat/phase-3-13-final-creative-polish`. The copper thread now runs from the end of the opening into the Signature folio. A gentler warm light picks out the selected Tasting Ritual detail without dimming the photograph. On phones the selected-detail caption sits below the detail names, and a copper rule opens the notes. See PROJECT_STATUS.md for the evidence.

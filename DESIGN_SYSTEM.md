@@ -2,6 +2,20 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2 — The Midnight Minute
+
+The site is one commercial, cut from 00:00 to 01:00. Timecodes replace the roman-numeral folios: Instrument Serif tabular numerals in copper (cocoa on cream), a short rule, then a tracked uppercase descriptor (Anticipation, Geometry, The tasting ritual, Indulgence, The moment). Numerals are aria-hidden; descriptors are read.
+
+- Coverage: every product chapter has a wide shot and a close-up of the same approved photograph. A close-up is the WebP scaled uniformly (`--zoom`) and centred on one detail (`--fx`, `--fy`) inside a square clipped window with a 1px copper border on dark grounds. Never stretched, never a new image.
+- Type scale: hero words `clamp(3.75rem, 1rem + 7.4vw, 10.5rem)` (phones `min(23.5vw, 7rem)`), line-height 0.86, one word per reserved row. Chapter titles up to 9.5–13rem. Copper is the accent word in each title (Caramel, signature, break, to flow).
+- Grounds: espresso for immersive chapters, one cream spread (Geometry) as the quiet passage, cocoa only for the functional footer. Cream on cocoa ≈ 8:1; #f0c8a0 timecodes on cocoa ≈ 6.5:1.
+- Opening: the two words of the name bracket the film on a diagonal (top-left, bottom-right), echoing the bar's diagonally divided panels. Type never covers the film.
+- Signature: the wrapper is a monument; the title flanks it in the negative space (middle column 34% of the frame).
+- Tasting Ritual lens: the close-up follows the selection, 1.78× (whole break) at rest and 3× on a detail, 720ms ease; brightness 0.82 at rest, full when a detail is chosen.
+- Ending: full-width final shot fading into espresso, end slate with "Crafted for the Moment.", copper-foil KAI (gradient unchanged from 3.14) and the tracked product line. Tracking is balanced with leading padding rather than negative margins so nothing overflows.
+- Motion: opening words rise from their line; titles wipe up from the baseline; wide shots open like an aperture while the photo settles; close-ups cut in after; timecodes tick from the previous chapter. All once-only; reduced motion shows final states.
+- Rejected: decorative slashes, scored corners or repeated diagonal patterns (KAI Score); type over the film; a second full-bleed shot for the Signature on phones (the 4:5 crop keeps the package readable).
+
 ## Phase 3.14 — The closing shot
 
 Concept: the campaign ends like a commercial. A cream title card ("Crafted for the Moment."), the complete product as the closing shot, the product line, then a cut to the espresso end card where KAI appears in the wrapper's own copper-foil lockup.

@@ -1,6 +1,40 @@
 # Project status
 
-Updated: 2026-11-25 (Asia/Kuala_Lumpur).
+Updated: 2026-11-26 (Asia/Kuala_Lumpur).
+
+## KAI V2 — Creative reinvention
+
+Branch `feat/kai-v2-creative-reinvention` starts from Phase 3.14 at `77e9838`. The baseline was clean, and the Phase 3.14 branch is untouched as the comparison baseline. Its build was kept in `artifacts/v2-review/baseline-build/` and captured beside the V2 build with the same scripts.
+
+Phase 3.14 limitations found in the browser:
+
+1. Every chapter used the same grammar: a roman-numeral folio, a heading, a paragraph and one photograph beside or below it. The rhythm was tidy but read as a well-made product landing page rather than a directed campaign.
+2. The film sat beside a block of copy over a gradient, so the opening looked like a hero banner with a video in it.
+3. Each photograph appeared once, at one framing. The product details the brand is about (the copper lettering, the KAI emboss, the caramel bridge) were never shown close.
+4. The Tasting Ritual was strong in behaviour but visually an ordinary photograph with a list beside it.
+5. Light/dark alternation (dark, cream, dark, cocoa, cream, espresso) gave contrast but no pacing between immersive and quiet moments.
+
+Concept, "The Midnight Minute": the site is cut like one commercial, timecoded from 00:00 (the film, Midnight) to 01:00 (the final shot, the Moment). Each product chapter is covered like a film edit, with a wide shot and a close-up of the same approved photograph. Storyboard: 00:00 Midnight (title sequence around the film) → 00:12 Anticipation (the sealed wrapper as a monument, title flanking it, lettering close-up) → 00:24 Geometry (quiet cream spread, whole bar plus emboss close-up, "Before the break.") → 00:36 The break (Tasting Ritual with a moving close-up lens) → 00:48 Indulgence (title set inside the full-bleed wave) → 01:00 The moment (full-width final shot, end slate, copper KAI lockup) → cocoa footer.
+
+Implemented (commit `12fa82d0c1788213e2670d71293d56749dfa9b1c`):
+
+- Opening: "Midnight" and "Caramel" bracket the film on a diagonal, the first above its left edge and the second below its right edge in copper. Each word owns a reserved row, so no type crosses the film; the tagline and the 00:00 slate answer "Midnight", the description and cue answer "Caramel". The film frame is sized by the stage (1060px wide at 1440×900). On phones the film runs edge to edge between the two words and the credits follow. The video component's script, sources, overlay, poster, final frame and control semantics are unchanged; only its frame width variable and the control's corner position changed.
+- Navigation: header and footer links carry their chapter timecode (aria-hidden, so link names are unchanged). The header wordmark sets KAI in copper, tracked like the wrapper.
+- Signature (00:12 Anticipation): from 1024px the wrapper fills the screen width and the title is split around it, "The" left and "signature" right in the dark negative space, clear of the package (37–63% of the frame, now tested). A square close-up of the copper lettering overlaps the bottom of the shot beside the paragraph and "Still sealed.". Phones get a 4:5 crop of the package with the title above.
+- Geometry (00:24): the one cream spread. Whole bar at full ratio bleeding off the left, a square close-up of the KAI emboss with "Eight panels. One emboss." beside it, then "Before the break." as a large closing line that hands over to the dark Break.
+- Tasting Ritual (00:36): the wide photograph, dots, ring and warm light are kept. A close-up lens beneath it (the same photograph through a square window) starts on the whole break and glides to 3× on the selected detail over 720ms; the status beside it names the detail in words. The lens is decorative (aria-hidden, empty alt) and only rendered with JavaScript. Buttons, aria-pressed, status text, touch, keyboard, no-JavaScript list and the "See the complete bar" link are unchanged.
+- Liquid (00:48 Indulgence): the title and paragraph are set inside the full-bleed wave above a scrim from 1024px; below that the title reads on espresso above a tall 4:5 or 4:3 frame.
+- Final Reveal (01:00 The moment): the master photograph runs the full screen width at its source ratio (1.3:1 crop below 1024px, as before), fading into espresso. Then the end slate: "Crafted for the Moment.", the copper-foil KAI and "Chocolate — Midnight Caramel" tracked beneath. The element reads as "KAI Chocolate — Midnight Caramel". The footer is now a separate cocoa band holding only the disclosure and navigation.
+- Close-ups: a new `CloseUp.svelte` scales the existing WebP derivatives uniformly inside a clipped window. They request the same `sizes` as their wide shot, so the browser reuses one download.
+- Motion: the opening words rise from their line (1s, staggered); chapter titles wipe up from their baseline; wide shots open like an aperture (inset 5–8% to 0) while the photograph settles from 1.05–1.08; close-ups cut in just after; timecodes tick on from the previous chapter's time; the foil highlight sweeps once. All are once-only, owned by `gsap.matchMedia`, and restored by revert (timecode text included). Liquid keeps its scrubbed drift. No pins, no scroll-linked film, no loops.
+
+Objectively observable: new composition in every chapter; title type now beside the film instead of over it; three close-ups and a moving lens; full-width final shot; footer separated by colour; timecodes; aperture and wipe reveals; page heights (before → after) 320px 5032→5533, 390px 5020→5518, 768px 5929→6885, 1024px 5197→5473, 1440px 6801→7187, 1920px 7904→8748. Subjective: that the diagonal title sequence, the flanked wrapper and the end slate feel more bespoke and more cinematic than Phase 3.14. My recommendation is to keep V2: it is immediately distinguishable from 3.14 at every width and reads as one coordinated campaign. The longer page is the main cost.
+
+Evidence (ignored, local, `artifacts/v2-review/`): `compare/` holds side-by-side Phase 3.14 vs V2 full pages at all six widths, reduced-motion full pages at 1440 and 390px, and viewport shots of each chapter, the Tasting Ritual with caramel selected and the end at 1440 and 390px. `before/` and `after/` hold the raw captures, `chapters/` holds motion and reduced-motion viewport shots (V2 also at 320, 768, 1024 and 1920px), and `recordings/` holds before and after wheel-scroll recordings at 1440 and 390px. Scripts: `capture.mjs`, `shots.mjs`, `compose.py`, `overflow.mjs`, `sw.mjs`.
+
+Verification: Svelte/TypeScript reported 0 errors and 0 warnings; ESLint and Prettier passed; 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 56 references). The Chrome suite passed 105/105 at both bases with three workers. During development the browser review found real enlarged-text regressions (hero tagline colliding with "Midnight" at 768px, footer links, Geometry and Signature close-up rows, Tasting Ritual caption and liquid/signature grid minimums at 200% text); all were fixed before the final runs. Test changes follow the approved redesign: image counts (9 with the decorative lens, 8 without JavaScript), section-specific image selectors, Geometry close-up beside the bar instead of copy beside it, the closing shot full width with a dark end slate and cocoa footer, the lockup moved from footer to reveal, the hero title checked per word against the film edges, aperture clipping on the frame rather than the image, and the signature phone image now 1200w at 390px (800w at 320px). Added tests: flanked Signature title never covers the package, close-ups keep the source ratio and fill their window, Break lens sits below the photograph. All seven originals and both canonical masters matched their hashes; `static/` and media JSON have no diff.
+
+Not covered: Safari, Firefox, physical devices and screen readers remain Phase 4 work. Audio remains deferred.
 
 ## Phase 3.14 — Cinematic art direction
 
