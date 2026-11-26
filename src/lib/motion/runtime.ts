@@ -13,17 +13,11 @@ export function mountMotion(root: HTMLElement): () => void {
   const context = gsap.context(() => {}, root);
   const media = gsap.matchMedia(root);
   const select = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
-  const restoreText = new Map<HTMLElement, string>();
   const clearDiagnostics = () => {
     for (const node of diagnostics) delete node.dataset.reveal;
     diagnostics.clear();
   };
-  // Timecodes are text, which GSAP's revert does not own: always return them to rest.
-  const restore = () => {
-    clearDiagnostics();
-    for (const [node, text] of restoreText) node.textContent = text;
-    restoreText.clear();
-  };
+  const restore = clearDiagnostics;
   try {
     context.add(() => {
       media.add(
@@ -142,7 +136,7 @@ export function mountMotion(root: HTMLElement): () => void {
           if (scrollY < 100 && performance.now() < 1200) {
             const words = select('.hero-title .title-line').filter((node) => !seen.has(node));
             const credits = select(
-              '.hero-slate, .hero-tagline, .hero-description, .explore, .site-header .wordmark, .site-header nav a',
+              '.hero-tagline, .hero-description, .explore, .site-header .wordmark, .site-header nav a',
             ).filter((node) => !seen.has(node));
             [...words, ...credits].forEach((node) => seen.add(node));
             if (words.length)
@@ -166,36 +160,8 @@ export function mountMotion(root: HTMLElement): () => void {
               );
           }
 
-          // Timecode slates tick on from the previous chapter's time, so the cut feels continuous.
-          const format = (seconds: number) => {
-            const whole = Math.round(seconds);
-            return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
-          };
-          for (const node of select('[data-timecode]')) {
-            const to = Number(node.dataset.timecode);
-            const rest = format(to);
-            restoreText.set(node, rest);
-            if (node.getBoundingClientRect().top < innerHeight * 0.92) continue;
-            const counter = { value: Math.max(0, to - 12) };
-            const tick = gsap.to(counter, {
-              value: to,
-              duration: 0.9,
-              ease: 'power2.out',
-              paused: true,
-              onUpdate: () => {
-                node.textContent = format(counter.value);
-              },
-              onComplete: () => {
-                node.textContent = rest;
-              },
-            });
-            ScrollTrigger.create({
-              trigger: node,
-              start: 'top 92%',
-              once: true,
-              onEnter: () => tick.play(0),
-            });
-          }
+          // Timecodes are editorial chapter marks, never a running clock: they stay still and
+          // only the slate slides in with its chapter.
           sequence('kai-chapter-mark', '.chapter-mark', [
             {
               selector: '.chapter-mark',

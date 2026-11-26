@@ -82,3 +82,49 @@ for (const width of [768, 1000]) {
     );
   });
 }
+
+// KAI V2.1: on desktop the film is the stage; the words rest on its masked edges only.
+for (const [width, height, minWidth] of [
+  [1280, 720, 800],
+  [1440, 900, 1100],
+  [1920, 1080, 1380],
+] as const) {
+  test(`desktop film leads the opening ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const film = (await page.locator('.film-rectangle').boundingBox())!;
+    expect(film.width).toBeGreaterThanOrEqual(minWidth);
+    expect(film.width).toBeLessThanOrEqual(width * 0.92);
+    const midnight = (await page.locator('.title-midnight').boundingBox())!;
+    const caramel = (await page.locator('.title-caramel').boundingBox())!;
+    // Each word overhangs the frame by less than the masked top corner and lower band.
+    expect(midnight.y + midnight.height - film.y).toBeLessThan(film.height * 0.11);
+    expect(midnight.x + midnight.width).toBeLessThan(film.x + film.width * 0.4);
+    expect(film.y + film.height - caramel.y).toBeLessThan(film.height * 0.1);
+    expect(caramel.x).toBeGreaterThan(film.x + film.width * 0.55);
+    // The whole opening, its call to action included, fits the first screen.
+    const cta = (await page.getByRole('link', { name: /Discover the details/ }).boundingBox())!;
+    expect(cta.y + cta.height).toBeLessThanOrEqual(height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  });
+}
+
+test('chapter navigation uses clean names and timecodes stay still', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  for (const name of ['Main navigation', 'Footer navigation'])
+    expect(await page.getByRole('navigation', { name }).textContent()).not.toMatch(/\d\d:\d\d/);
+  await expect(page.locator('#hero')).not.toContainText(/\d\d:\d\d/);
+  const mark = page.locator('#signature [data-timecode]');
+  await mark.scrollIntoViewIfNeeded();
+  const seen = new Set<string>();
+  for (let i = 0; i < 8; i++) {
+    seen.add((await mark.textContent())!);
+    await page.waitForTimeout(100);
+  }
+  expect([...seen]).toEqual(['00:12']);
+});

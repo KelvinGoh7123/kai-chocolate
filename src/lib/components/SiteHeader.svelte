@@ -6,11 +6,11 @@
   <a class="wordmark" href={resolve('/')} aria-label="KAI Chocolate home"
     ><span>KAI</span><span>Chocolate</span></a
   >
-  <!-- The index reads like an edit decision list: each chapter keeps its timecode. -->
+  <!-- Clean chapter names: the timecodes stay with the chapter headings, not the index. -->
   <nav aria-label="Main navigation">
-    <a href="#signature"><span class="tc" aria-hidden="true">00:12</span>Signature</a>
-    <a href="#geometry"><span class="tc" aria-hidden="true">00:24</span>Geometry</a>
-    <a href="#break"><span class="tc" aria-hidden="true">00:36</span>The break</a>
+    <a href="#signature">Signature</a>
+    <a href="#geometry">Geometry</a>
+    <a href="#break">The break</a>
   </nav>
 </header>
 
@@ -62,12 +62,6 @@
     text-decoration: none;
     font-size: 0.9375rem;
   }
-  .tc {
-    color: var(--color-copper);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-variant-numeric: tabular-nums;
-  }
   nav a:hover,
   .wordmark:hover span:last-child {
     color: var(--color-copper);
@@ -83,11 +77,6 @@
     }
     nav a {
       gap: 0.35rem;
-    }
-  }
-  @media (max-width: 359px) {
-    .tc {
-      display: none;
     }
   }
 </style>

@@ -3,11 +3,11 @@
   <div class="footer-inner frame">
     <p>A fictional chocolate brand.<br />An independent portfolio concept.</p>
     <nav aria-label="Footer navigation">
-      <a href="#signature"><span class="tc" aria-hidden="true">00:12</span>Signature</a>
-      <a href="#geometry"><span class="tc" aria-hidden="true">00:24</span>Geometry</a>
-      <a href="#break"><span class="tc" aria-hidden="true">00:36</span>The break</a>
-      <a href="#liquid"><span class="tc" aria-hidden="true">00:48</span>Liquid indulgence</a>
-      <a href="#reveal"><span class="tc" aria-hidden="true">01:00</span>The reveal</a>
+      <a href="#signature">Signature</a>
+      <a href="#geometry">Geometry</a>
+      <a href="#break">The break</a>
+      <a href="#liquid">Liquid indulgence</a>
+      <a href="#reveal">The reveal</a>
       <a href="#page-top">Back to top ↑</a>
     </nav>
   </div>
@@ -43,11 +43,6 @@
     gap: 0.55rem;
     text-decoration: none;
     font-size: 0.9375rem;
-  }
-  .tc {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    color: #f0c8a0;
   }
   nav a:hover {
     text-decoration: underline;
