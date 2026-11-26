@@ -13,59 +13,58 @@ test('wide Break keeps the headline above a dominant photograph and a separate n
   const title = (await page.locator('#break h2').boundingBox())!;
   const image = (await page.locator('#break .tasting-photo img').boundingBox())!;
   const notes = (await page.locator('#break .sensory-notes').boundingBox())!;
-  const lens = (await page.locator('#break .tasting-lens').boundingBox())!;
+  const caption = (await page.locator('#break .tasting-caption').boundingBox())!;
   expect(title.y + title.height).toBeLessThan(image.y);
   expect(image.width).toBeGreaterThan(1440 * 0.63);
   expect(image.x + image.width).toBeLessThan(notes.x);
   expect(notes.y).toBeLessThan(image.y + image.height);
-  // The close-up lens is cut beneath the wide shot, never laid over the food.
-  expect(lens.y).toBeGreaterThanOrEqual(image.y + image.height);
+  // The caption names the detail beneath the photograph; the photograph is shown once.
+  expect(caption.y).toBeGreaterThanOrEqual(image.y + image.height);
+  await expect(page.locator('#break img')).toHaveCount(1);
 });
 
-test('cream Geometry pairs the whole bar with a close-up beside it', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('./');
-  const image = (await page.locator('.geometry-image img').boundingBox())!;
-  const title = (await page.locator('#geometry h2').boundingBox())!;
-  const closeup = (await page.locator('.geometry-closeup .closeup').boundingBox())!;
-  const copy = (await page.locator('.geometry-copy').boundingBox())!;
-  expect(image.width / image.height).toBeCloseTo(1672 / 941, 2);
-  expect(image.width).toBeGreaterThan(1440 * 0.63);
-  expect(title.y + title.height).toBeLessThan(image.y);
-  expect(image.x + image.width).toBeLessThan(closeup.x);
-  expect(closeup.y + closeup.height).toBeLessThan(copy.y);
-  expect(closeup.width).toBeCloseTo(closeup.height, 0);
-});
-
-test('close-ups reframe the approved photographs without distorting them', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('./');
-  for (const selector of ['.signature-closeup', '.geometry-closeup', '.tasting-lens']) {
-    const plate = page.locator(selector).locator('img');
-    await plate.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => plate.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
-    const frame = await plate.evaluate((el) => {
-      const img = el as HTMLImageElement;
-      const r = img.getBoundingClientRect();
-      const view = img.parentElement!.getBoundingClientRect();
-      return {
-        ratio: r.width / r.height,
-        source: img.naturalWidth / img.naturalHeight,
-        covers:
-          r.left <= view.left + 1.5 &&
-          r.right >= view.right - 1.5 &&
-          r.top <= view.top + 1.5 &&
-          r.bottom >= view.bottom - 1.5,
-        path: new URL(img.currentSrc).pathname,
-      };
-    });
-    // Uniform scale only, and the window is always filled by the photograph itself.
-    expect(Math.abs(frame.ratio - frame.source)).toBeLessThan(0.01);
-    expect(frame.covers).toBe(true);
-    expect(frame.path).toMatch(/\/media\/images\/kai-[a-z-]+-(480|800|1200|1672)\.webp$/);
+test('cream Geometry shows the whole bar large, with the copy beneath it', async ({ page }) => {
+  for (const [width, height] of [
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const image = (await page.locator('.geometry-image img').boundingBox())!;
+    const title = (await page.locator('#geometry h2').boundingBox())!;
+    const copy = (await page.locator('.geometry-copy').boundingBox())!;
+    const line = (await page.locator('.geometry-caption').boundingBox())!;
+    expect(image.width / image.height).toBeCloseTo(1672 / 941, 2);
+    // From the left edge of the screen, the whole bar within one screen and never upscaled.
+    expect(image.x).toBeLessThanOrEqual(1);
+    expect(image.width).toBeGreaterThan(width * 0.85);
+    expect(image.width).toBeLessThanOrEqual(1672.5);
+    expect(image.height).toBeLessThan(height);
+    expect(title.y + title.height).toBeLessThan(image.y);
+    expect(copy.y).toBeGreaterThan(image.y + image.height);
+    expect(line.y).toBeGreaterThan(image.y + image.height);
+    expect(copy.x + copy.width).toBeLessThan(line.x);
+    await expect(page.locator('#geometry img')).toHaveCount(1);
   }
+});
+
+test('wide Signature sets its copy beneath the wrapper, between the words of the title', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await page.evaluate(() => document.fonts.ready);
+  const image = (await page.locator('.signature-image img').boundingBox())!;
+  const the = (await page.locator('.title-the').boundingBox())!;
+  const word = (await page.locator('.title-word').boundingBox())!;
+  const text = (await page.locator('.signature-text').boundingBox())!;
+  expect(text.y).toBeGreaterThanOrEqual(image.y + image.height);
+  // The plaque starts where the column of "The" ends and stops before "signature".
+  expect(text.x).toBeGreaterThanOrEqual(the.x + the.width - 1);
+  expect(text.x + text.width).toBeLessThanOrEqual(word.x + 1);
+  await expect(page.locator('#signature img')).toHaveCount(1);
 });
 
 test('the closing shot runs full width, then the end slate centers line and lockup', async ({

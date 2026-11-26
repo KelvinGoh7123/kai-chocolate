@@ -1,7 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { resolve } from '$app/paths';
-  import { imageAttributes } from '../../media/manifest';
   import ProductImage from '../ProductImage.svelte';
 
   // Each photographed detail pairs with one approved, imagined sensory note.
@@ -51,13 +49,12 @@
   }
 
   const pad = (index: number) => String(index + 1).padStart(2, '0');
-  // The photograph and its moving close-up share one request size, so they share one download.
   const sizes = '(max-width: 1023px) 100vw, 68vw';
-  const lensImage = imageAttributes('break', resolve('/').replace(/\/$/, ''));
 </script>
 
-<!-- 00:36 — The break. A wide shot of the broken bar and a close-up lens that travels
-     between the three photographed details; the controls sit beside, never over, the food. -->
+<!-- 00:36 — The break. A wide shot of the broken bar; a ring and a warm light find each
+     photographed detail in the photograph itself, and the caption beneath names it. The
+     controls sit beside, never over, the food. -->
 <section id="break" class="perfect-break" aria-labelledby="break-title">
   <div class="break-layout frame">
     <div class="break-copy">
@@ -99,20 +96,7 @@
           </div>
         {/if}
       </div>
-      <figcaption class="tasting-caption" class:lensed={enhanced}>
-        {#if enhanced}
-          <!-- Decorative: the status beside it names the detail in words. -->
-          <div
-            class="tasting-lens closeup"
-            class:active={selected !== null}
-            style:--fx={(selected ? selected.x : 50) + '%'}
-            style:--fy={(selected ? selected.y : 50) + '%'}
-            style:--zoom={selected ? 3 : 1.78}
-            aria-hidden="true"
-          >
-            <img {...lensImage} alt="" {sizes} loading="lazy" decoding="async" />
-          </div>
-        {/if}
+      <figcaption class="tasting-caption">
         <span class="tasting-folio" aria-hidden="true">
           {#if selected}{pad(selectedIndex!)}<small>/03</small>{:else}&#8212;{/if}
         </span>
@@ -124,7 +108,11 @@
               <span class="tasting-detail">{selected.detail}</span>
             {/key}
           {:else if enhanced}
-            <span class="tasting-detail">Select a detail to trace the break.</span>
+            <!-- The prompt takes the same label-and-line shape as a selected detail, so the
+                 reserved caption reads as one caption in every state. -->
+            <strong class="tasting-name">Three details</strong>
+            <span class="visually-hidden">·</span>
+            <span class="tasting-detail">Select one to trace the break.</span>
           {:else}
             <span class="tasting-detail">Dark chocolate, golden caramel and roasted almonds.</span>
           {/if}
@@ -355,30 +343,6 @@
       opacity: 0.35;
       transform: translateY(0.45rem);
     }
-  }
-
-  /* The close-up lens: the same photograph, cut tighter, gliding to the selected detail. */
-  .tasting-caption.lensed {
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .tasting-caption.lensed .tasting-status {
-    flex: 1 1 10rem;
-  }
-  .tasting-lens {
-    flex: 0 0 auto;
-    width: min(clamp(6.5rem, 2rem + 14cqi, 16rem), 34cqi);
-    border: 1px solid rgb(198 124 72 / 0.5);
-  }
-  .tasting-lens img {
-    transition:
-      width 720ms cubic-bezier(0.22, 0.8, 0.2, 1),
-      transform 720ms cubic-bezier(0.22, 0.8, 0.2, 1),
-      filter 480ms ease-out;
-    filter: brightness(0.82);
-  }
-  .tasting-lens.active img {
-    filter: none;
   }
 
   /* The index of details: the selection controls live beside, never over, the food. */
@@ -627,9 +591,6 @@
     button.note-trigger::after,
     .tasting-finale,
     .tasting-finale span {
-      transition: none;
-    }
-    .tasting-lens img {
       transition: none;
     }
     .tasting-name,

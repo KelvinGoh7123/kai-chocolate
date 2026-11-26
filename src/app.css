@@ -153,24 +153,6 @@ main {
   height: 1px;
   background: currentColor;
 }
-/* Close-up plate: a second, tighter framing of an approved photograph, never a new image.
-   The source keeps its ratio; only the window and the point it centres on change. */
-.closeup {
-  position: relative;
-  overflow: clip;
-  aspect-ratio: 1;
-  background: var(--color-espresso);
-}
-.closeup img {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  width: calc(var(--zoom, 3) * 100%);
-  max-width: none;
-  height: auto;
-  aspect-ratio: 1672 / 941;
-  transform: translate(calc(-1 * var(--fx, 50%)), calc(-1 * var(--fy, 50%)));
-}
 .visually-hidden {
   position: absolute;
   width: 1px;

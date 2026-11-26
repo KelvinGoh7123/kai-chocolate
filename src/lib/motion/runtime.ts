@@ -205,21 +205,6 @@ export function mountMotion(root: HTMLElement): () => void {
               ],
               { atViewportEdge: true },
             );
-          // The close-ups cut in just after their wide shot, like a coverage insert.
-          sequence(
-            'kai-closeup',
-            '.signature-closeup, .geometry-closeup',
-            [
-              {
-                selector: '.closeup',
-                from: { clipPath: 'inset(0% 0% 0% 100%)' },
-                duration: 0.8,
-                at: 0.15,
-                ease: 'power3.inOut',
-              },
-            ],
-            { atViewportEdge: true },
-          );
           sequence(
             'kai-break-image',
             '.break-image',

@@ -1,8 +1,6 @@
 <script lang="ts">
-  import CloseUp from '../CloseUp.svelte';
   import ProductImage from '../ProductImage.svelte';
 
-  // The wide shot and its close-up draw from one request size, so both use one download.
   const sizes = '(max-width: 700px) 230vw, (max-width: 1023px) 150vw, 100vw';
 </script>
 
@@ -22,21 +20,12 @@
       <ProductImage image="canonicalWrapper" {sizes} fit="cover" />
     </figure>
   </div>
+  <!-- The copy stands beneath the wrapper like a plaque beneath a monument. -->
   <div class="signature-detail frame">
-    <figure class="signature-closeup">
-      <CloseUp
-        image="canonicalWrapper"
-        alt="Close-up of the wrapper: copper KAI lettering above the words Midnight Caramel."
-        x={50}
-        y={28}
-        zoom={3.3}
-        {sizes}
-      />
-    </figure>
     <div class="signature-text">
       <p>
-        Midnight Caramel begins in shadow. Copper lettering catches the light against espresso
-        tones, offering a first glimpse of the contrast within.
+        Midnight Caramel begins in shadow. Copper lettering catches the light against espresso, a
+        first hint of the contrast inside.
       </p>
       <span class="signature-note">Still sealed.</span>
     </div>
@@ -68,14 +57,7 @@
     overflow: clip;
   }
   .signature-detail {
-    display: grid;
-    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 3rem);
-    align-items: end;
     margin-top: clamp(1.5rem, 3vw, 3rem);
-  }
-  .signature-closeup {
-    border: 1px solid rgb(198 124 72 / 0.45);
   }
   .signature-text p {
     max-width: 34ch;
@@ -88,15 +70,6 @@
     font-family: var(--font-display);
     font-size: clamp(1.5rem, 1.1rem + 1vw, 2.25rem);
     line-height: 1;
-  }
-  /* Enlarged text on a phone: the close-up and the copy stack. */
-  @container (max-width: 15rem) {
-    .signature-detail {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .signature-closeup {
-      width: min(100%, 12rem);
-    }
   }
   @media (max-width: 700px) {
     .signature-copy {
@@ -170,16 +143,13 @@
       grid-column: 3;
       justify-self: start;
     }
+    /* The plaque shares the stage's columns: it stands under the wrapper, between the two
+       words of the title. */
     .signature-detail {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
-      align-items: center;
-    }
-    .signature-closeup {
-      grid-column: 1;
-      width: min(100%, 24rem);
-      margin-top: calc(-1 * clamp(5rem, 9vw, 9rem));
-      position: relative;
-      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34% minmax(0, 1fr);
+      width: 100%;
+      max-width: none;
     }
     .signature-text {
       grid-column: 2;

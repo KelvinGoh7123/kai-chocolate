@@ -53,7 +53,7 @@ test('a touch visitor can inspect and clear an almond detail without hover', asy
     expect(target.height).toBeGreaterThanOrEqual(44);
     await almond.tap();
     await expect(almond).toHaveAttribute('aria-pressed', 'false');
-    await expect(status).toHaveText('Select a detail to trace the break.');
+    await expect(status).toHaveText('Three details · Select one to trace the break.');
   } finally {
     await context.close();
   }
@@ -170,4 +170,30 @@ test('sensory notes restore static presentation through motion preference change
     await expect(note).toHaveCSS('transform', 'none');
   }
   await expect(page.getByRole('list', { name: 'Sensory notes' })).toBeVisible();
+});
+
+test('the tasting caption keeps one height from the prompt through every detail', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('#break');
+    const caption = section.locator('.tasting-caption');
+    await expect(section.getByRole('status')).toHaveText(
+      'Three details · Select one to trace the break.',
+    );
+    const heights = [(await caption.boundingBox())!.height];
+    for (const name of [
+      'Dark chocolate shell',
+      'Golden caramel filling',
+      'Roasted almond texture',
+    ]) {
+      await section.getByRole('button', { name }).click();
+      heights.push((await caption.boundingBox())!.height);
+    }
+    for (const height of heights) expect(Math.abs(height - heights[0]!)).toBeLessThan(1);
+  }
 });

@@ -161,8 +161,10 @@ test('optional motion download failure preserves static navigation and video', a
   await page.getByRole('button', { name: 'Pause film' }).click();
   await page.getByRole('link', { name: 'Geometry', exact: true }).first().click();
   await expect(page).toHaveURL(/#geometry$/);
+  // The opening credits settle from 70% opacity in CSS during the first second (V2.3), so a
+  // fast run can read them mid-sequence; what matters is that nothing stays faded.
   for (const el of await page.locator('h1,h2,main p').all())
-    expect(await el.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    await expect.poll(() => el.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
 test('real GSAP context cleanup removes styles and remains inert on resize', async ({
