@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.4 — One photograph, one relationship
+
+- Each approved photograph appears once. The V2 close-ups were crops, not magnifications (Signature 0.48–0.92× its wide shot; Geometry 0.95–0.96× on desktop and 1.28–1.35× on phones; the Tasting Ritual lens 0.32–0.57× idle and 0.54–0.96× with a detail selected), so they repeated the image beside them. They are removed; this supersedes the V2 "coverage" rule below. A true detail view needs a macro photograph (new media, separate approval).
+- Signature: the copy stands beneath the wrapper as a plaque. From 1024px it shares the stage's three columns (1fr · 34% · 1fr), so it sits under the package, between "The" and "signature"; below that it follows the 4:5 or 4:3 crop at full width.
+- Geometry: the whole bar is the spread. From a 60rem container it runs from the screen's left edge, past the content width, to the frame's right margin, capped at one screen's height minus 6rem and at its 1672px source width; its ratio stays 1672:941. "Eight panels. One emboss." becomes the label of the copy beneath it, and "Before the break." closes the same row on the right.
+- Tasting Ritual: the photograph carries the selection (ring, warm light, tag); the caption beneath names it. The prompt takes the same label-and-line shape as a selected detail ("Three details" over "Select one to trace the break."), so the reserved caption reads as one caption in every state and keeps one height (tested at 320, 390, 768 and 1440px).
+- Copy: Signature ends on "a first hint of the contrast inside" instead of "offering a first glimpse of the contrast within"; Geometry drops "before the first snap breaks the stillness", which the closing line "Before the break." already says.
+
 ## KAI V2.3 — Opening title sequence from first paint
 
 - The opening entrance is CSS keyframes in `StaticHero` and `SiteHeader`, not GSAP: "Midnight" then "Caramel" (180 ms later) rise 1 s out of a clip window that reaches past the line box; the tagline, description, CTA, wordmark and navigation settle from 70% opacity and 0.5rem over 600 ms after 350 ms. Fill mode is `backwards`, so nothing stays clipped or offset once it ends.

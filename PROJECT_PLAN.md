@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.4 — Editorial refinement
+
+On `feat/kai-v2-4-editorial-refinement` from V2.3 `c4d51ef`: review whether the Signature and Geometry close-ups and the Tasting Ritual lens improve the story or repeat the photograph above them; prototype editorial compositions that make the main product photograph prominent and relate type to it, compare them with V2.3 at 320, 390, 768, 1024, 1440 and 1920px, and keep only changes that are visibly stronger; refine visible copy only where it repeats itself or restates the image. No hero, film, playback, media, dependency, audio, section, push, merge or deployment changes. Status: implemented and verified (close-ups and lens removed, Signature plaque, larger Geometry bar, two-line Tasting Ritual prompt, two copy refinements); awaiting user review.
+
 ## KAI V2.3 — Creative finishing
 
 On `feat/kai-v2-3-creative-finishing` from V2.2 `3287215`: review the rendered site from the first film frame to the footer at 320–1920px, resting and animated, on mouse, keyboard and touch; name at most three remaining weaknesses with evidence, separating defects from preferences; prototype the strongest one or two against V2.2 in the real page and keep only a clear improvement. No media, film, playback, dependency, audio, section, push, merge or deployment changes. Status: implemented and verified (opening title sequence from first paint); the close-up reframe was rejected; awaiting user review.

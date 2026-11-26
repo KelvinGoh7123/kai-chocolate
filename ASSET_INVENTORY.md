@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.4 media status
+
+No media was added, re-encoded, cropped, renamed or edited. The two close-ups and the Tasting Ritual lens, which were CSS crops of the wrapper, bar and break WebP sets, are removed, so each approved photograph now appears once. The Geometry bar is shown larger from 1024px (at most its 1672px source width, so never upscaled) and still at its full source ratio; its `sizes` hint changed from 75vw to 96vw on wide screens, which selects from the same approved WebP set. The film, poster, final frame, playback logic and masking overlay are unchanged. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.
+
 ## KAI V2.3 media status
 
 No media was added, re-encoded, cropped, renamed or edited, and no close-up framing changed (a re-aimed Signature close-up was prototyped in the browser only and rejected). The film, poster, final frame, playback logic and masking overlay are unchanged. After the phase all seven originals matched the audit and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`. `static/` and the media JSON have no diff.

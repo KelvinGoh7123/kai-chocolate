@@ -2,6 +2,45 @@
 
 Updated: 2026-11-26 (Asia/Kuala_Lumpur).
 
+## KAI V2.4 — Editorial refinement
+
+Branch `feat/kai-v2-4-editorial-refinement` starts from V2.3 at `c4d51efa62d9f259ae27e33905e6393d7546bf8a` (clean tree verified). The V2.3 branch is untouched as the comparison baseline; its build was kept in `artifacts/v24-review/v23-build/` and captured beside V2.4 with the same scripts.
+
+How it was reviewed: Signature, Geometry and the Tasting Ritual were captured from both builds at 320, 390, 768, 1024, 1440 and 1920px (section and viewport frames at rest, and the Tasting Ritual in its default, hover, focus and three selected states, `capture.mjs`), then composed side by side (`compare/*.jpg`, `pair.py`). Both builds were also browsed with the mouse wheel from the first film frame to the footer at 1440×900 and 390×844, saving a frame mid-entrance and at rest after each step (`walk/`), and V2.4 was recorded (`recordings/`). How large the V2.3 lens shows the photograph was measured from layout (`lens.mjs`, `before/v23-lens-magnification.txt`).
+
+Strengths retained: the full-bleed film title card, the Midnight Minute timecodes, the flanked Signature wrapper, the cream Geometry spread as the quiet passage, the Tasting Ritual's ring, warm light, index and announcements, the full-bleed liquid and the Final Reveal with its copper lockup. None of these changed.
+
+Weaknesses, all confirmed in the captures:
+
+1. Repeated imagery. Each close-up is a crop of the photograph beside it, never a magnification. Signature shows the wrapper at 0.48–0.92× its wide shot, directly beneath the same lettering; Geometry at 0.95–0.96× on desktop, right beside the bar, and 1.28–1.35× on phones (V2.3 measurements). The Tasting Ritual lens shows the photograph above it at 0.32–0.57× while idle (dimmed) and 0.54–0.96× with a detail selected, so even a selected detail is smaller than in the photograph the ring already marks.
+2. Weak type–photo relationship. On desktop the Signature copy sat beside the thumbnail at the left, away from the wrapper and the title; the Geometry copy floated at the bottom of a narrow column under the close-up, with an empty band between them.
+3. Copy that restates itself. Geometry said "before the first snap breaks the stillness" directly above the closing line "Before the break."; Signature ended on a generic "offering a first glimpse of the contrast within".
+
+Accepted (commit `540d460067b3c1fb6cf726dc5052a5ccf1f50ae3`):
+
+- Signature: the close-up is removed and the copy stands beneath the wrapper like a plaque. From 1024px it shares the stage's columns, so it sits under the package between "The" and "signature"; on phones and tablets it follows the photograph at full width instead of beside a 104–131px thumbnail.
+- Geometry: the close-up is removed and the whole bar is the spread. From a 60rem container it runs from the screen's left edge to the frame's right margin at its full source ratio, capped at one screen's height minus 6rem and at its 1672px source width (so never upscaled): 719→973px wide at 1024, 1014→1368px at 1440, 1266→1672px at 1920 (+32–35%); at 1920 it now reaches the screen edge instead of stopping 64px short. "Eight panels. One emboss." labels the copy beneath it and "Before the break." closes the same row. Phones and tablets keep the same full-width shot without the close-up.
+- Tasting Ritual: the lens is removed. The selection already lives in the photograph (ring, warm light, numbered tag) and the caption beneath names it. The prompt now has the same label-and-line shape as a selected detail ("Three details" over "Select one to trace the break."), so on phones the reserved caption no longer leaves an empty band in the default state, and its height is identical in all four states (new test at 320, 390, 768 and 1440px). The three details, buttons, `aria-pressed`, the status announcements, touch, keyboard, reduced motion and the no-JavaScript list are unchanged.
+- Copy: Signature now reads "Copper lettering catches the light against espresso, a first hint of the contrast inside."; Geometry reads "Light traces the ridges; shadow settles into the facets of a surface still whole." No product facts were added.
+- The unused `CloseUp` component, its `.closeup` styles and the close-up entrance in the motion runtime are removed. Every other entrance is unchanged.
+
+Measured (V2.3 → V2.4): images on the page 9 → 6 with JavaScript and 8 → 6 without. Page height 320px 5492→5157, 390px 5477→5224, 768px 6813→6330, 1024px 5335→5340, 1440px 7157→7072, 1920px 8732→8649. At 1440: Signature 1324→1207, Geometry 1163→1342, Break 1252→1104. No horizontal overflow at any width (`after/measure.json`).
+
+Rejected or not pursued:
+
+- Keeping the Geometry close-up on phones only. It is the one close-up larger than its wide shot (1.3×) and makes the KAI emboss easier to read at 390px, but it still repeats four of the eight panels shown just above it, and the emboss is visible in the wide shot. Removing it is the trade-off of this phase; a real detail view needs a macro photograph (new media, separate approval).
+- A tighter phone crop of the bar to enlarge it: the bar spans about 24–77% of the frame width, so a square crop would leave about 1% margin, and Geometry has shown the full source frame since Phase 3.9B. Considered, not built.
+- A larger selected-detail lens: to magnify at 3× it would have to be wider than half the photograph, a second large image beside the first. Not built.
+- Re-aiming the Signature close-up (rejected in V2.3) was not repeated.
+
+Objectively observable: each photograph is shown once; the desktop bar is 32–35% wider and seen whole within one screen; the Signature copy sits under the wrapper; the phone caption keeps one height without an empty band; the page is shorter at every audited width except 1024px (+5px). Subjective: that the plaque and the larger bar read as more deliberate and more editorial than the inserts. My recommendation is to keep V2.4 and move to release preparation.
+
+Evidence (ignored, local, `artifacts/v24-review/`): `before/` and `after/` raw captures and `measure.json`; `compare/` side-by-side V2.3 | V2.4 for each section, viewport and Tasting Ritual state at six widths; `walk/` wheel-scroll frames for both builds at 1440×900 and 390×844; `recordings/` V2.4 walks. Scripts: `capture.mjs`, `pair.py`, `lens.mjs`, `walk.mjs`.
+
+Verification: Svelte/TypeScript 0 errors and 0 warnings; ESLint and Prettier passed; 51 Vitest tests passed. Root and `/kai-chocolate` builds passed static verification (55 files, 46 asset references; V2.3 had 56 because the close-ups added references). The Chrome suite passed 114/114 at both bases with three workers, including playback, autoplay rejection, final frame, reduced motion and no-JavaScript. Test changes follow the approved removal: image counts 9/8 → 6/6 with no decorative image; the Break test checks the caption beneath the photograph instead of the lens; the Geometry close-up test became a test that the bar starts at the screen edge, fills at least 85% of the width, is never wider than its source and fits one screen at 1024, 1440 and 1920px; the close-up ratio test became a Signature plaque test; the default status text is "Three details · Select one to trace the break."; and a caption-height test was added. In the first full runs the motion-download-failure test read a hero credit at 0.7 opacity at both bases: it checks opacity immediately after navigating, inside the V2.3 CSS opening sequence (credits settle from 70% over 350–950 ms). It passed 6/6 alone; it now waits for each element to settle to 1, which still fails if anything stays faded. All seven originals and both canonical masters matched their hashes; `static/` and the media JSON have no diff.
+
+Not covered: Safari, Firefox, physical touch devices and screen readers remain Phase 4 work; touch was exercised through Chrome at phone widths and the existing tap regression. Audio remains deferred.
+
 ## KAI V2.3 — Creative finishing
 
 Branch `feat/kai-v2-3-creative-finishing` starts from V2.2 at `328721507260a0795def73e3244405a37ed5adae` (clean tree verified). The V2.2 branch is untouched as the comparison baseline; its build was kept in `artifacts/v23-review/v22-build/` and captured beside V2.3 with the same scripts.
