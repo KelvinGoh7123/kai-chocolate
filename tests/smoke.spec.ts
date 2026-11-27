@@ -43,13 +43,14 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.getByRole('heading', { name: heading, exact: true }).scrollIntoViewIfNeeded();
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
-    // Film poster and eight photographs, each shown once as content (V2.10). The phone frames
-    // of the contrast photograph and the tasting lens are decorative copies (alt="") of the
-    // same files, always inside aria-hidden figures.
+    // Film poster and eight photographs, each shown once as content (V2.10). The tasting lens
+    // and the macro's second half for the snap (V2.11) are decorative copies (alt="") of the
+    // same files, always inside aria-hidden figures. (V2.11 removed the three phone frames of
+    // the contrast photograph: phones pan one frame instead.)
     const images = page.locator('main img:not([alt=""])');
     await expect(images).toHaveCount(9);
     await expect(page.locator('main [aria-hidden="true"] img:not([alt=""])')).toHaveCount(0);
-    await expect(page.locator('main img[alt=""]')).toHaveCount(4);
+    await expect(page.locator('main img[alt=""]')).toHaveCount(2);
     await expect(page.locator('main img[alt=""]:not([aria-hidden="true"] img)')).toHaveCount(0);
     if (width === 320 || width === 1920) {
       const breakImage = page.locator('#break .tasting-photo > img');

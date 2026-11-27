@@ -27,10 +27,11 @@ const sectionAt = (page: Page, x: number, y: number) =>
     [Math.round(x), Math.round(y)],
   );
 
-// V2.10: the held runway is 170vh. `share` is a moment of the held part of the passage (0 to 1);
-// this returns where the top of the break chapter sits at that moment (scroll padding 24px).
+// V2.11: the held runway is 110vh (V2.10: 170vh). `share` is a moment of the held part of the
+// passage (0 to 1); this returns where the top of the break chapter sits at that moment (scroll
+// padding 24px).
 const heldAt = (height: number, share: number) => {
-  const runway = height * 1.7;
+  const runway = height * 1.1;
   const r = runway / (runway + height - 24);
   return height + runway - share * r * (runway + height - 24);
 };
@@ -74,29 +75,38 @@ for (const [width, height] of [
         .locator('.geometry-score')
         .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a),
     ).toBe(1);
-    // The cut is under way: the broken bar has entered as a full-width stage behind a diagonal
-    // wipe that has not yet crossed the screen. The stage is never a pointer target.
+    // The cut is under way: the broken bar has entered as a full-width stage, seen only in the
+    // gap where the macro has parted (V2.11; V2.10 used a diagonal wipe). The stage is never
+    // a pointer target.
     const cutting = await photoRect(page);
     expect(cutting.width).toBeGreaterThan(width * 0.95);
     expect(
       await page
         .locator('.break-image .tasting-photo')
         .evaluate((el) => getComputedStyle(el).clipPath),
-    ).toMatch(/^polygon\(/);
+    ).toMatch(/^path\("?evenodd/);
     await expect(page.locator('.break-image .tasting-photo')).toHaveCSS('pointer-events', 'none');
     expect(await sectionAt(page, width * 0.05, height * 0.3)).toBe('geometry');
 
-    // The climax: the broken bar fills the screen's width, centred, while its chapter is
-    // still rising beneath it. The intact bar has left.
+    // The climax: the broken bar fills the screen, centred, while its chapter is still rising
+    // beneath it and the halves of the macro are leaving the screen (V2.11: the parting runs
+    // into the first rise of the chapter). The intact bar has left.
     await placeBreak(page, height * 0.9);
     await frame(page);
     const stage = await photoRect(page);
     const viewport = await page.evaluate(() => [innerWidth, innerHeight]);
     expect(stage.width).toBeGreaterThan(viewport[0]! * 0.95);
     expect(Math.abs(stage.y + stage.height / 2 - viewport[1]! / 2)).toBeLessThanOrEqual(2);
-    await expect(page.locator('.break-image .tasting-photo')).toHaveCSS('clip-path', /^polygon\(/);
-    await expect(page.locator('.geometry-image')).toHaveCSS('opacity', '0');
-    await expect(page.locator('.geometry-detail-frame')).toHaveCSS('opacity', '0');
+    await expect(page.locator('.break-image .tasting-photo')).toHaveCSS(
+      'clip-path',
+      /^path\("?evenodd/,
+    );
+    // The intact bar has left: its frame now holds only the parting halves of the macro.
+    await expect(page.locator('.geometry-image img').first()).toHaveCSS('opacity', '0');
+    // The chapter's words wait while the stage covers them: none is seen beneath it.
+    expect(
+      await page.locator('#break-title').evaluate((el) => Number(getComputedStyle(el).opacity)),
+    ).toBe(0);
     await expect(page.locator('.tasting-photo')).toHaveAttribute('data-staging', '');
     await expect(page.locator('.tasting-mark').first()).toHaveCSS('opacity', '0');
 
@@ -105,6 +115,14 @@ for (const [width, height] of [
     await frame(page);
     const settling = await photoRect(page);
     expect(settling.width).toBeLessThan(stage.width - 20);
+    await expect(page.locator('.geometry-detail-frame')).toHaveCSS('opacity', '0');
+    // The settling photograph never lies over the chapter's heading while it is shown.
+    const heading = await page.locator('#break-title').boundingBox();
+    const headingShown = await page
+      .locator('#break-title')
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+    if (headingShown > 0.05)
+      expect(settling.y).toBeGreaterThanOrEqual(heading!.y + heading!.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

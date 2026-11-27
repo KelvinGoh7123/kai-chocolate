@@ -50,7 +50,11 @@ test('cream Geometry shows the whole bar large, with the copy beneath it', async
     expect(line.y).toBeGreaterThan(image.y + image.height);
     expect(copy.x + copy.width).toBeLessThan(line.x);
     // V2.10: the whole bar and its macro detail (KAI-IMG-07), two different photographs.
-    await expect(page.locator('#geometry img')).toHaveCount(2);
+    // V2.11 adds the macro's second half for the snap: a decorative copy of the same file,
+    // aria-hidden and not displayed at rest.
+    await expect(page.locator('#geometry img:not([aria-hidden="true"] img)')).toHaveCount(2);
+    await expect(page.locator('.geometry-detail-split')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.geometry-detail-split')).toBeHidden();
   }
 });
 

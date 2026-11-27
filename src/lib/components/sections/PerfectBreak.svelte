@@ -44,6 +44,8 @@
   let selectedIndex = $state<number | null>(null);
   let focusIndex = $state(0);
   let visited = $state([false, false, false]);
+  // V2.11: which way the inspection moved, so the caption arrives from that side.
+  let direction = $state<'next' | 'prev'>('next');
   const selected = $derived(selectedIndex === null ? null : sensoryNotes[selectedIndex]);
   const focusPoint = $derived(sensoryNotes[focusIndex]!);
   const complete = $derived(visited.every(Boolean));
@@ -74,6 +76,7 @@
   });
 
   function inspect(index: number) {
+    direction = index >= focusIndex ? 'next' : 'prev';
     selectedIndex = selectedIndex === index ? null : index;
     focusIndex = index;
     visited[index] = true;
@@ -85,14 +88,14 @@
   const sizes = '100vw';
 </script>
 
-<!-- 00:36 — The break. A wide shot of the broken bar; a ring and a warm light find each
+<!-- 03 — The break. A wide shot of the broken bar; a ring and a warm light find each
      photographed detail in the photograph itself, and the caption beneath names it. The
      controls sit beside, never over, the food. -->
 <section id="break" class="perfect-break" aria-labelledby="break-title">
   <div class="break-layout frame">
     <div class="break-copy">
       <span class="chapter-mark break-mark"
-        ><b data-timecode="36" aria-hidden="true">00:36</b><span>The tasting ritual</span></span
+        ><b data-folio="03" aria-hidden="true">03</b><span>The tasting ritual</span></span
       >
       <h2 id="break-title">The perfect <span>break</span></h2>
       <p class="break-description">
@@ -102,9 +105,6 @@
     <figure class="break-image shot">
       <div class="tasting-photo" class:active={selected !== null}>
         <ProductImage image="signatureBreak" {sizes} />
-        <!-- Motion only (V2.10): the anticipation of the cut. Dark but for the seam of caramel,
-             then the light opens outward. It only takes light away; gone at rest. -->
-        <span class="break-lamp" aria-hidden="true"></span>
         {#if enhanced}
           <!-- Beneath the surface: on selection the camera goes inside one piece (KAI-IMG-08),
                opening from the detail's place on the broken bar and framing it. -->
@@ -142,13 +142,13 @@
             style:--y={ringY + '%'}
             aria-hidden="true"
           >
-            <!-- The ring is re-cut on every selection so it focuses on arrival, like a lens. -->
-            {#key selectedIndex}<span class="tasting-ring"></span>{/key}
+            <!-- V2.11 an optical reticle, re-cut on every selection so it focuses on arrival. -->
+            {#key selectedIndex}<span class="tasting-ring"><i></i></span>{/key}
             <span class="tasting-tag">{pad(focusIndex)}</span>
           </div>
         {/if}
       </div>
-      <figcaption class="tasting-caption">
+      <figcaption class="tasting-caption" data-direction={direction}>
         <span class="tasting-folio" aria-hidden="true">
           {#if selected}{pad(selectedIndex!)}<small>/03</small>{:else}&#8212;{/if}
         </span>
@@ -310,51 +310,38 @@
      detail's place on the broken bar, and the camera frames the detail inside: a scale of
      --lens about the centre with a shift that never shows an edge. Closing returns to the
      whole break through the same opening. */
+  /* V2.11 the aperture is a facet: a diamond, like the diagonals that divide every panel of
+     the mould, opening from the detail's place. It answers at once and settles in about half
+     a second; switching details only moves the camera, it never re-opens. */
   .tasting-macro {
     position: absolute;
     inset: 0;
-    clip-path: circle(0% at var(--from-x) var(--from-y));
+    clip-path: polygon(
+      var(--from-x) var(--from-y),
+      var(--from-x) var(--from-y),
+      var(--from-x) var(--from-y),
+      var(--from-x) var(--from-y)
+    );
     pointer-events: none;
-    transition: clip-path 760ms cubic-bezier(0.65, 0, 0.35, 1);
+    transition: clip-path 420ms cubic-bezier(0.65, 0, 0.35, 1);
   }
   .tasting-macro.open {
-    clip-path: circle(120% at var(--from-x) var(--from-y));
-    transition-duration: 980ms;
+    clip-path: polygon(
+      var(--from-x) -160%,
+      260% var(--from-y),
+      var(--from-x) 260%,
+      -160% var(--from-y)
+    );
+    transition-duration: 640ms;
+    transition-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
   }
   .tasting-macro :global(img) {
     object-fit: cover;
-    transform: scale(calc(var(--lens) + 0.12)) translate(var(--tx), var(--ty));
-    transition: transform 1100ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    transform: scale(calc(var(--lens) + 0.1)) translate(var(--tx), var(--ty));
+    transition: transform 720ms cubic-bezier(0.22, 0.8, 0.2, 1);
   }
   .tasting-macro.open :global(img) {
     transform: scale(var(--lens)) translate(var(--tx), var(--ty));
-  }
-  /* The anticipation of the cut (motion only): a dark room, a seam of light along the caramel
-     between the pieces, opening outward as --open grows. Transparent at rest. */
-  .break-lamp {
-    --open: 12%;
-    position: absolute;
-    inset: 0;
-    overflow: clip;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .break-lamp::before {
-    content: '';
-    position: absolute;
-    left: 58%;
-    top: 50%;
-    width: 300%;
-    height: 300%;
-    translate: -50% -50%;
-    rotate: 18deg;
-    background: linear-gradient(
-      to bottom,
-      rgb(10 5 3 / 0.9) calc(50% - var(--open) / 3),
-      transparent calc(50% - var(--open) / 3 + 3%),
-      transparent calc(50% + var(--open) / 3 - 3%),
-      rgb(10 5 3 / 0.9) calc(50% + var(--open) / 3)
-    );
   }
   .tasting-focus {
     position: absolute;
@@ -377,21 +364,42 @@
     translate: -50% -50%;
     border-radius: 50%;
   }
+  /* V2.11 an optical reticle rather than a hotspot ring: four copper corners and a fine
+     cross, closing onto the detail as the camera arrives. */
   .tasting-ring {
-    width: clamp(2.75rem, 5.5cqi, 4.5rem);
-    height: clamp(2.75rem, 5.5cqi, 4.5rem);
-    border: 1px solid var(--color-copper);
-    box-shadow:
-      0 0 0 1px rgb(22 10 7 / 0.5),
-      inset 0 0 0 1px rgb(22 10 7 / 0.35);
+    --arm: 0.7rem;
+    width: clamp(3.25rem, 6.5cqi, 5.25rem);
+    height: clamp(3.25rem, 6.5cqi, 5.25rem);
+    border-radius: 0;
+    background:
+      linear-gradient(var(--color-copper), var(--color-copper)) 0 0 / var(--arm) 1px,
+      linear-gradient(var(--color-copper), var(--color-copper)) 0 0 / 1px var(--arm),
+      linear-gradient(var(--color-copper), var(--color-copper)) 100% 0 / var(--arm) 1px,
+      linear-gradient(var(--color-copper), var(--color-copper)) 100% 0 / 1px var(--arm),
+      linear-gradient(var(--color-copper), var(--color-copper)) 0 100% / var(--arm) 1px,
+      linear-gradient(var(--color-copper), var(--color-copper)) 0 100% / 1px var(--arm),
+      linear-gradient(var(--color-copper), var(--color-copper)) 100% 100% / var(--arm) 1px,
+      linear-gradient(var(--color-copper), var(--color-copper)) 100% 100% / 1px var(--arm);
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 1px rgb(22 10 7 / 0.8));
   }
-  /* On arrival the ring pulls focus: it closes from wide and soft onto the detail. */
+  /* The cross: two hairlines through the centre, short of the corners. */
+  .tasting-ring i {
+    position: absolute;
+    inset: 32%;
+    background:
+      linear-gradient(rgb(245 230 211 / 0.7), rgb(245 230 211 / 0.7)) 50% 0 / 1px 30% no-repeat,
+      linear-gradient(rgb(245 230 211 / 0.7), rgb(245 230 211 / 0.7)) 50% 100% / 1px 30% no-repeat,
+      linear-gradient(rgb(245 230 211 / 0.7), rgb(245 230 211 / 0.7)) 0 50% / 30% 1px no-repeat,
+      linear-gradient(rgb(245 230 211 / 0.7), rgb(245 230 211 / 0.7)) 100% 50% / 30% 1px no-repeat;
+  }
+  /* On arrival the reticle pulls focus: it closes from wide onto the detail. */
   .tasting-focus.active .tasting-ring {
-    animation: ring-focus 560ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+    animation: ring-focus 460ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
   }
   @keyframes ring-focus {
     from {
-      scale: 1.7;
+      scale: 1.45;
       opacity: 0;
     }
     to {
@@ -400,14 +408,14 @@
     }
   }
   .tasting-focus::after {
-    width: 5px;
-    height: 5px;
+    width: 3px;
+    height: 3px;
     background: var(--color-cream);
   }
   .tasting-tag {
     position: absolute;
     inset: 0 auto auto 0;
-    transform: translate(calc(clamp(1.375rem, 2.75cqi, 2.25rem) + 0.35rem), -150%);
+    transform: translate(calc(clamp(1.625rem, 3.25cqi, 2.625rem) + 0.35rem), -150%);
     padding: 0.1rem 0.4rem;
     background: var(--color-espresso);
     color: var(--color-copper);
@@ -482,6 +490,18 @@
   @keyframes caption-rule {
     from {
       clip-path: inset(-20% 100% -20% 0%);
+    }
+    to {
+      clip-path: inset(-20% 0% -20% 0%);
+    }
+  }
+  /* Stepping back through the details rules the words in from the other side. */
+  .tasting-caption[data-direction='prev'] :is(.tasting-name, .tasting-quality span) {
+    animation-name: caption-rule-back;
+  }
+  @keyframes caption-rule-back {
+    from {
+      clip-path: inset(-20% 0% -20% 100%);
     }
     to {
       clip-path: inset(-20% 0% -20% 0%);

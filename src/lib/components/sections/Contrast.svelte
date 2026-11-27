@@ -3,43 +3,46 @@
 
   // KAI V2.10 The art of contrast (KAI-IMG-10). The Tasting Ritual names what is inside the
   // bar; this chapter is about how the three differ. Imagined sensory language, not claims.
-  // x is where each element sits across the photograph; crop frames it on phones.
+  // V2.11: one photograph everywhere. Phones no longer repeat it in three crops: a single
+  // frame pans across the scene with the scroll, and a copper ruler beneath names the focus.
   const elements = [
     {
       word: 'Dark',
       pair: 'Firm and still',
       line: 'The shell holds its shape until the moment it breaks.',
-      crop: '13% 62%',
     },
     {
       word: 'Golden',
       pair: 'Slow and warm',
       line: 'The caramel lets go, and keeps on going.',
-      crop: '56% 50%',
     },
     {
       word: 'Roasted',
       pair: 'Crisp and grounded',
       line: 'The almonds answer the softness back.',
-      crop: '89% 58%',
     },
   ] as const;
-  // One size for every frame of this photograph, so phones download it once for all four.
-  const sizes = '(max-width: 767px) 230vw, 100vw';
+  // Phones see the scene at 4:3, a third wider than the screen, so they pan across it.
+  const sizes = '(max-width: 767px) 134vw, 100vw';
 </script>
 
 <!-- The art of contrast. One photograph, three opposites: on wide screens with motion the
-     camera travels through the scene (chocolate, caramel, almonds) and returns to the whole;
-     on phones each element has its own frame of the same photograph, then the whole. -->
+     camera tracks through the scene (chocolate, caramel, almonds) in one move and returns to
+     the whole; on phones one frame pans across it as it passes. -->
 <section id="contrast" class="contrast" aria-labelledby="contrast-title">
   <div class="contrast-stage">
     <figure class="contrast-shot">
       <div class="contrast-camera">
         <ProductImage image="elements" {sizes} />
       </div>
-      <!-- Motion only: a lamp that leaves one element lit at a time. Transparent at rest. -->
+      <!-- Motion only: a soft key light that follows the camera. Transparent at rest. -->
       <span class="contrast-lamp" aria-hidden="true"></span>
     </figure>
+    <!-- Phones: a copper ruler under the frame; its mark follows the pan. Decorative. -->
+    <div class="contrast-ruler" aria-hidden="true">
+      <span class="ruler-mark"></span>
+      {#each elements as element (element.word)}<span>{element.word}</span>{/each}
+    </div>
     <div class="contrast-head frame">
       <span class="chapter-mark contrast-mark"><span>The art of contrast</span></span>
       <h2 id="contrast-title">
@@ -53,9 +56,6 @@
     <ol class="contrast-elements frame">
       {#each elements as element, index (element.word)}
         <li class="contrast-element">
-          <figure class="contrast-crop" aria-hidden="true">
-            <ProductImage image="elements" {sizes} focal={element.crop} decorative />
-          </figure>
           <span class="element-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
           <h3 class="element-word">{element.word}</h3>
           <p class="element-line"><b>{element.pair}.</b> {element.line}</p>
@@ -66,7 +66,7 @@
       <span class="harmony-words" aria-hidden="true"
         >{#each elements as element (element.word)}<span>{element.word}</span>{/each}</span
       >
-      <span class="harmony-line">Firm against fluid, smooth against crisp.</span>
+      <span class="harmony-line">Firm against fluid. Smooth against crisp.</span>
       <span class="harmony-close">Together, in one bite.</span>
     </p>
   </div>
@@ -136,11 +136,13 @@
     --lr: 0vmax;
     position: absolute;
     inset: 0;
-    background: rgb(10 5 3 / 0.82);
+    /* A soft key light, not a spotlight: the far side of the scene keeps most of its light
+       (at the lamp's strongest, about 40% darker), with a wide feather. */
+    background: rgb(10 5 3 / 0.7);
     mask-image: radial-gradient(
-      circle at var(--lx) var(--ly),
+      ellipse 118% 100% at var(--lx) var(--ly),
       transparent 0 var(--lr),
-      #000 calc(var(--lr) + 16vmax)
+      #000 calc(var(--lr) + 30vmax)
     );
     opacity: 0;
     pointer-events: none;
@@ -157,16 +159,6 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
     gap: 0.35rem 1rem;
-  }
-  .contrast-crop {
-    grid-column: 1 / -1;
-    position: relative;
-    aspect-ratio: 4 / 5;
-    margin: 0 calc(-1 * var(--gutter)) 0.9rem;
-    overflow: clip;
-  }
-  .contrast-crop :global(img) {
-    object-fit: cover;
   }
   .element-index {
     color: var(--color-copper);
@@ -213,11 +205,71 @@
     color: var(--color-copper);
   }
 
-  /* Phones: each element in its own frame of the same photograph, then the whole of it. */
-  @media (min-width: 768px) {
-    .contrast-crop {
-      display: none;
+  .contrast-ruler {
+    display: none;
+  }
+  /* Phones: one 4:3 frame of the whole scene, a third wider than the screen. At rest it is
+     centred (all three elements in view); with motion it pans from the shell to the almonds
+     as it passes, and the ruler's mark follows. The three descriptions follow as one list. */
+  @media (max-width: 767px) {
+    .contrast-shot {
+      order: 2;
+      aspect-ratio: 4 / 3;
+      margin-top: clamp(1.75rem, 6vw, 2.5rem);
     }
+    .contrast-camera {
+      inset: 0 auto 0 0;
+      width: auto;
+      height: 100%;
+      aspect-ratio: 1672 / 941;
+      translate: -12.5% 0;
+    }
+    .contrast-ruler {
+      --mark: 50%;
+      order: 2;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0.9rem var(--gutter) 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgb(198 124 72 / 0.55);
+      color: rgb(245 230 211 / 0.78);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .contrast-ruler > span:nth-child(3) {
+      text-align: center;
+    }
+    .contrast-ruler > span:nth-child(4) {
+      text-align: end;
+    }
+    .ruler-mark {
+      position: absolute;
+      top: -4px;
+      left: var(--mark);
+      width: 7px;
+      height: 7px;
+      translate: -50% 0;
+      border-radius: 50%;
+      background: var(--color-copper);
+      box-shadow: 0 0 0 3px var(--color-espresso);
+    }
+    .contrast-elements {
+      order: 3;
+      gap: 1.75rem;
+      margin-top: 1.75rem;
+    }
+    .contrast-element {
+      padding-top: 1.25rem;
+      border-top: 1px solid rgb(198 124 72 / 0.35);
+    }
+    h3 {
+      font-size: clamp(2.6rem, 1.6rem + 5vw, 3.6rem);
+    }
+  }
+  @media (min-width: 768px) {
     .contrast-shot {
       order: 2;
       margin-top: clamp(2.5rem, 5vw, 4.5rem);
@@ -250,7 +302,7 @@
      (CSS sticky) through a runway in which the camera visits each element and returns to the
      whole. Every moment of the runway changes the frame; nothing here is interactive. */
   :global(.campaign[data-contrast='hold']) .contrast {
-    --contrast-runway: 240vh;
+    --contrast-runway: 100vh;
     height: calc(100vh + var(--contrast-runway));
   }
   :global(.campaign[data-contrast='hold']) .contrast-stage {

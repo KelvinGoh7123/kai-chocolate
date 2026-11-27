@@ -20,10 +20,11 @@ const opacity = (page: Page, selector: string) =>
     .first()
     .evaluate((el) => Number(getComputedStyle(el).opacity));
 
-// V2.10: the held runway is 170vh. `share` is a moment of the held part of the passage (0 to 1);
-// this returns where the top of the break chapter sits at that moment (scroll padding 24px).
+// V2.11: the held runway is 110vh (V2.10: 170vh). `share` is a moment of the held part of the
+// passage (0 to 1); this returns where the top of the break chapter sits at that moment (scroll
+// padding 24px).
 const heldAt = (height: number, share: number) => {
-  const runway = height * 1.7;
+  const runway = height * 1.1;
   const r = runway / (runway + height - 24);
   return height + runway - share * r * (runway + height - 24);
 };
@@ -61,7 +62,8 @@ for (const [width, height] of [
     expect(sweep).toBeLessThan(100);
 
     // The notes are set in the dark room in cream, the leader drawn to the emboss.
-    await placeBreak(page, heldAt(height, 0.29));
+    // (V2.11: the survey is shorter, so the notes are read at 0.24 of the hold, not 0.29.)
+    await placeBreak(page, heldAt(height, 0.24));
     await frame(page);
     for (const note of ['.geometry-annotation-panels', '.geometry-annotation-emboss']) {
       expect(await opacity(page, note)).toBe(1);
@@ -73,7 +75,7 @@ for (const [width, height] of [
 
     // 2 The approach: the camera moves towards the emboss; the bar is never shown at more
     // than 1.9x before the macro opens, and the notes have left.
-    await placeBreak(page, heldAt(height, 0.4));
+    await placeBreak(page, heldAt(height, 0.33));
     await frame(page);
     const approach = await scaleOf(page, '.geometry-image img');
     expect(approach).toBeGreaterThan(1);
@@ -81,7 +83,7 @@ for (const [width, height] of [
     expect(await opacity(page, '.geometry-annotations')).toBe(0);
     await expect(page.locator('.geometry-detail-frame')).toHaveCSS('visibility', 'hidden');
     // The handoff: the macro photograph opens around the emboss, still smaller than its frame.
-    await placeBreak(page, heldAt(height, 0.52));
+    await placeBreak(page, heldAt(height, 0.42));
     await frame(page);
     await expect(page.locator('.geometry-detail-frame')).toHaveCSS('visibility', 'visible');
     await expect(page.locator('.geometry-detail-frame')).toHaveCSS('mask-image', /radial-gradient/);
@@ -91,7 +93,7 @@ for (const [width, height] of [
 
     // 3 The detail: the macro fills the frame at its own size, the bar has gone, the notes
     // replace the copy and the leaders are drawn.
-    await placeBreak(page, heldAt(height, 0.76));
+    await placeBreak(page, heldAt(height, 0.625));
     await frame(page);
     await expect(page.locator('.geometry-detail-lens')).toHaveCSS('transform', 'none');
     await expect(page.locator('.geometry-detail-frame')).toHaveCSS('mask-image', 'none');
@@ -101,26 +103,44 @@ for (const [width, height] of [
     await expect(page.locator('.detail-leader').first()).toHaveCSS('stroke-dashoffset', '0px');
     await expect(page.locator('.geometry-detail-caption')).toBeInViewport();
 
-    // 4 The cut: the copper seam lies on the cut's diagonal edge and the broken bar arrives
-    // dark but for the seam of caramel.
-    await placeBreak(page, heldAt(height, 0.92));
+    // 4 The snap (V2.11): a copper crack runs along a facet groove of the macro at the
+    // slope of the caramel seam (43 degrees), crossing the screen, before anything moves.
+    await placeBreak(page, heldAt(height, 0.7));
     await frame(page);
-    expect(await opacity(page, '.cut-seam')).toBeGreaterThan(0.5);
-    expect(await opacity(page, '.break-lamp')).toBe(1);
-    const seam = await page.locator('.cut-seam-line').evaluate((line) => ({
+    expect(await opacity(page, '.cut-seam')).toBe(1);
+    const crack = await page.locator('.cut-seam-line').evaluate((line) => ({
       x1: Number(line.getAttribute('x1')),
+      y1: Number(line.getAttribute('y1')),
       x2: Number(line.getAttribute('x2')),
+      y2: Number(line.getAttribute('y2')),
     }));
-    expect(seam.x1).toBeGreaterThan(seam.x2);
-    expect(seam.x2).toBeLessThan(width);
-    expect(seam.x1).toBeGreaterThan(0);
+    expect(crack.x2).toBeGreaterThan(crack.x1);
+    const slope = (Math.atan2(crack.y2 - crack.y1, crack.x2 - crack.x1) * 180) / Math.PI;
+    expect(Math.abs(slope - 43)).toBeLessThan(1);
     await expect(page.locator('.cut-seam')).toHaveCSS('pointer-events', 'none');
+    // Then the two halves part, and the broken bar is found in the gap between them: the
+    // stage is the screen with a hole where each half still lies.
+    await placeBreak(page, heldAt(height, 0.95));
+    await frame(page);
+    await expect(page.locator('.geometry-detail-split')).toHaveCSS('display', 'block');
+    await expect(page.locator('.break-image .tasting-photo')).toHaveCSS(
+      'clip-path',
+      /^path\("?evenodd/,
+    );
+    // The edges of the gap are drawn in copper as two lines, one on each half.
+    const edges = await page.evaluate(() =>
+      ['.cut-seam-line', '.cut-seam-far'].map((s) => {
+        const l = document.querySelector(s)!;
+        return Number(l.getAttribute('x1')) + Number(l.getAttribute('y1'));
+      }),
+    );
+    expect(edges[0]).not.toBeCloseTo(edges[1]!, 0);
 
-    // Landed: no seam and no lamp over the caramel; back above, everything is at rest again.
+    // Landed: no seam and no second half; back above, everything is at rest again.
     await placeBreak(page, 0);
     await frame(page);
     expect(await opacity(page, '.cut-seam')).toBe(0);
-    expect(await opacity(page, '.break-lamp')).toBe(0);
+    await expect(page.locator('.geometry-detail-split')).toHaveCSS('display', 'none');
     await page.locator('#geometry-title').scrollIntoViewIfNeeded();
     await placeBreak(page, height * 2.9);
     await frame(page);

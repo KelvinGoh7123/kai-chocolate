@@ -6,12 +6,12 @@
   const detailSizes = '(max-width: 767px) 180vw, 96vw';
 </script>
 
-<!-- 00:24 — Geometry. The quiet, cream editorial spread: the whole bar, large, then one line of
+<!-- 02 — Geometry. The quiet, cream editorial spread: the whole bar, large, then one line of
      copy answered by the closing line that hands over to the break. -->
 <section id="geometry" class="geometry chapter" aria-labelledby="geometry-title">
   <div class="geometry-layout frame">
     <span class="chapter-mark geometry-mark"
-      ><b data-timecode="24" aria-hidden="true">00:24</b><span>Geometry</span></span
+      ><b data-folio="02" aria-hidden="true">02</b><span>Geometry</span></span
     >
     <h2 id="geometry-title">The geometry</h2>
     <figure class="geometry-image shot">
@@ -40,6 +40,13 @@
         <div class="geometry-detail-lens">
           <ProductImage image="surfaceMacro" sizes={detailSizes} />
         </div>
+        <!-- V2.11 motion only: the other half of the same photograph (the same download), so
+             the macro can break along a groove and part over the broken bar. Never shown at
+             rest; each half shows its own side of the line, so nothing is ever doubled. -->
+        <div class="geometry-detail-split" aria-hidden="true">
+          <ProductImage image="surfaceMacro" sizes={detailSizes} decorative />
+        </div>
+        <span class="detail-shade" aria-hidden="true"></span>
         <!-- Motion only: the same raking light, now along the engraving; and two leaders that
              point the notes beneath to what they name. Transparent at rest. -->
         <span class="detail-lamp" aria-hidden="true"></span>
@@ -208,8 +215,24 @@
     position: absolute;
     inset: 0;
   }
-  .geometry-detail-lens :global(img) {
+  .geometry-detail-lens :global(img),
+  .geometry-detail-split :global(img) {
     object-fit: cover;
+  }
+  .geometry-detail-split {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+  /* A floor of shade for the notes, when the detail fills the screen. Transparent at rest. */
+  .detail-shade {
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(to top, rgb(10 5 3 / 0.82), rgb(10 5 3 / 0.4) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
   }
   .geometry-detail-caption {
     display: grid;

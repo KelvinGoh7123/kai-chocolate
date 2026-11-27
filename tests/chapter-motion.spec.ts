@@ -187,8 +187,23 @@ test('Geometry settles at once on mobile and desktop when jumped into view', asy
   }
 });
 
-test('sensory list items reveal once as paired readable units', async ({ page }) => {
+test('in the held sequence the sensory notes have no second entrance', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-cut', 'on');
+  await page.locator('#break').evaluate((el) => el.scrollIntoView());
+  await page.waitForTimeout(400);
+  for (const note of await page.locator('.sensory-note').all()) {
+    await expect(note).not.toHaveAttribute('data-reveal', /pending|running/);
+    await expect(note).toHaveCSS('opacity', '1');
+  }
+  await expect(page.locator('#break .sensory-notes')).toHaveCSS('opacity', '1');
+});
+
+test('sensory list items reveal once as paired readable units', async ({ page }) => {
+  // V2.11: on cinema screens (1024x640 and up) the notes come up with the settling stage of
+  // the held sequence instead (see the next test), so the stagger is read on a short screen.
+  await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   await page
@@ -262,7 +277,8 @@ test(
     tag: '@timing',
   },
   async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    // V2.11: read on a short screen; cinema screens bring the notes up with the held stage.
+    await page.setViewportSize({ width: 1440, height: 600 });
     await page.goto('./');
     await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
     await page
@@ -457,7 +473,9 @@ test('repeated real mounts clean up masks, styles and callbacks after destroy', 
 });
 
 test('stagger prepares delayed notes together before their movement begins', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // V2.11: on cinema screens (1024x640 and up) the notes come up with the settling stage of
+  // the held sequence instead (see the next test), so the stagger is read on a short screen.
+  await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   await page
@@ -498,7 +516,9 @@ for (const change of ['resize', 'reduce'] as const) {
 }
 
 test('a pending sensory stagger reverts on reduced motion and never replays', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // V2.11: on cinema screens (1024x640 and up) the notes come up with the settling stage of
+  // the held sequence instead (see the next test), so the stagger is read on a short screen.
+  await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   await page

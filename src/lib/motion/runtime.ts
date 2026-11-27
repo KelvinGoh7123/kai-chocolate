@@ -1,7 +1,14 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-type Pose = { x?: number; y?: number; scale?: number; opacity?: number; clipPath?: string };
+type Pose = {
+  x?: number;
+  y?: number;
+  scale?: number;
+  opacity?: number;
+  clipPath?: string;
+  '--rule'?: number;
+};
 type Step = {
   selector: string;
   from: Pose;
@@ -35,6 +42,8 @@ type Step = {
 // Unread manifesto words rest here while the reading light travels (cream on espresso 5.3:1).
 const READ_FLOOR = 0.55;
 const CINEMA = '(min-width: 1024px) and (min-height: 640px)';
+// The signature sequence's held runway, in screen heights (page CSS reserves the same).
+const CUT_RUNWAY = 1.1;
 
 export function mountMotion(root: HTMLElement): () => void {
   gsap.registerPlugin(ScrollTrigger);
@@ -228,17 +237,34 @@ export function mountMotion(root: HTMLElement): () => void {
           // The opening title sequence is CSS in the hero and header (V2.3): it starts with the
           // first paint, so the name is never shown at rest, hidden at hydration and shown again.
 
-          // Timecodes are editorial chapter marks, never a running clock: they stay still and
-          // only the slate slides in with its chapter.
+          // V2.11: in the held signature sequence the break chapter's words come up with the
+          // stage's settle (see --settle), so they are never given a second, hidden entrance.
+          if (cinema)
+            presented(
+              '#break .chapter-mark',
+              '.break-copy h2',
+              '.break-description',
+              '.sensory-intro',
+              '.sensory-note',
+            );
+          // Chapter numbers are editorial marks, never a running clock: they stay still, the
+          // slate slides in with its chapter and its copper rule is drawn once from the left.
           sequence('kai-chapter-mark', '.chapter-mark', [
             {
               selector: '.chapter-mark',
               from: { x: mobile ? -6 : -14, opacity: 0.78 },
               duration: 0.6,
             },
+            {
+              selector: '.chapter-mark > span',
+              from: { '--rule': 0 },
+              to: { '--rule': 1 },
+              duration: 0.7,
+              at: 0.15,
+            },
           ]);
 
-          // ── 00:00 → 00:12 The opening becomes the first chapter ───────────────────────
+          // ── The opening becomes the first chapter ───────────────────────
           // The advertisement recedes and the editorial rises over it. The film's element,
           // playback and controls are never touched: only the stage that holds it moves back,
           // so the passage is the same whether the film plays, is paused, has ended, has failed
@@ -301,7 +327,7 @@ export function mountMotion(root: HTMLElement): () => void {
               );
           }
 
-          // ── 00:12 Signature — dimensional, sophisticated ──────────────────────────────
+          // ── 01 Signature — dimensional, sophisticated ──────────────────────────────
           // The wrapper is first seen alone, through a window the width of the package; the
           // room around it opens as it rises, the shade lifts and the shot settles back, while
           // "The" and "signature" travel in from the edges to flank it.
@@ -508,7 +534,7 @@ export function mountMotion(root: HTMLElement): () => void {
               );
           }
 
-          // ── 00:24 Geometry — precise, architectural ───────────────────────────────────
+          // ── 02 Geometry — precise, architectural ───────────────────────────────────
           // The bar opens from a ruled horizontal slit (a mould parting) on wide screens and
           // is ruled in from the left on phones. Never scaled on entrance: it stays sharp.
           sequence(
@@ -547,7 +573,7 @@ export function mountMotion(root: HTMLElement): () => void {
               },
             ]);
 
-          // ── 00:24 → 00:36 The signature sequence ──────────────────────────────────────
+          // ── 02 → 03 The signature sequence ──────────────────────────────────────
           const sequenceRoot = first('.break-sequence');
           const geometry = first('#geometry');
           const perfectBreak = first('#break');
@@ -589,12 +615,14 @@ export function mountMotion(root: HTMLElement): () => void {
               document.removeEventListener('click', toGeometry);
               geometry.style.removeProperty('--hold-top');
               delete breakPhoto.dataset.staging;
+              for (const name of ['--settle-head', '--settle-side', '--settle-foot'])
+                perfectBreak.style.removeProperty(name);
               delete root.dataset.cut;
               delete root.dataset.philosophy;
               first('.cut-seam')?.style.removeProperty('opacity');
               gsap.set(
                 select(
-                  '.geometry-image img, .geometry-detail-frame, .geometry-detail-lens, .geometry-detail-lens img, .geometry-detail-caption, .geometry-copy, .break-lamp',
+                  '.geometry-image img, .geometry-detail-frame, .geometry-detail-lens, .geometry-detail-lens img, .geometry-detail-split, .geometry-detail-caption, .geometry-copy, .detail-shade',
                 ),
                 { clearProps: 'all' },
               );
@@ -602,8 +630,9 @@ export function mountMotion(root: HTMLElement): () => void {
 
             const padding = () =>
               parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-            // The runway is the held part of the passage; page CSS reserves the same 170vh.
-            const runway = () => innerHeight * 1.7;
+            // The runway is the held part of the passage; page CSS reserves the same 110vh
+            // (V2.11, was 170vh: one light survey, not two, and no pause before the cut).
+            const runway = () => innerHeight * CUT_RUNWAY;
             // r: the share of the sequence spent while the break is still below the screen.
             const r = runway() / (runway() + innerHeight - padding());
             // Nothing is written before the sequence is reached, so the once-only Geometry
@@ -621,85 +650,88 @@ export function mountMotion(root: HTMLElement): () => void {
               },
             });
 
-            // KAI V2.10 "Sculpture to Sensation", in four movements inside one native-scroll hold:
-            //   1 The survey (V2.9): the cream room goes dark around the whole bar and a raking
-            //     light crosses it; the architect's notes are set and a leader finds the emboss.
-            //   2 The approach: the camera moves towards the emboss, and on the way the macro
-            //     photograph (KAI-IMG-07) opens around it, matched by the emboss's size and place,
-            //     so the bar is never enlarged past twice its size: the detail is a photograph.
-            //   3 The detail: the light runs along the engraving and two leaders name what it
-            //     finds, while the chapter's notes take the place of its copy beneath.
-            //   4 The cut: the broken bar (KAI-IMG-06) cuts in on the facet diagonal, dark but for
-            //     the seam of caramel, then the light opens across it (see the break lamp).
+            // KAI V2.11 "From sculpture to sensation", one continuous camera inside one hold:
+            //   1 The survey: the cream room goes dark around the whole bar and a raking light
+            //     crosses it on the facet diagonal; the architect's notes find the emboss.
+            //   2 The approach: the camera moves towards the emboss and the macro photograph
+            //     (KAI-IMG-07) opens around it, matched by the emboss's size and place, so the
+            //     bar is never enlarged past 1.9x: the close view is a photograph.
+            //   3 The detail: the macro becomes the whole screen (at most 0.96x its pixels at
+            //     1440), a light runs along the engraving and two leaders name what it finds.
+            //   4 The snap: a copper crack runs along a groove of the macro, the two halves part
+            //     and lean away like the two pieces of a breaking bar, and the canonical break
+            //     (KAI-IMG-06) is found in the gap, caramel first, settling back as it opens.
+            // Photographs are only framed, cut and moved: never morphed, never doubled.
             const at = (share: number) => r * share;
             cut.fromTo(
               '.geometry-veil',
-              { opacity: 0.94, clipPath: 'inset(0% 50% 0% 50%)' },
-              { clipPath: 'inset(0% 0% 0% 0%)', duration: at(0.12), ease: 'power2.inOut' },
+              // V2.11: the house lights go down around the bar; no curtain edge crosses the page.
+              { opacity: 0 },
+              { opacity: 0.94, duration: at(0.1), ease: 'power2.in' },
               0,
             );
             cut.fromTo(
               '.geometry-lamp',
               { opacity: 0 },
               { opacity: 1, duration: at(0.04), ease: 'power1.out' },
-              at(0.06),
+              at(0.05),
             );
             cut.fromTo(
               '.geometry-ray',
               { opacity: 0 },
               { opacity: 1, duration: at(0.02) },
-              at(0.09),
+              at(0.07),
             );
             cut.fromTo(
               ['.geometry-lamp', '.geometry-ray'],
               { '--sweep': '-20%' },
-              { '--sweep': '120%', duration: at(0.22), ease: 'power1.inOut' },
-              at(0.08),
+              { '--sweep': '120%', duration: at(0.2), ease: 'power1.inOut' },
+              at(0.06),
             );
-            cut.to('.geometry-lamp', { opacity: 0, duration: at(0.03) }, at(0.3));
-            cut.to('.geometry-ray', { opacity: 0, duration: at(0.015) }, at(0.31));
+            cut.to('.geometry-lamp', { opacity: 0, duration: at(0.03) }, at(0.26));
+            cut.to('.geometry-ray', { opacity: 0, duration: at(0.015) }, at(0.27));
             cut.fromTo(
               '.geometry-annotation-panels',
               { opacity: 0, y: 14 },
               { opacity: 1, y: 0, duration: at(0.04), ease: 'power2.out' },
-              at(0.16),
+              at(0.12),
             );
             cut.fromTo(
               '.geometry-leader-dot',
               { opacity: 0, scale: 0 },
               { opacity: 1, scale: 1, duration: at(0.015), ease: 'back.out(3)' },
-              at(0.19),
+              at(0.15),
             );
             cut.fromTo(
               '.geometry-leader-line',
               { strokeDashoffset: 1000 },
               { strokeDashoffset: 0, duration: at(0.04), ease: 'power2.inOut' },
-              at(0.2),
+              at(0.16),
             );
             cut.fromTo(
               '.geometry-annotation-emboss',
               { opacity: 0, y: 14 },
               { opacity: 1, y: 0, duration: at(0.04), ease: 'power2.out' },
-              at(0.23),
+              at(0.19),
             );
             // The notes leave as the camera starts to move: they belonged to the whole bar.
-            cut.to('.geometry-annotations', { opacity: 0, duration: at(0.03) }, at(0.34));
+            cut.to('.geometry-annotations', { opacity: 0, duration: at(0.03) }, at(0.28));
             cut.fromTo(
               '#geometry-title',
               { x: 0 },
-              { x: () => -Math.round(innerWidth * 0.05), duration: at(0.5), ease: 'power2.in' },
+              { x: () => -Math.round(innerWidth * 0.05), duration: at(0.45), ease: 'power2.in' },
               0,
             );
             cut.fromTo(
               '.geometry-caption',
               { color: '#613621' },
-              { color: '#c67c48', duration: at(0.12) },
+              { color: '#c67c48', duration: at(0.1) },
               at(0.04),
             );
             cut.fromTo(
               '.geometry-score',
               { scaleX: 0 },
-              { scaleX: 1, duration: at(0.25), ease: 'power2.inOut' },
+              { scaleX: 1, duration: at(0.22), ease: 'power2.inOut' },
               at(0.05),
             );
 
@@ -708,6 +740,7 @@ export function mountMotion(root: HTMLElement): () => void {
             const barImage = first('.geometry-image img');
             const detailFrame = first('.geometry-detail-frame');
             const lens = first('.geometry-detail-lens');
+            const otherHalf = first('.geometry-detail-split');
             const EMBOSS = { x: 59.9, y: 41.7 }; // the bar's KAI in KAI-IMG-03 canonical, %
             const MACRO = { x: 67.1, y: 57.9 }; // the KAI in KAI-IMG-07, %
             const HANDOFF = 1.9; // the bar is never shown larger than this before the macro opens
@@ -718,7 +751,8 @@ export function mountMotion(root: HTMLElement): () => void {
               const z = approach.z;
               if (z <= 0) {
                 gsap.set(barImage, { clearProps: 'transform,opacity' });
-                gsap.set([detailFrame, lens], { clearProps: 'all' });
+                gsap.set(lens, { clearProps: 'all' });
+                gsap.set(detailFrame, { clearProps: 'visibility' });
                 detailFrame.style.maskImage = '';
                 return;
               }
@@ -760,146 +794,368 @@ export function mountMotion(root: HTMLElement): () => void {
             cut.fromTo(
               approach,
               { z: 0 },
-              { z: 1, duration: at(0.26), ease: 'power1.inOut', onUpdate: frameTheApproach },
-              at(0.35),
+              { z: 1, duration: at(0.22), ease: 'power1.inOut', onUpdate: frameTheApproach },
+              at(0.28),
             );
 
-            // 3 The detail: a slow push, the light along the engraving, the leaders and notes.
+            // 3 The detail fills the screen. The frame's untransformed box is read back from its
+            // current transform, so the expansion is exact at any scroll speed.
+            const expansion = { e: 0 };
+            const frameTheExpansion = () => {
+              if (!detailFrame) return;
+              const e = expansion.e;
+              if (e <= 0) {
+                gsap.set(detailFrame, { clearProps: 'transform' });
+                return;
+              }
+              const box = detailFrame.getBoundingClientRect();
+              const x = Number(gsap.getProperty(detailFrame, 'x')) || 0;
+              const y = Number(gsap.getProperty(detailFrame, 'y')) || 0;
+              const scale = Number(gsap.getProperty(detailFrame, 'scale')) || 1;
+              const width = box.width / scale;
+              const height = box.height / scale;
+              const left = box.left - x;
+              const top = box.top - y;
+              const cover = Math.max(innerWidth / width, innerHeight / height);
+              gsap.set(detailFrame, {
+                x: ((innerWidth - width * cover) / 2 - left) * e,
+                y: ((innerHeight - height * cover) / 2 - top) * e,
+                scale: 1 + (cover - 1) * e,
+                transformOrigin: '0 0',
+              });
+            };
+            cut.fromTo(
+              expansion,
+              { e: 0 },
+              { e: 1, duration: at(0.09), ease: 'power2.inOut', onUpdate: frameTheExpansion },
+              at(0.5),
+            );
+            cut.fromTo(
+              '.detail-shade',
+              { opacity: 0 },
+              { opacity: 1, duration: at(0.07) },
+              at(0.52),
+            );
             cut.fromTo(
               '.geometry-detail-lens img',
               { scale: 1 },
-              { scale: 1.035, duration: at(0.3), transformOrigin: '66% 58%' },
-              at(0.61),
+              { scale: 1.035, duration: at(0.22), transformOrigin: '66% 58%' },
+              at(0.5),
             );
             cut.fromTo(
               '.detail-lamp',
               { opacity: 0 },
-              { opacity: 1, duration: at(0.03) },
-              at(0.62),
+              { opacity: 0.8, duration: at(0.03) },
+              at(0.55),
             );
-            cut.fromTo('.detail-ray', { opacity: 0 }, { opacity: 1, duration: at(0.02) }, at(0.63));
+            cut.fromTo('.detail-ray', { opacity: 0 }, { opacity: 1, duration: at(0.02) }, at(0.56));
             cut.fromTo(
               ['.detail-lamp', '.detail-ray'],
               { '--sweep': '-20%' },
-              { '--sweep': '120%', duration: at(0.16), ease: 'power1.inOut' },
-              at(0.62),
+              { '--sweep': '120%', duration: at(0.12), ease: 'power1.inOut' },
+              at(0.55),
             );
-            cut.to(['.detail-lamp', '.detail-ray'], { opacity: 0, duration: at(0.03) }, at(0.78));
+            cut.to(['.detail-lamp', '.detail-ray'], { opacity: 0, duration: at(0.03) }, at(0.66));
             cut.fromTo(
               '.geometry-copy',
               { opacity: 1 },
               { opacity: 0, duration: at(0.03) },
-              at(0.64),
+              at(0.5),
             );
             cut.fromTo(
               '.geometry-detail-caption',
               { opacity: 0 },
               { opacity: 1, duration: at(0.04) },
-              at(0.66),
+              at(0.55),
             );
             cut.fromTo(
               '.detail-leaders',
               { opacity: 0 },
               { opacity: 1, duration: at(0.01) },
-              at(0.68),
+              at(0.57),
             );
             cut.fromTo(
               '.detail-leader',
               { strokeDashoffset: 1000 },
-              { strokeDashoffset: 0, duration: at(0.06), ease: 'power2.inOut', stagger: at(0.03) },
-              at(0.68),
+              { strokeDashoffset: 0, duration: at(0.04), ease: 'power2.inOut', stagger: at(0.025) },
+              at(0.57),
             );
             cut.fromTo(
               '.detail-leader-dot',
               { opacity: 0 },
-              { opacity: 1, duration: at(0.02), stagger: at(0.03) },
-              at(0.73),
+              { opacity: 1, duration: at(0.02), stagger: at(0.025) },
+              at(0.6),
             );
-            cut.to('.detail-leaders', { opacity: 0, duration: at(0.03) }, at(0.86));
+            cut.to('.detail-leaders', { opacity: 0, duration: at(0.02) }, at(0.645));
+            cut.to(
+              ['.geometry-detail-caption', '.detail-shade'],
+              { opacity: 0, duration: at(0.02) },
+              at(0.645),
+            );
 
-            // 4 The cut: the broken bar cuts in over the held detail as a full-screen stage, on
-            // the facet diagonal, holds for a beat, then settles into its plate as the chapter
-            // lands. Photographs are only framed and cut: nothing is morphed or split.
+            // 4 The snap. A line along a groove of the macro, left of the emboss so the letters
+            // stay whole, at the slope of the caramel seam in the broken bar beneath it.
+            const cutIn = r * 0.66;
+            // The halves part through the end of the hold and into the first rise of the chapter,
+            // so the parting itself is the held moment, not a still frame after it.
+            const snapEnd = r + (1 - r) * 0.28;
+            const snap = { c: 0 };
+            const SNAP = { x: 0.4, y: 0.55, angle: 43, crack: 0.14 };
+            type Point = { x: number; y: number };
+            // The gap between the two parted halves, on screen, or null before the crack opens.
+            let gap: Point[] | null = null;
+            // What each parted half still covers on screen: the broken bar shows everywhere else.
+            let pieces: Point[][] = [];
+            let crack: [Point, Point] | null = null;
+            // The broken bar arrives a little close and settles back as the gap opens (depth).
+            let depth = 1;
+            const frameTheSnap = () => {
+              if (!detailFrame || !lens || !otherHalf) return;
+              const c = snap.c;
+              if (c <= 0) {
+                gsap.set(otherHalf, { clearProps: 'all' });
+                gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                gap = null;
+                pieces = [];
+                crack = null;
+                depth = 1;
+                return;
+              }
+              if (c >= 1) {
+                // Both halves have left the screen: nothing of the macro stays behind.
+                gsap.set(otherHalf, { clearProps: 'all' });
+                gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                gap = [];
+                pieces = [];
+                crack = null;
+                depth = 1;
+                return;
+              }
+              const box = detailFrame.getBoundingClientRect();
+              const width = detailFrame.offsetWidth;
+              const height = detailFrame.offsetHeight;
+              const unit = box.width / width;
+              const angle = (SNAP.angle * Math.PI) / 180;
+              const u = { x: Math.cos(angle), y: Math.sin(angle) };
+              const n = { x: u.y, y: -u.x };
+              const P = { x: width * SNAP.x, y: height * SNAP.y };
+              const far = 4 * Math.hypot(width, height);
+              const toScreen = (p: Point): Point => ({
+                x: box.left + p.x * unit,
+                y: box.top + p.y * unit,
+              });
+              const along = (k: number): Point => ({
+                x: P.x + u.x * far * k,
+                y: P.y + u.y * far * k,
+              });
+              if (c < SNAP.crack) {
+                // The crack runs out from the groove both ways before anything moves.
+                const k = gsap.parseEase('power2.out')(c / SNAP.crack);
+                crack = [toScreen(along(-k * 0.3)), toScreen(along(k * 0.3))];
+                gap = [];
+                depth = 1.06;
+                gsap.set(otherHalf, { clearProps: 'all' });
+                gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                return;
+              }
+              crack = null;
+              // The halves part steadily, leaning away from each other like two broken pieces.
+              const o = gsap.parseEase('power1.inOut')((c - SNAP.crack) / (1 - SNAP.crack));
+              // Far enough that both halves have left the screen when the snap is complete.
+              const corners: Point[] = [
+                { x: 0, y: 0 },
+                { x: width, y: 0 },
+                { x: width, y: height },
+                { x: 0, y: height },
+              ];
+              const reach = Math.max(
+                ...corners.map((p) => Math.abs((p.x - P.x) * n.x + (p.y - P.y) * n.y)),
+              );
+              // Slow at first, so the caramel is found in a narrow gap before the halves leave.
+              const d = o ** 1.6 * reach * 1.1;
+              const turn = 3.2 * o;
+              const grow = 1 + 0.05 * o;
+              depth = 1.06 - 0.06 * gsap.parseEase('power2.out')(o);
+              const half = (sign: number) => {
+                const side = (p: Point, k: number): Point => ({
+                  x: p.x + n.x * far * k * sign,
+                  y: p.y + n.y * far * k * sign,
+                });
+                const a = along(-1);
+                const b = along(1);
+                const poly = [a, b, side(b, 1), side(a, 1)]
+                  .map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`)
+                  .join(', ');
+                return {
+                  clipPath: `polygon(${poly})`,
+                  x: n.x * d * sign,
+                  y: n.y * d * sign,
+                  rotation: turn * sign,
+                  scale: grow,
+                  transformOrigin: `${P.x.toFixed(1)}px ${P.y.toFixed(1)}px`,
+                };
+              };
+              gsap.set(otherHalf, { display: 'block', ...half(1) });
+              gsap.set(lens, half(-1));
+              // Where each half's edge now lies: scale and turn about P, then move.
+              const moved = (p: Point, sign: number): Point => {
+                const t = (turn * sign * Math.PI) / 180;
+                const dx = (p.x - P.x) * grow;
+                const dy = (p.y - P.y) * grow;
+                return toScreen({
+                  x: P.x + dx * Math.cos(t) - dy * Math.sin(t) + n.x * d * sign,
+                  y: P.y + dx * Math.sin(t) + dy * Math.cos(t) + n.y * d * sign,
+                });
+              };
+              gap = [
+                moved(along(-1), -1),
+                moved(along(1), -1),
+                moved(along(1), 1),
+                moved(along(-1), 1),
+              ];
+              // Each half is the photograph's box cut by the line, then moved with its half.
+              const sideOf = (p: Point) => (p.x - P.x) * n.x + (p.y - P.y) * n.y;
+              const cutBox = (sign: number) => {
+                const out: Point[] = [];
+                corners.forEach((p, i) => {
+                  const q = corners[(i + 1) % 4]!;
+                  const sp = sideOf(p) * sign;
+                  const sq = sideOf(q) * sign;
+                  if (sp >= 0) out.push(p);
+                  if (sp * sq < 0) {
+                    const t = sp / (sp - sq);
+                    out.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+                  }
+                });
+                return out.map((p) => moved(p, sign));
+              };
+              pieces = [cutBox(-1), cutBox(1)];
+            };
             cut.fromTo(
-              breakPhoto,
-              { clipPath: 'polygon(124% 0%, 124% 0%, 124% 100%, 100% 100%)' },
-              {
-                clipPath: 'polygon(0% 0%, 124% 0%, 124% 100%, -24% 100%)',
-                duration: at(0.12),
-                ease: 'power2.inOut',
-              },
-              at(0.85),
+              snap,
+              { c: 0 },
+              { c: 1, duration: snapEnd - cutIn, ease: 'none', onUpdate: frameTheSnap },
+              cutIn,
             );
-            // Once the stage covers it, the held chapter leaves, so the settle reveals only the
-            // dark room and the chapter rising into it.
+            // Once the gap has opened past the screen, the held chapter leaves, so the settle
+            // reveals only the dark room and the chapter rising into it.
             cut.fromTo(
               ['.geometry-image', '.geometry-detail-frame'],
               { opacity: 1 },
-              { opacity: 0, duration: at(0.03) },
-              at(0.97),
+              { opacity: 0, duration: 0.005 },
+              snapEnd - 0.005,
             );
             // The stage holds while the chapter starts to rise beneath it, then settles into
             // the plate and stays there for the last fifth of the rise.
-            const settleFrom = r + (1 - r) * 0.22;
-            const settleTo = r + (1 - r) * 0.8;
-            const settle = gsap.parseEase('power3.inOut');
+            const settleFrom = r + (1 - r) * 0.3;
+            const settleTo = r + (1 - r) * 0.9;
+            const settle = gsap.parseEase('power2.inOut');
+            const breakTitle = first('#break-title');
+            const sideNotes = first('#break .sensory-notes');
+            const footCaption = first('#break .tasting-caption');
             const place = (progress: number) => {
               const slot = breakFigure.getBoundingClientRect();
               const width = slot.width;
               if (!width) return;
               const ratio = 941 / 1672;
-              let stageW = innerWidth;
+              // V2.11: the stage covers the screen, as the macro did, so the cut is matched.
+              let stageW = Math.max(innerWidth, innerHeight / ratio) * depth;
               let stageH = stageW * ratio;
-              if (stageH > innerHeight) {
-                stageH = innerHeight;
-                stageW = stageH / ratio;
-              }
               const s = settle(
                 Math.min(1, Math.max(0, (progress - settleFrom) / (settleTo - settleFrom))),
               );
+              const words = ['--settle-head', '--settle-side', '--settle-foot'];
               if (s === 1) {
                 gsap.set(breakPhoto, { clearProps: 'transform' });
+                for (const name of words) perfectBreak.style.removeProperty(name);
                 return;
               }
               const x = (innerWidth - stageW) / 2 + (slot.left - (innerWidth - stageW) / 2) * s;
               const y = (innerHeight - stageH) / 2 + (slot.top - (innerHeight - stageH) / 2) * s;
+              stageW = stageW + (width - stageW) * s;
+              stageH = stageW * ratio;
               gsap.set(breakPhoto, {
                 x: x - slot.left,
                 y: y - slot.top,
-                scale: stageW / width + (1 - stageW / width) * s,
+                scale: stageW / width,
                 transformOrigin: '0 0',
               });
+              // The chapter's words come up as the settling photograph clears them, each group
+              // on its own side, so no word is ever seen beneath or across the photograph.
+              const clear = (gapPx: number) => Math.min(1, Math.max(0, (gapPx - 6) / 70));
+              const head = breakTitle?.getBoundingClientRect().bottom ?? 0;
+              const side = sideNotes?.getBoundingClientRect().left ?? innerWidth;
+              const foot = footCaption?.getBoundingClientRect().top ?? innerHeight;
+              perfectBreak.style.setProperty(words[0]!, clear(y - head).toFixed(3));
+              perfectBreak.style.setProperty(words[1]!, clear(side - (x + stageW)).toFixed(3));
+              perfectBreak.style.setProperty(words[2]!, clear(foot - (y + stageH)).toFixed(3));
             };
-            const cutIn = r * 0.85;
-            // V2.9 The seam: a copper line rides the diagonal edge of the cut across the screen,
-            // so the ray that left the bar on the right comes back as the edge of the cut.
+            // The seam: a copper crack along the groove, then the two edges of the gap.
             const seam = first('.cut-seam');
-            const seamLines = seam ? Array.from(seam.querySelectorAll('line')) : [];
+            const near = seam
+              ? Array.from(seam.querySelectorAll('.cut-seam-glow, .cut-seam-line'))
+              : [];
+            const farLines = seam
+              ? Array.from(seam.querySelectorAll('.cut-seam-far-glow, .cut-seam-far'))
+              : [];
+            const line = (nodes: Element[], a: Point, b: Point) => {
+              for (const node of nodes) {
+                node.setAttribute('x1', a.x.toFixed(1));
+                node.setAttribute('y1', a.y.toFixed(1));
+                node.setAttribute('x2', b.x.toFixed(1));
+                node.setAttribute('y2', b.y.toFixed(1));
+              }
+            };
             const drawSeam = () => {
               if (!seam) return;
-              const edges = /polygon\(\s*(-?[\d.]+)%[^,]*,[^,]*,[^,]*,\s*(-?[\d.]+)%/.exec(
-                breakPhoto.style.clipPath,
-              );
-              const box = breakPhoto.getBoundingClientRect();
-              const top = edges ? Number(edges[1]) : 0;
-              const bottom = edges ? Number(edges[2]) : 0;
-              // Only while the edge is crossing the screen; it fades in and out at the sides.
-              if (!edges || !box.height || top <= 0 || top >= 124) {
+              if (crack) {
+                line(near, crack[0], crack[1]);
+                line(farLines, crack[0], crack[1]);
+                seam.style.opacity = '1';
+                return;
+              }
+              if (!gap?.length) {
                 seam.style.opacity = '0';
                 return;
               }
-              const x1 = box.left + (top / 100) * box.width;
-              const x2 = box.left + (bottom / 100) * box.width;
-              const slope = (x2 - x1) / box.height;
-              const ax = x1 - slope * box.top;
-              const bx = x1 + slope * (innerHeight - box.top);
-              for (const line of seamLines) {
-                line.setAttribute('x1', ax.toFixed(1));
-                line.setAttribute('y1', '0');
-                line.setAttribute('x2', bx.toFixed(1));
-                line.setAttribute('y2', String(innerHeight));
+              line(near, gap[0]!, gap[1]!);
+              line(farLines, gap[3]!, gap[2]!);
+              // The edges fade as the gap passes the edges of the screen.
+              const open = Math.min(1, Math.max(0, (snap.c - SNAP.crack) / (1 - SNAP.crack)));
+              seam.style.opacity = String(Math.max(0, 1 - open / 0.55));
+            };
+            const clipStage = () => {
+              if (!gap) {
+                gsap.set(breakPhoto, { clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)' });
+                return;
               }
-              seam.style.opacity = String(Math.min(1, top / 10, (124 - top) / 10));
+              if (snap.c >= 1) {
+                gsap.set(breakPhoto, { clearProps: 'clipPath' });
+                return;
+              }
+              const box = breakPhoto.getBoundingClientRect();
+              if (!box.width || !gap.length) {
+                gsap.set(breakPhoto, { clipPath: 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)' });
+                return;
+              }
+              // The whole stage, with a hole where each half still lies (even-odd).
+              const w = breakPhoto.offsetWidth;
+              const h = breakPhoto.offsetHeight;
+              const k = w / box.width;
+              const ring = (points: Point[]) =>
+                'M' +
+                points
+                  .map(
+                    (p) =>
+                      `${((p.x - box.left) * k).toFixed(1)} ${((p.y - box.top) * k).toFixed(1)}`,
+                  )
+                  .join(' L') +
+                ' Z';
+              const holes = pieces
+                .filter((piece) => piece.length > 2)
+                .map(ring)
+                .join(' ');
+              breakPhoto.style.clipPath = `path(evenodd, "M0 0 H${w} V${h} H0 Z ${holes}")`;
             };
             cut.eventCallback('onUpdate', () => {
               const progress = cut.progress();
@@ -907,6 +1163,8 @@ export function mountMotion(root: HTMLElement): () => void {
               // a jump back from below (navigation, a fast reverse) always lands here.
               if (progress <= cutIn) {
                 gsap.set(breakPhoto, { clearProps: 'transform,clipPath' });
+                for (const name of ['--settle-head', '--settle-side', '--settle-foot'])
+                  perfectBreak.style.removeProperty(name);
                 delete breakPhoto.dataset.staging;
                 if (seam) seam.style.opacity = '0';
                 if (progress === 0) {
@@ -924,8 +1182,10 @@ export function mountMotion(root: HTMLElement): () => void {
                       '.geometry-detail-frame',
                       '.geometry-detail-lens',
                       '.geometry-detail-lens img',
+                      '.geometry-detail-split',
                       '.geometry-detail-caption',
                       '.geometry-copy',
+                      '.detail-shade',
                       '.detail-lamp',
                       '.detail-ray',
                       '.detail-leaders',
@@ -934,29 +1194,19 @@ export function mountMotion(root: HTMLElement): () => void {
                     ],
                     { clearProps: 'all' },
                   );
+                  if (detailFrame) detailFrame.style.maskImage = '';
                 }
                 return;
               }
               place(progress);
+              clipStage();
               drawSeam();
-              // At rest the photograph carries no clipping edge for the Tasting Ritual, and
-              // before the sequence the intact bar has none either.
+              // At rest the photograph carries no clipping edge for the Tasting Ritual.
               if (progress === 1) gsap.set(breakPhoto, { clearProps: 'clipPath' });
               // The tasting marks belong to the plate, not to the stage.
               if (progress < 1) breakPhoto.dataset.staging = '';
               else delete breakPhoto.dataset.staging;
             });
-            // The anticipation: the stage arrives dark but for the seam of caramel between the
-            // pieces, and the light opens outward from it before the stage settles. The lamp
-            // only takes light away; at rest it is gone.
-            cut.fromTo('.break-lamp', { opacity: 0 }, { opacity: 1, duration: r * 0.02 }, cutIn);
-            cut.fromTo(
-              '.break-lamp',
-              { '--open': '3%' },
-              { '--open': '70%', duration: settleFrom - r * 0.97, ease: 'power2.inOut' },
-              r * 0.97,
-            );
-            cut.to('.break-lamp', { opacity: 0, duration: (1 - r) * 0.1 }, settleFrom);
             cut.fromTo(
               '#break-title span',
               { x: () => Math.round(innerWidth * 0.06) },
@@ -1078,7 +1328,7 @@ export function mountMotion(root: HTMLElement): () => void {
             );
           }
 
-          // ── 00:36 The Tasting Ritual ──────────────────────────────────────────────────
+          // ── 03 The Tasting Ritual ──────────────────────────────────────────────────
           sequence('kai-break-title', '.break-copy h2', [
             {
               selector: '.break-copy h2',
@@ -1128,14 +1378,18 @@ export function mountMotion(root: HTMLElement): () => void {
               '.contrast-element',
               '.contrast-harmony',
             );
-            // Points of the photograph (%), and where on screen the camera puts them (%).
+            // KAI V2.11: one continuous camera move, not three slides. Points of the photograph
+            // (%), and where on screen the camera puts them (%). The camera dwells a little at
+            // each element and glides between them; the key light travels with it.
             const shots = [
-              { fx: 21, fy: 56, sx: 34, sy: 50, scale: 1.22 },
-              { fx: 56, fy: 47, sx: 52, sy: 44, scale: 1.18 },
-              { fx: 83, fy: 58, sx: 68, sy: 54, scale: 1.22 },
+              { fx: 21, fy: 56, sx: 36, sy: 50, scale: 1.2 },
+              { fx: 56, fy: 47, sx: 50, sy: 46, scale: 1.16 },
+              { fx: 83, fy: 58, sx: 64, sy: 54, scale: 1.2 },
             ];
-            // The camera's pose for one shot: a scale about the camera's top-left corner and a
-            // shift, kept so the photograph always covers the screen.
+            const clampTo = (value: number, low: number, high: number) =>
+              Math.min(high, Math.max(low, value));
+            // The camera's pose: a scale about the camera's top-left corner and a shift, kept so
+            // the photograph always covers the screen.
             const aim = (fx: number, fy: number, sx: number, sy: number, scale: number) => {
               const w = contrastCamera.offsetWidth;
               const h = contrastCamera.offsetHeight;
@@ -1143,29 +1397,50 @@ export function mountMotion(root: HTMLElement): () => void {
               const top = (innerHeight - h) / 2;
               const x = (sx / 100) * innerWidth - left - (fx / 100) * w * scale;
               const y = (sy / 100) * innerHeight - top - (fy / 100) * h * scale;
-              const clampTo = (value: number, low: number, high: number) =>
-                Math.min(high, Math.max(low, value));
               return {
                 x: clampTo(x, innerWidth - left - w * scale, -left),
                 y: clampTo(y, innerHeight - top - h * scale, -top),
                 scale,
               };
             };
-            const pose = (index: number) => {
-              const shot = shots[index]!;
-              return {
-                x: () => aim(shot.fx, shot.fy, shot.sx, shot.sy, shot.scale).x,
-                y: () => aim(shot.fx, shot.fy, shot.sx, shot.sy, shot.scale).y,
-                scale: shot.scale,
-              };
+            const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+            // t runs 0 → 2 across the three elements; back mixes towards the whole (1).
+            const camera = { t: 0, back: 1, light: 0 };
+            const lamp = first('.contrast-lamp');
+            const frameTheTrack = () => {
+              const i = Math.min(1, Math.floor(camera.t));
+              const f = camera.t - i;
+              // A dwell at each element: the move eases out of one and into the next.
+              const k = f - Math.sin(2 * Math.PI * f) / (2 * Math.PI);
+              const a = shots[i]!;
+              const b = shots[i + 1]!;
+              const sx = lerp(a.sx, b.sx, k);
+              const sy = lerp(a.sy, b.sy, k);
+              const pose = aim(
+                lerp(a.fx, b.fx, k),
+                lerp(a.fy, b.fy, k),
+                sx,
+                sy,
+                lerp(a.scale, b.scale, k),
+              );
+              const back = gsap.parseEase('power2.inOut')(camera.back);
+              gsap.set(contrastCamera, {
+                x: pose.x * (1 - back),
+                y: pose.y * (1 - back),
+                scale: lerp(pose.scale, 1, back),
+                transformOrigin: '0 0',
+              });
+              if (lamp) {
+                lamp.style.setProperty('--lx', `${sx.toFixed(2)}%`);
+                lamp.style.setProperty('--ly', `${sy.toFixed(2)}%`);
+                lamp.style.setProperty('--lr', `${lerp(14, 40, back).toFixed(2)}vmax`);
+                lamp.style.opacity = (camera.light * (1 - back * 0.6)).toFixed(3);
+              }
             };
-            const lit = (index: number) => ({
-              '--lx': `${shots[index]!.sx}%`,
-              '--ly': `${shots[index]!.sy}%`,
-              '--lr': index === 1 ? '13vmax' : '11vmax',
+            cleanups.push(() => {
+              gsap.set(contrastCamera, { clearProps: 'all' });
+              if (lamp) lamp.removeAttribute('style');
             });
-            gsap.set(contrastCamera, { transformOrigin: '0 0' });
-            cleanups.push(() => gsap.set(contrastCamera, { clearProps: 'all' }));
             const travel = gsap.timeline({
               defaults: { ease: 'none', immediateRender: false },
               scrollTrigger: {
@@ -1176,63 +1451,48 @@ export function mountMotion(root: HTMLElement): () => void {
                 scrub: 0.6,
                 invalidateOnRefresh: true,
               },
+              onUpdate: frameTheTrack,
             });
-            // The establishing frame: the whole scene, dimmed, under the title.
+            // The establishing frame is the whole scene under the title; the camera pushes in
+            // onto the shell as the title lifts away, travels, and pulls back to the whole.
             travel
-              .fromTo(
-                contrastCamera,
-                { x: 0, y: 0, scale: 1.06 },
-                { x: 0, y: 0, scale: 1, duration: 0.12, ease: 'power1.out', immediateRender: true },
-                0,
-              )
-              .fromTo(
-                '.contrast-lamp',
-                { opacity: 0.6, '--lr': '0vmax', '--lx': '50%', '--ly': '50%' },
-                { opacity: 0.6, duration: 0.01, immediateRender: true },
-                0,
-              )
               .to(
                 '.contrast-head',
-                { y: () => -Math.round(innerHeight * 0.06), opacity: 0, duration: 0.07 },
-                0.1,
-              );
-            // The three shots: travel, light, words in; words out before the next move.
-            const moves = [0.13, 0.36, 0.59];
-            moves.forEach((start, index) => {
-              travel
-                .to(contrastCamera, { ...pose(index), duration: 0.1, ease: 'power2.inOut' }, start)
-                .to(
-                  '.contrast-lamp',
-                  { opacity: 1, ...lit(index), duration: 0.1, ease: 'power2.inOut' },
-                  start,
-                );
-              const words = select('.contrast-element')[index];
-              if (words) {
-                travel
-                  .fromTo(
-                    words,
-                    { opacity: 0, x: index === 0 ? 40 : -40 },
-                    { opacity: 1, x: 0, duration: 0.06, ease: 'power2.out' },
-                    start + 0.08,
-                  )
-                  .to(words, { opacity: 0, duration: 0.04, ease: 'power1.in' }, start + 0.2);
-              }
-            });
-            // Harmony: the camera pulls back to the whole and the room comes up.
-            travel
-              .to(
-                contrastCamera,
-                { x: 0, y: 0, scale: 1, duration: 0.12, ease: 'power2.inOut' },
-                0.82,
+                { y: () => -Math.round(innerHeight * 0.06), opacity: 0, duration: 0.08 },
+                0.05,
               )
-              .to('.contrast-lamp', { opacity: 0, '--lr': '40vmax', duration: 0.1 }, 0.83)
+              .fromTo(camera, { back: 1 }, { back: 0, duration: 0.15 }, 0.04)
+              .fromTo(camera, { light: 0 }, { light: 0.62, duration: 0.15 }, 0.04)
+              .fromTo(camera, { t: 0 }, { t: 2, duration: 0.6 }, 0.17)
+              .to(camera, { back: 1, duration: 0.13 }, 0.8)
+              .to(camera, { light: 0, duration: 0.12 }, 0.81);
+            // The words answer the focus from the far side and slide with the camera's travel.
+            // Each element's words hold while the camera is on it and hand over to the next.
+            const windows = [
+              [0.12, 0.3],
+              [0.33, 0.6],
+              [0.63, 0.8],
+            ];
+            select('.contrast-element').forEach((words, index) => {
+              const [enter, leave] = windows[index]!;
+              travel
+                .fromTo(
+                  words,
+                  { opacity: 0, x: 36 },
+                  { opacity: 1, x: 0, duration: 0.04, ease: 'power2.out' },
+                  enter!,
+                )
+                .to(words, { opacity: 0, x: -36, duration: 0.04, ease: 'power1.in' }, leave!);
+            });
+            travel
               .fromTo(
                 '.contrast-harmony',
                 { opacity: 0, y: 24 },
                 { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' },
-                0.88,
+                0.86,
               )
-              .to({}, { duration: 0.05 }, 0.95);
+              .to({}, { duration: 0.04 }, 0.96);
+            frameTheTrack();
           } else if (contrast) {
             sequence('kai-contrast-title', '.contrast-head h2', [
               {
@@ -1250,29 +1510,6 @@ export function mountMotion(root: HTMLElement): () => void {
                 at: 0.2,
               },
             ]);
-            // Each phone frame opens from the side its element sits on in the photograph.
-            const sides = ['inset(0% 100% 0% 0%)', 'inset(50% 0% 50% 0%)', 'inset(0% 0% 0% 100%)'];
-            select('.contrast-crop').forEach((crop, index) =>
-              sequence(
-                `kai-contrast-crop-${index}`,
-                `.contrast-element:nth-child(${index + 1}) .contrast-crop`,
-                [
-                  {
-                    selector: `.contrast-element:nth-child(${index + 1}) .contrast-crop`,
-                    from: { clipPath: sides[index]! },
-                    duration: 1.1,
-                    ease: 'expo.inOut',
-                  },
-                  {
-                    selector: `.contrast-element:nth-child(${index + 1}) .contrast-crop img`,
-                    from: { scale: 1.1 },
-                    duration: 1.4,
-                    ease: 'power2.out',
-                  },
-                ],
-                { atViewportEdge: true },
-              ),
-            );
             sequence(
               'kai-contrast-words',
               '.contrast-element',
@@ -1291,19 +1528,61 @@ export function mountMotion(root: HTMLElement): () => void {
               [
                 {
                   selector: '.contrast-shot',
-                  from: { clipPath: 'inset(0% 30% 0% 30%)' },
-                  duration: 1.3,
-                  ease: 'power3.inOut',
-                },
-                {
-                  selector: '.contrast-camera',
-                  from: { scale: 1.08 },
-                  duration: 1.6,
-                  ease: 'power2.out',
+                  from: { clipPath: mobile ? 'inset(0% 0% 0% 100%)' : 'inset(0% 30% 0% 30%)' },
+                  duration: mobile ? 1 : 1.3,
+                  ease: mobile ? 'expo.inOut' : 'power3.inOut',
                 },
               ],
               { atViewportEdge: true },
             );
+            // V2.11 phones: one frame of the whole scene pans from the shell to the almonds as
+            // it crosses the screen (position-locked, native scroll, no hold); the ruler's mark
+            // follows. At rest the frame is centred with all three elements in view.
+            const ruler = first('.contrast-ruler');
+            if (mobile && ruler) {
+              presented('.contrast-camera');
+              gsap
+                .timeline({
+                  defaults: { ease: 'none' },
+                  scrollTrigger: {
+                    id: 'kai-contrast-pan',
+                    trigger: '.contrast-shot',
+                    start: 'top 80%',
+                    end: 'bottom 20%',
+                    scrub: 0.5,
+                    invalidateOnRefresh: true,
+                  },
+                })
+                .fromTo(
+                  contrastCamera,
+                  { xPercent: 12.5 },
+                  { xPercent: -12.5, duration: 1, ease: 'sine.inOut' },
+                  0,
+                )
+                .fromTo(
+                  ruler,
+                  { '--mark': '8%' },
+                  { '--mark': '92%', duration: 1, ease: 'sine.inOut' },
+                  0,
+                );
+              cleanups.push(() => {
+                gsap.set([contrastCamera, ruler], { clearProps: 'all' });
+              });
+            } else {
+              sequence(
+                'kai-contrast-camera',
+                '.contrast-camera',
+                [
+                  {
+                    selector: '.contrast-camera',
+                    from: { scale: 1.08 },
+                    duration: 1.6,
+                    ease: 'power2.out',
+                  },
+                ],
+                { atViewportEdge: true },
+              );
+            }
             sequence('kai-contrast-harmony', '.contrast-harmony', [
               {
                 selector: '.contrast-harmony > span',
@@ -1314,7 +1593,7 @@ export function mountMotion(root: HTMLElement): () => void {
             ]);
           }
 
-          // ── 00:48 Liquid — fluid, atmospheric ─────────────────────────────────────────
+          // ── 04 Liquid — fluid, atmospheric ─────────────────────────────────────────
           // Geometry is cut with straight edges; the liquid opens from a soft ellipse on the
           // crest of the wave and the camera follows the wave up and to the right. The scrub
           // lags the scroll, so the frame keeps moving a moment after the visitor stops. The
@@ -1620,8 +1899,8 @@ export function mountMotion(root: HTMLElement): () => void {
                   },
                 })
                 .fromTo(night, { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
-                .fromTo(rig, { autoAlpha: 1 }, { autoAlpha: 0.4, duration: 1 }, 0)
-                .fromTo('.ritual-photo', { opacity: 1 }, { opacity: 0.5, duration: 1 }, 0);
+                .fromTo(rig, { autoAlpha: 1 }, { autoAlpha: 0.65, duration: 1 }, 0)
+                .fromTo('.ritual-photo', { opacity: 1 }, { opacity: 0.6, duration: 1 }, 0);
             }
             sequence(
               'kai-ritual-photo',
@@ -1647,7 +1926,7 @@ export function mountMotion(root: HTMLElement): () => void {
             ]);
           }
 
-          // ── 01:00 The moment — confident, cinematic ───────────────────────────────────
+          // ── 05 The moment — confident, cinematic ───────────────────────────────────
           // The last shot opens from a deep letterbox to the full frame as it is reached and
           // settles back; the line rises word by word; then the copper KAI rises into place
           // and its foil catches the light with the scroll, once, before the functional footer.
