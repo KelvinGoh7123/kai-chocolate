@@ -4,6 +4,32 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.10 supplied photographs
+
+Supplied by the user on 2026-11-27 as attachments to the V2.10 brief and copied byte-for-byte from the user's Downloads folder to the project root, where `/KAI-IMG-*.png` keeps them out of Git. They were not regenerated, retouched or uploaded anywhere. All five are RGB PNG, 1672 x 941, with no embedded ICC profile; origin and generator were not stated, so provenance and publication rights are **pending review** (`publicBuildApproved: false` in the manifest, as for the original set).
+
+| ID         | File                                   |     Bytes | SHA-256                                                            |
+| ---------- | -------------------------------------- | --------: | ------------------------------------------------------------------ |
+| KAI-IMG-06 | `KAI-IMG-06 — The Signature Break.png` | 2,310,137 | `66FA55DE6E4AF71E4911A4F8774693309F74B53EC5E6C05BB2B65E057C585A7B` |
+| KAI-IMG-07 | `KAI-IMG-07 — The Art of Detail.png`   | 2,003,955 | `944144F5E31D538B01318BF3B53314FD23D443AA9D58EE5E50168A938EAB70D9` |
+| KAI-IMG-08 | `KAI-IMG-08 — Beneath the Surface.png` | 2,008,307 | `BA6A689A7513F9F7EF920F630D1CED9776EBCE37103D647B0C16B9662EB90CE3` |
+| KAI-IMG-09 | `KAI-IMG-09 — The Midnight Ritual.png` | 2,071,365 | `7C7F3A3E76A19F564722CD40218B70CAED91B79096197C7C3C87C436209E8F11` |
+| KAI-IMG-10 | `KAI-IMG-10 — Three Elements.png`      | 2,047,425 | `79CA177729B2BC5C9B044CC310F6C9D97285D940A4E2E526AA7A4E30A750FFD0` |
+
+Review against the canonical mould: IMG-06 shows two 2 x 2 pieces (eight panels), lined-half pyramids and the KAI emboss on the upper piece, with caramel and almonds in the break; the two pieces are turned relative to each other, which reads as a break, not a mould change. IMG-07 is a macro of the lined facets and one emboss. IMG-08 shows the shell wall, glossy caramel and halved almonds. IMG-09 shows the canonical wrapper (its printed text, including a weight, is not repeated in site copy) beside broken pieces. IMG-10 shows smaller broken pieces with a pool of caramel and almonds. Limitation: every source is 1672 px wide, so the site never pushes a photograph past about 1.22x on screen.
+
+Derivatives (`python scripts/optimize-images.py --supplied`, Pillow, Lanczos, WebP quality 88, method 6), published from `static/media/images/` and recorded in `src/lib/media/supplied-image-derivatives.json`; 20 files, 1,928,598 bytes:
+
+| Key             | 480                    | 800                    | 1200                    | 1672                    |
+| --------------- | ---------------------- | ---------------------- | ----------------------- | ----------------------- |
+| signature-break | 31,136 `E0562D98…E3EE` | 77,840 `DB50C08C…1E63` | 147,284 `63FCFCA2…B1B7` | 234,586 `1100B198…19A4` |
+| surface-macro   | 27,840 `77ECA267…2B43` | 56,814 `B513AD8B…9D31` | 100,932 `D6AB1FE3…FDDB` | 153,368 `BF2C6EAE…37F5` |
+| interior        | 29,956 `8C79696A…669A` | 63,636 `34697EFB…B146` | 114,346 `95BAE6C0…6ED6` | 174,100 `4602EC09…0173` |
+| ritual          | 21,752 `217160C7…580D` | 52,238 `A6447099…5365` | 102,064 `EBD4F279…EAB6` | 167,564 `BB3EDA23…14EF` |
+| elements        | 27,618 `A8DAA93D…746B` | 61,678 `558DB3B8…0233` | 109,730 `1FA2A41F…5468` | 174,116 `B7276BA7…F650` |
+
+Full hashes are in the JSON file; `pnpm verify:static` accepts only these exact bytes and refuses any original's bytes in a build.
+
 ## KAI V2.9 media status
 
 KAI-IMG-06 Canonical Break, KAI-IMG-07 Geometric Surface Macro, KAI-IMG-08 Caramel Interior Macro and KAI-IMG-09 The Midnight Ritual had not been supplied: none was in the project folder, the repository, the Desktop, Downloads, Pictures, Documents or the project library (searched 2026-11-27), so none was reviewed, approved or integrated and no image was rejected. No media was added, generated, re-encoded, cropped, renamed or edited. The new survey only darkens the existing kai-canonical-bar WebP set on screen (a CSS mask) and draws copper lines over it; the push-in stays at the V2.6 1.06× (no new magnification). The mould conflict recorded in V2.8 remains: the cut still goes from the canonical bar to the star-mould break photograph until KAI-IMG-06 exists. After the phase all seven originals matched the audit (`pnpm verify:assets`) and both canonical masters matched `149A338C…D13A2` and `ED30433D…1D394`; `static/` and `src/lib/media` have no diff, and both static builds contain 55 files and 46 asset references.

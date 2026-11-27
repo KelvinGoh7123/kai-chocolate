@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.10 — Cinematic sensory experience
+
+On `feat/kai-v2-10-cinematic-sensory-experience` from V2.9 `56832ae`: integrate the five supplied photographs (KAI-IMG-06 Signature Break, 07 Surface Macro, 08 Caramel Interior, 09 Midnight Ritual, 10 Three Elements) as responsive WebP derivatives; move the Geometry camera from the whole bar into the macro and cut to the canonical break; make the Tasting Ritual an inspection of the interior; add The art of contrast; give the Midnight Ritual its photograph; compare with V2.9 at seven sizes with recordings; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md for commits). Next step, not started: a publication-rights review of all twelve images and the film, and a check on a physical phone and in Safari.
+
 ## KAI V2.9 — Cinematic photographic experience ("From Sculpture to Sensation")
 
 On `feat/kai-v2-9-cinematic-photographic-experience` from V2.8 `0988333`: verify whether KAI-IMG-06 to 09 were supplied; integrate only supplied assets that pass the ASSET_DIRECTION.md checks; reinvent the Geometry → break passage as one directed sequence with the approved photographs; keep the Tasting Ritual and Midnight Ritual unless their new photographs arrive; compare with V2.8 at seven sizes with recordings; full regression at both bases; one implementation and one documentation commit. Status: implemented and verified (implementation `39199fd`). No new photograph was supplied, so the sequence uses the canonical bar and the existing break photograph, and the two Rituals are unchanged. Next step, not started: supply KAI-IMG-06 (canonical break) and KAI-IMG-07 (surface macro); the sequence's survey and seam are built to cut to them without new choreography.
