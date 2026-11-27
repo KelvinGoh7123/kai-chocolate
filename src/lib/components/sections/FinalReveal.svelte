@@ -2,12 +2,12 @@
   import ProductImage from '../ProductImage.svelte';
 </script>
 
-<!-- 01:00 — The moment. The last shot of the commercial: the complete product at full screen
+<!-- 05 — The moment. The last shot of the commercial: the complete product at full screen
      width, then the end slate on black: the line, then the copper KAI lockup. -->
 <section id="reveal" class="reveal" aria-labelledby="reveal-title">
   <div class="reveal-head frame">
     <span class="chapter-mark reveal-folio"
-      ><b data-timecode="60" aria-hidden="true">01:00</b><span>The moment</span></span
+      ><b data-folio="05" aria-hidden="true">05</b><span>The moment</span></span
     >
   </div>
   <figure class="reveal-image shot">
@@ -28,8 +28,10 @@
 <style>
   .reveal {
     container-type: inline-size;
-    padding-block: clamp(3rem, 6vw, 6rem) clamp(4.5rem, 9vw, 9rem);
-    background: var(--color-espresso);
+    padding-block: clamp(1.75rem, 3.5vw, 3.5rem) clamp(4.5rem, 9vw, 9rem);
+    /* V2.11: the evening's warmth carries over the cut. The cocoa of the Midnight Ritual
+       lingers as a low ember at the top of the last shot instead of a black gap. */
+    background: linear-gradient(rgb(68 37 23), transparent min(46vh, 30rem)), var(--color-espresso);
   }
   .reveal-head {
     display: flex;

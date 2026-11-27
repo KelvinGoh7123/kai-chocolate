@@ -11,6 +11,7 @@
   import MidnightRitual from '../lib/components/sections/MidnightRitual.svelte';
   import FinalReveal from '../lib/components/sections/FinalReveal.svelte';
   import SiteFooter from '../lib/components/SiteFooter.svelte';
+  import ChapterIndex from '../lib/components/ChapterIndex.svelte';
 </script>
 
 <svelte:head>
@@ -46,6 +47,9 @@
       <svg class="cut-seam" aria-hidden="true" focusable="false">
         <line class="cut-seam-glow" x1="0" y1="0" x2="0" y2="0" />
         <line class="cut-seam-line" x1="0" y1="0" x2="0" y2="0" />
+        <!-- V2.11: when the macro breaks, the seam parts into the two edges of the gap. -->
+        <line class="cut-seam-far-glow" x1="0" y1="0" x2="0" y2="0" />
+        <line class="cut-seam-far" x1="0" y1="0" x2="0" y2="0" />
       </svg>
     </div>
     <Contrast />
@@ -53,6 +57,7 @@
     <MidnightRitual />
     <FinalReveal />
   </main>
+  <ChapterIndex />
   <SiteFooter />
 </div>
 
@@ -73,6 +78,9 @@
     position: sticky;
     top: var(--hold-top, 0px);
     z-index: 0;
+    /* V2.11: the macro covers the screen and its halves part beyond it; the page never
+       scrolls sideways to follow them. */
+    overflow-x: clip;
   }
   :global(.campaign[data-cut='on'] #break) {
     position: relative;
@@ -94,8 +102,23 @@
   :global(.campaign[data-cut='on'] .tasting-photo[data-staging]) {
     pointer-events: none;
   }
+  /* V2.11: while the broken bar is still a full-screen stage, the chapter's words wait; they
+     come up as the stage settles into its plate (--settle-head/-side/-foot, written by the
+     runtime from the stage's clearance of each), so no
+     heading is ever seen beneath or across the photograph. */
+  :global(.campaign[data-cut='on'] #break :is(.break-mark, #break-title, .break-description)) {
+    opacity: var(--settle-head, 1);
+    translate: 0 calc((1 - var(--settle-head, 1)) * 2.5rem);
+  }
+  :global(.campaign[data-cut='on'] #break .sensory-notes) {
+    opacity: var(--settle-side, 1);
+    translate: calc((1 - var(--settle-side, 1)) * 2rem) 0;
+  }
+  :global(.campaign[data-cut='on'] #break .tasting-caption) {
+    opacity: var(--settle-foot, 1);
+  }
   .break-sequence {
-    --cut-runway: 170vh;
+    --cut-runway: 110vh;
   }
   .cut-seam {
     display: none;
@@ -111,11 +134,13 @@
     opacity: 0;
     pointer-events: none;
   }
-  .cut-seam-line {
+  .cut-seam-line,
+  .cut-seam-far {
     stroke: #e8a06a;
     stroke-width: 1.25;
   }
-  .cut-seam-glow {
+  .cut-seam-glow,
+  .cut-seam-far-glow {
     stroke: rgb(198 124 72 / 0.22);
     stroke-width: 9;
   }
@@ -124,7 +149,7 @@
      through a runway in which the statement assembles and the manifesto is lit word by word
      with the scroll; every moment of the runway changes the type, and it holds no controls. */
   :global(.campaign[data-philosophy='hold'] .philosophy) {
-    --philosophy-runway: 110vh;
+    --philosophy-runway: 50vh;
     height: calc(100vh + var(--philosophy-runway));
   }
   :global(.campaign[data-philosophy='hold'] .philosophy-stage) {

@@ -124,18 +124,20 @@ for (const [width, height, minWidth] of [
   });
 }
 
-test('chapter navigation uses clean names and timecodes stay still', async ({ page }) => {
+// V2.11: the chapter marks are numbers (01 to 05), not timecodes: nothing on the page reads as
+// a playback clock or implies one minute.
+test('chapter navigation uses clean names and chapter numbers stay still', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  for (const name of ['Main navigation', 'Footer navigation'])
+  for (const name of ['Main navigation', 'Footer navigation', 'Chapters'])
     expect(await page.getByRole('navigation', { name }).textContent()).not.toMatch(/\d\d:\d\d/);
-  await expect(page.locator('#hero')).not.toContainText(/\d\d:\d\d/);
-  const mark = page.locator('#signature [data-timecode]');
+  await expect(page.locator('body')).not.toContainText(/\d\d:\d\d/);
+  const mark = page.locator('#signature [data-folio]');
   await mark.scrollIntoViewIfNeeded();
   const seen = new Set<string>();
   for (let i = 0; i < 8; i++) {
     seen.add((await mark.textContent())!);
     await page.waitForTimeout(100);
   }
-  expect([...seen]).toEqual(['00:12']);
+  expect([...seen]).toEqual(['01']);
 });

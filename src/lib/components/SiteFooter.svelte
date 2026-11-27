@@ -3,15 +3,15 @@
   <div class="footer-inner frame">
     <p>A fictional chocolate brand.<br />An independent portfolio concept.</p>
     <nav aria-label="Footer navigation">
-      <a href="#signature">Signature</a>
-      <a href="#philosophy">Philosophy</a>
-      <a href="#geometry">Geometry</a>
-      <a href="#break">The break</a>
-      <a href="#contrast">The art of contrast</a>
-      <a href="#liquid">Liquid indulgence</a>
-      <a href="#ritual">The ritual</a>
-      <a href="#reveal">The reveal</a>
-      <a href="#page-top">Back to top ↑</a>
+      <a class="kai-line" href="#signature">Signature</a>
+      <a class="kai-line" href="#philosophy">Philosophy</a>
+      <a class="kai-line" href="#geometry">Geometry</a>
+      <a class="kai-line" href="#break">The break</a>
+      <a class="kai-line" href="#contrast">The art of contrast</a>
+      <a class="kai-line" href="#liquid">Liquid indulgence</a>
+      <a class="kai-line" href="#ritual">The ritual</a>
+      <a class="kai-line" href="#reveal">The reveal</a>
+      <a class="kai-line" href="#page-top">Back to top ↑</a>
     </nav>
   </div>
 </footer>
@@ -47,9 +47,9 @@
     text-decoration: none;
     font-size: 0.9375rem;
   }
-  nav a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+  nav a {
+    --line-y: 0.55rem;
+    width: fit-content;
   }
   @media (max-width: 700px) {
     .footer-inner {

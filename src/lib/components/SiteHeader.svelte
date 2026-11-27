@@ -6,11 +6,11 @@
   <a class="wordmark" href={resolve('/')} aria-label="KAI Chocolate home"
     ><span>KAI</span><span>Chocolate</span></a
   >
-  <!-- Clean chapter names: the timecodes stay with the chapter headings, not the index. -->
+  <!-- Clean chapter names: the chapter numbers stay with the chapter headings, not the index. -->
   <nav aria-label="Main navigation">
-    <a href="#signature">Signature</a>
-    <a href="#geometry">Geometry</a>
-    <a href="#break">The break</a>
+    <a class="kai-line" href="#signature">Signature</a>
+    <a class="kai-line" href="#geometry">Geometry</a>
+    <a class="kai-line" href="#break">The break</a>
   </nav>
 </header>
 

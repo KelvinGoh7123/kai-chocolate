@@ -2,7 +2,7 @@
   import ProductImage from '../ProductImage.svelte';
 </script>
 
-<!-- 00:48 — Indulgence. The one immersive breath: the title is set inside the shot, in the
+<!-- 04 — Indulgence. The one immersive breath: the title is set inside the shot, in the
      dark air above the wave, and the photograph runs the full width of the screen. -->
 <section id="liquid" class="liquid" aria-labelledby="liquid-title">
   <figure class="liquid-image">
@@ -11,7 +11,7 @@
   <div class="liquid-copy frame">
     <div class="liquid-heading">
       <span class="chapter-mark liquid-mark"
-        ><b data-timecode="48" aria-hidden="true">00:48</b><span>Indulgence</span></span
+        ><b data-folio="04" aria-hidden="true">04</b><span>Indulgence</span></span
       >
       <h2 id="liquid-title">From form <span>to flow</span></h2>
     </div>

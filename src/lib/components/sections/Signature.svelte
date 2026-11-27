@@ -4,12 +4,12 @@
   const sizes = '(max-width: 700px) 230vw, (max-width: 1023px) 150vw, 100vw';
 </script>
 
-<!-- 00:12 — Anticipation. The sealed wrapper, shot like a monument: the title flanks it. -->
+<!-- 01 — Anticipation. The sealed wrapper, shot like a monument: the title flanks it. -->
 <section id="signature" class="signature" aria-labelledby="signature-title">
   <div class="signature-stage">
     <div class="signature-copy frame">
       <span class="chapter-mark"
-        ><b data-timecode="12" aria-hidden="true">00:12</b><span>Anticipation</span></span
+        ><b data-folio="01" aria-hidden="true">01</b><span>Anticipation</span></span
       >
       <h2 id="signature-title">
         <span class="title-the">The</span>

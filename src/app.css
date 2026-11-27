@@ -114,8 +114,9 @@ main {
   inherits: false;
   initial-value: 50%;
 }
-/* Timecode slate: the campaign is cut as one minute after midnight, 00:00 to 01:00.
-   The numerals are decorative (aria-hidden); the descriptor beside them is read aloud. */
+/* Chapter slate (V2.11): the five chapters are numbered 01 to 05; the intertitles between
+   them carry no number. The numerals are decorative (aria-hidden); the descriptor beside them
+   is read aloud. The copper rule is drawn in once, from the left, as the chapter arrives. */
 .chapter-mark {
   display: flex;
   flex-wrap: wrap;
@@ -152,6 +153,30 @@ main {
   width: clamp(1.5rem, 3vw, 2.75rem);
   height: 1px;
   background: currentColor;
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+}
+/* KAI V2.11 interaction language: a copper line is drawn under a link from the left as it is
+   approached (hover or keyboard focus) and leaves to the right as it is left. One short move,
+   never a loop; under reduced motion it simply appears. */
+.kai-line {
+  background: linear-gradient(var(--color-copper), var(--color-copper)) no-repeat;
+  background-position: right 0 bottom var(--line-y, 0.4rem);
+  background-size: 0% 1px;
+  transition:
+    background-size 420ms cubic-bezier(0.65, 0, 0.35, 1),
+    color 240ms ease-out;
+}
+.kai-line:hover,
+.kai-line:focus-visible,
+.kai-line[aria-current] {
+  background-position-x: left;
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kai-line {
+    transition: none;
+  }
 }
 .visually-hidden {
   position: absolute;

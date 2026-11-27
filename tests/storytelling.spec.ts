@@ -75,18 +75,13 @@ test('the new chapters carry the brand idea, the elements and the occasions in o
   // V2.10: the statement opens its own chapter, The art of contrast.
   await expect(page.locator('#contrast-title')).toHaveText('Three elements. One experience.');
   await expect(page.locator('.element-word')).toHaveText(['Dark', 'Golden', 'Roasted']);
-  // Intertitles are title cards, not shots: they carry no timecode, and the five chapters
-  // keep theirs.
+  // Intertitles are title cards, not shots: they carry no number, and the five chapters are
+  // numbered 01 to 05 (V2.11; V2.10 used timecodes 00:12 to 01:00).
   await expect(
-    page.locator('#philosophy [data-timecode], #contrast [data-timecode], #ritual [data-timecode]'),
+    page.locator('#philosophy [data-folio], #contrast [data-folio], #ritual [data-folio]'),
   ).toHaveCount(0);
-  await expect(page.locator('[data-timecode]')).toHaveText([
-    '00:12',
-    '00:24',
-    '00:36',
-    '00:48',
-    '01:00',
-  ]);
+  await expect(page.locator('[data-timecode]')).toHaveCount(0);
+  await expect(page.locator('main [data-folio]')).toHaveText(['01', '02', '03', '04', '05']);
   // The philosophy has no photograph; V2.10 gives the ritual one (KAI-IMG-09). Nothing to buy.
   await expect(page.locator('#philosophy img')).toHaveCount(0);
   await expect(page.locator('#ritual img')).toHaveCount(1);
@@ -122,8 +117,9 @@ for (const [width, height] of [
       const section = document.querySelector<HTMLElement>('#philosophy')!;
       return section.offsetHeight - innerHeight;
     });
-    expect(runway).toBeGreaterThan(height);
-    expect(runway).toBeLessThan(height * 1.2);
+    // V2.11: a 50vh runway (V2.10: 110vh).
+    expect(runway).toBeGreaterThan(height * 0.45);
+    expect(runway).toBeLessThan(height * 0.55);
 
     // Rising: the words are still travelling to their places, from both sides. (V2.8 sets the
     // statement by the time the card's top is a quarter of the way up, so "rising" is sampled

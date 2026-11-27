@@ -74,7 +74,7 @@
     position: relative;
     container-type: inline-size;
     overflow-x: clip;
-    padding-block: var(--chapter-space) clamp(4rem, 9vw, 9rem);
+    padding-block: var(--chapter-space) clamp(3rem, 6vw, 6rem);
     background:
       radial-gradient(70% 50% at 80% 0%, rgb(22 10 7 / 0.35), transparent 70%),
       radial-gradient(60% 45% at 12% 100%, rgb(22 10 7 / 0.4), transparent 70%), var(--color-cocoa);
@@ -129,7 +129,8 @@
   .ritual-night {
     inset: auto 0 0;
     height: 55%;
-    background: linear-gradient(to top, var(--color-espresso) 14%, transparent);
+    /* V2.11: the night falls to the ember the closing shot opens on, not to black. */
+    background: linear-gradient(to top, rgb(68 37 23) 14%, transparent);
   }
   .ritual-head,
   .ritual-horizon,
@@ -306,7 +307,7 @@
       grid-template-areas: 'numeral title' '. line';
       align-content: center;
       column-gap: clamp(1rem, 2cqi, 2rem);
-      min-height: 62svh;
+      min-height: 42svh;
     }
     .occasion-numeral {
       grid-area: numeral;

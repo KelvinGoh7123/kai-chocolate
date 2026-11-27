@@ -2,10 +2,10 @@
   import CinematicVideo from './CinematicVideo.svelte';
 </script>
 
-<!-- 00:00 — Midnight. A title sequence: the two words of the name bracket the film on a
+<!-- Midnight. A title sequence: the two words of the name bracket the film on a
      diagonal, as the facets on the bar do. On desktop the film is a full-bleed title card and
      each word sits inside it, on the dark masked corner and lower band only, never over the
-     product. No timecode sits beside the film, where it would read as a playback clock. -->
+     product. No chapter number sits beside the film, where it would read as a playback clock. -->
 <section id="hero" class="hero" aria-labelledby="hero-title">
   <div class="hero-stage">
     <h1 id="hero-title" class="hero-title">

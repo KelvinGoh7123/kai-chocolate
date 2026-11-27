@@ -15,7 +15,7 @@
 </script>
 
 <!-- Intertitle between Signature and Geometry: what KAI stands for, before the product is
-     taken apart. It carries no timecode: it is a title card between shots, not a shot. -->
+     taken apart. It carries no chapter number: it is a title card between shots, not a shot. -->
 <section id="philosophy" class="philosophy" aria-labelledby="philosophy-title">
   <div class="philosophy-stage frame">
     <span class="chapter-mark interlude-mark"><span>The KAI philosophy</span></span>
