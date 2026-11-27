@@ -106,9 +106,10 @@
      come up as the stage settles into its plate (--settle-head/-side/-foot, written by the
      runtime from the stage's clearance of each), so no
      heading is ever seen beneath or across the photograph. */
+  /* V2.12: the heading rides above the settling photograph's top edge (--settle-lift). */
   :global(.campaign[data-cut='on'] #break :is(.break-mark, #break-title, .break-description)) {
     opacity: var(--settle-head, 1);
-    translate: 0 calc((1 - var(--settle-head, 1)) * 2.5rem);
+    translate: 0 var(--settle-lift, 0px);
   }
   :global(.campaign[data-cut='on'] #break .sensory-notes) {
     opacity: var(--settle-side, 1);

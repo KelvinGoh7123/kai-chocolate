@@ -110,8 +110,10 @@ for (const [width, height] of [
     await expect(page.locator('.tasting-photo')).toHaveAttribute('data-staging', '');
     await expect(page.locator('.tasting-mark').first()).toHaveCSS('opacity', '0');
 
-    // Settling: between the stage and the plate.
-    await placeBreak(page, height * 0.5);
+    // Settling: between the stage and the plate. V2.12: the broken bar is held as the whole
+    // screen through most of the rise and pulls back into its plate only as the chapter
+    // lands (V2.11 measured this at half a screen; it is now a moment of the last quarter).
+    await placeBreak(page, height * 0.12);
     await frame(page);
     const settling = await photoRect(page);
     expect(settling.width).toBeLessThan(stage.width - 20);

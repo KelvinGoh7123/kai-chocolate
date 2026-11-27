@@ -163,8 +163,9 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* V2.12: a lighter lamp (was 0.7), so the bar is never muddy while the ray crosses it. */
   .geometry-lamp {
-    background: rgb(14 7 5 / 0.7);
+    background: rgb(14 7 5 / 0.5);
     mask-image: linear-gradient(
       113deg,
       #000 calc(var(--sweep) - 38%),
@@ -223,6 +224,16 @@
     position: absolute;
     inset: 0;
     display: none;
+    pointer-events: none;
+  }
+  /* V2.12: the shadow a parting half falls into (a gradient written by the motion runtime
+     while the macro breaks; nothing at rest). It only takes light away. */
+  .geometry-detail-lens::after,
+  .geometry-detail-split::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--half-shade, none);
     pointer-events: none;
   }
   /* A floor of shade for the notes, when the detail fills the screen. Transparent at rest. */
@@ -396,19 +407,32 @@
       visibility: hidden;
       pointer-events: none;
     }
+    /* V2.12: over the full-screen macro, each note stands at the foot of its own leader
+       (--lines-x and --emboss-x are the leaders' feet on screen, written by the runtime as the
+       detail fills the screen), just past the line, so no leader ever crosses a word. */
     :global(.campaign[data-cut='on']) .geometry-detail-caption {
-      grid-column: 1;
-      grid-row: 5;
-      align-self: end;
-      grid-template-columns: repeat(2, minmax(0, 24ch));
-      column-gap: clamp(2rem, 4cqi, 4rem);
-      position: relative;
+      --gap: 2.5rem;
+      position: absolute;
+      inset: auto 0 clamp(2rem, 7vh, 4.5rem) var(--lines-x, var(--gutter));
       z-index: 2;
-      padding: 0 0 0.4rem;
+      grid-template-columns:
+        minmax(0, calc(var(--emboss-x, 60vw) - var(--lines-x, 0px) - var(--gap)))
+        minmax(0, 22ch);
+      column-gap: var(--gap);
+      align-items: end;
+      padding: 0 var(--gutter) 0 1rem;
       opacity: 0;
     }
     :global(.campaign[data-cut='on']) .detail-kicker {
-      grid-column: 1 / -1;
+      grid-column: 1;
+      grid-row: 1;
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-caption .detail-note {
+      grid-row: 2;
+      max-width: 22ch;
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-caption .detail-note-emboss {
+      grid-column: 2;
     }
     :global(.campaign[data-cut='on']) .geometry-detail-caption .detail-note {
       color: var(--color-cream);

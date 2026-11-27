@@ -615,7 +615,12 @@ export function mountMotion(root: HTMLElement): () => void {
               document.removeEventListener('click', toGeometry);
               geometry.style.removeProperty('--hold-top');
               delete breakPhoto.dataset.staging;
-              for (const name of ['--settle-head', '--settle-side', '--settle-foot'])
+              for (const name of [
+                '--settle-head',
+                '--settle-side',
+                '--settle-foot',
+                '--settle-lift',
+              ])
                 perfectBreak.style.removeProperty(name);
               delete root.dataset.cut;
               delete root.dataset.philosophy;
@@ -666,8 +671,10 @@ export function mountMotion(root: HTMLElement): () => void {
             cut.fromTo(
               '.geometry-veil',
               // V2.11: the house lights go down around the bar; no curtain edge crosses the page.
+              // V2.12: to the full espresso of the next chapter, so no second dark tone is
+              // seen above it as it rises.
               { opacity: 0 },
-              { opacity: 0.94, duration: at(0.1), ease: 'power2.in' },
+              { opacity: 1, duration: at(0.1), ease: 'power2.in' },
               0,
             );
             cut.fromTo(
@@ -756,6 +763,14 @@ export function mountMotion(root: HTMLElement): () => void {
                 detailFrame.style.maskImage = '';
                 return;
               }
+              // V2.12: while the macro is smaller than its frame its own edges are feathered,
+              // so it is never seen as a card laid on the bar: focus arrives, no edge crosses.
+              const feather = (on: boolean) => {
+                lens.style.maskImage = on
+                  ? 'linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent)'
+                  : '';
+                lens.style.maskComposite = on ? 'intersect' : '';
+              };
               const split = 0.42;
               if (z < split) {
                 gsap.set(barImage, {
@@ -764,6 +779,7 @@ export function mountMotion(root: HTMLElement): () => void {
                   transformOrigin: `${EMBOSS.x}% ${EMBOSS.y}%`,
                 });
                 gsap.set(detailFrame, { visibility: 'hidden' });
+                feather(false);
                 return;
               }
               const q = (z - split) / (1 - split);
@@ -789,6 +805,7 @@ export function mountMotion(root: HTMLElement): () => void {
                 scale: macroScale,
                 transformOrigin: `${MACRO.x}% ${MACRO.y}%`,
               });
+              feather(q < 1);
               if (q >= 1) gsap.set(lens, { clearProps: 'transform' });
             };
             cut.fromTo(
@@ -823,6 +840,15 @@ export function mountMotion(root: HTMLElement): () => void {
                 scale: 1 + (cover - 1) * e,
                 transformOrigin: '0 0',
               });
+              // V2.12: each note stands at the foot of its own leader, just past the line, so
+              // a leader never crosses the words and every word names what is above it.
+              const caption = first('.geometry-detail-caption');
+              if (caption) {
+                const shown = detailFrame.getBoundingClientRect();
+                const foot = (x: number) => shown.left + (shown.width * x) / 1672;
+                caption.style.setProperty('--lines-x', `${foot(330).toFixed(1)}px`);
+                caption.style.setProperty('--emboss-x', `${foot(1122).toFixed(1)}px`);
+              }
             };
             cut.fromTo(
               expansion,
@@ -844,8 +870,9 @@ export function mountMotion(root: HTMLElement): () => void {
             );
             cut.fromTo(
               '.detail-lamp',
+              // V2.12: a lighter lamp; the engraving stays readable in the dark band.
               { opacity: 0 },
-              { opacity: 0.8, duration: at(0.03) },
+              { opacity: 0.55, duration: at(0.03) },
               at(0.55),
             );
             cut.fromTo('.detail-ray', { opacity: 0 }, { opacity: 1, duration: at(0.02) }, at(0.56));
@@ -915,6 +942,7 @@ export function mountMotion(root: HTMLElement): () => void {
               if (c <= 0) {
                 gsap.set(otherHalf, { clearProps: 'all' });
                 gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                lens.style.removeProperty('--half-shade');
                 gap = null;
                 pieces = [];
                 crack = null;
@@ -925,6 +953,7 @@ export function mountMotion(root: HTMLElement): () => void {
                 // Both halves have left the screen: nothing of the macro stays behind.
                 gsap.set(otherHalf, { clearProps: 'all' });
                 gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                lens.style.removeProperty('--half-shade');
                 gap = [];
                 pieces = [];
                 crack = null;
@@ -956,6 +985,7 @@ export function mountMotion(root: HTMLElement): () => void {
                 depth = 1.06;
                 gsap.set(otherHalf, { clearProps: 'all' });
                 gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
+                lens.style.removeProperty('--half-shade');
                 return;
               }
               crack = null;
@@ -973,9 +1003,14 @@ export function mountMotion(root: HTMLElement): () => void {
               );
               // Slow at first, so the caramel is found in a narrow gap before the halves leave.
               const d = o ** 1.6 * reach * 1.1;
+              // V2.12: caramel first. The half that covers the caramel (the far side of the
+              // groove) leaves faster, so the gap opens over the filling before the other half
+              // has moved far; both have still left the screen when the snap is complete.
+              const dist = (sign: number) => d * (sign > 0 ? 1.5 : 1);
               const turn = 3.2 * o;
               const grow = 1 + 0.05 * o;
-              depth = 1.06 - 0.06 * gsap.parseEase('power2.out')(o);
+              // V2.12: one continuous pull-back, 1.06 → 1.03 here, → 1 through the held shot.
+              depth = 1.06 - 0.03 * gsap.parseEase('power2.out')(o);
               const half = (sign: number) => {
                 const side = (p: Point, k: number): Point => ({
                   x: p.x + n.x * far * k * sign,
@@ -988,8 +1023,8 @@ export function mountMotion(root: HTMLElement): () => void {
                   .join(', ');
                 return {
                   clipPath: `polygon(${poly})`,
-                  x: n.x * d * sign,
-                  y: n.y * d * sign,
+                  x: n.x * dist(sign) * sign,
+                  y: n.y * dist(sign) * sign,
                   rotation: turn * sign,
                   scale: grow,
                   transformOrigin: `${P.x.toFixed(1)}px ${P.y.toFixed(1)}px`,
@@ -997,14 +1032,33 @@ export function mountMotion(root: HTMLElement): () => void {
               };
               gsap.set(otherHalf, { display: 'block', ...half(1) });
               gsap.set(lens, half(-1));
+              // V2.12: each half falls into shadow as it leaves the light of the break, from its
+              // far side in towards the broken edge; the edges of the photograph, which a moving
+              // half would otherwise show, go dark first. Light is only taken away.
+              const fall = (node: HTMLElement, sign: number) => {
+                const vx = n.x * sign;
+                const vy = n.y * sign;
+                const theta = Math.atan2(vx, -vy);
+                const L = Math.abs(width * Math.sin(theta)) + Math.abs(height * Math.cos(theta));
+                const edge = (P.x - width / 2) * vx + (P.y - height / 2) * vy + L / 2;
+                const from = edge + L * Math.max(0, 0.3 - 0.34 * o);
+                const to = from + L * 0.24;
+                const dark = (0.94 * Math.min(1, o * 1.6)).toFixed(3);
+                node.style.setProperty(
+                  '--half-shade',
+                  `linear-gradient(${((theta * 180) / Math.PI).toFixed(2)}deg, rgb(12 6 4 / 0) ${from.toFixed(1)}px, rgb(12 6 4 / ${dark}) ${to.toFixed(1)}px)`,
+                );
+              };
+              fall(lens, -1);
+              fall(otherHalf, 1);
               // Where each half's edge now lies: scale and turn about P, then move.
               const moved = (p: Point, sign: number): Point => {
                 const t = (turn * sign * Math.PI) / 180;
                 const dx = (p.x - P.x) * grow;
                 const dy = (p.y - P.y) * grow;
                 return toScreen({
-                  x: P.x + dx * Math.cos(t) - dy * Math.sin(t) + n.x * d * sign,
-                  y: P.y + dx * Math.sin(t) + dy * Math.cos(t) + n.y * d * sign,
+                  x: P.x + dx * Math.cos(t) - dy * Math.sin(t) + n.x * dist(sign) * sign,
+                  y: P.y + dx * Math.sin(t) + dy * Math.cos(t) + n.y * dist(sign) * sign,
                 });
               };
               gap = [
@@ -1045,12 +1099,17 @@ export function mountMotion(root: HTMLElement): () => void {
               { opacity: 0, duration: 0.005 },
               snapEnd - 0.005,
             );
-            // The stage holds while the chapter starts to rise beneath it, then settles into
-            // the plate and stays there for the last fifth of the rise.
-            const settleFrom = r + (1 - r) * 0.3;
-            const settleTo = r + (1 - r) * 0.9;
+            // V2.12: the broken bar is held as the whole screen, caramel at its heart, while the
+            // chapter rises unseen beneath it; only when the chapter is nearly in place does the
+            // camera pull back into the plate, so the words come up around a photograph that is
+            // already composed and no empty, dark frame is ever passed through (V2.11 settled
+            // from 0.3 to 0.9 of the rise, while the plate was still below the screen).
+            const settleFrom = r + (1 - r) * 0.74;
+            const settleTo = r + (1 - r) * 0.985;
+            const held = gsap.parseEase('sine.inOut');
+            const tilt = gsap.parseEase('power3.out');
             const settle = gsap.parseEase('power2.inOut');
-            const breakTitle = first('#break-title');
+            const breakMark = first('#break .break-mark');
             const sideNotes = first('#break .sensory-notes');
             const footCaption = first('#break .tasting-caption');
             const place = (progress: number) => {
@@ -1058,20 +1117,28 @@ export function mountMotion(root: HTMLElement): () => void {
               const width = slot.width;
               if (!width) return;
               const ratio = 941 / 1672;
+              if (progress >= snapEnd)
+                depth =
+                  1.03 -
+                  0.03 *
+                    held(Math.min(1, (progress - snapEnd) / Math.max(1e-6, settleFrom - snapEnd)));
               // V2.11: the stage covers the screen, as the macro did, so the cut is matched.
               let stageW = Math.max(innerWidth, innerHeight / ratio) * depth;
               let stageH = stageW * ratio;
-              const s = settle(
-                Math.min(1, Math.max(0, (progress - settleFrom) / (settleTo - settleFrom))),
-              );
-              const words = ['--settle-head', '--settle-side', '--settle-foot'];
-              if (s === 1) {
+              const t = Math.min(1, Math.max(0, (progress - settleFrom) / (settleTo - settleFrom)));
+              // V2.12: the camera tilts before it pulls back: the shot drops to the plate's line
+              // first, uncovering the heading above it, then narrows into the plate, uncovering
+              // the notes beside it. The two moves overlap, so it reads as one camera move.
+              const s = settle(Math.min(1, Math.max(0, (t - 0.3) / 0.7)));
+              const sy = tilt(Math.min(1, t / 0.5));
+              const words = ['--settle-head', '--settle-side', '--settle-foot', '--settle-lift'];
+              if (t === 1) {
                 gsap.set(breakPhoto, { clearProps: 'transform' });
                 for (const name of words) perfectBreak.style.removeProperty(name);
                 return;
               }
               const x = (innerWidth - stageW) / 2 + (slot.left - (innerWidth - stageW) / 2) * s;
-              const y = (innerHeight - stageH) / 2 + (slot.top - (innerHeight - stageH) / 2) * s;
+              const y = (innerHeight - stageH) / 2 + (slot.top - (innerHeight - stageH) / 2) * sy;
               stageW = stageW + (width - stageW) * s;
               stageH = stageW * ratio;
               gsap.set(breakPhoto, {
@@ -1083,10 +1150,19 @@ export function mountMotion(root: HTMLElement): () => void {
               // The chapter's words come up as the settling photograph clears them, each group
               // on its own side, so no word is ever seen beneath or across the photograph.
               const clear = (gapPx: number) => Math.min(1, Math.max(0, (gapPx - 6) / 70));
-              const head = breakTitle?.getBoundingClientRect().bottom ?? 0;
+              // V2.12: the heading rides on the photograph's top edge, keeping its own distance
+              // above the plate (--settle-lift), so as the shot drops it is uncovered with it,
+              // as a camera tilting up finds the title over its subject: it is never beneath the
+              // photograph and never waits on an empty frame (V2.11 held it until the plate was
+              // almost home, over a dark screen). It comes up once wholly on screen.
+              const span = breakFigure.offsetTop - (breakMark?.offsetTop ?? breakFigure.offsetTop);
+              perfectBreak.style.setProperty('--settle-lift', `${(y - slot.top).toFixed(1)}px`);
+              perfectBreak.style.setProperty(
+                words[0]!,
+                Math.min(1, Math.max(0, (y - span) / 56)).toFixed(3),
+              );
               const side = sideNotes?.getBoundingClientRect().left ?? innerWidth;
               const foot = footCaption?.getBoundingClientRect().top ?? innerHeight;
-              perfectBreak.style.setProperty(words[0]!, clear(y - head).toFixed(3));
               perfectBreak.style.setProperty(words[1]!, clear(side - (x + stageW)).toFixed(3));
               perfectBreak.style.setProperty(words[2]!, clear(foot - (y + stageH)).toFixed(3));
             };
@@ -1163,7 +1239,12 @@ export function mountMotion(root: HTMLElement): () => void {
               // a jump back from below (navigation, a fast reverse) always lands here.
               if (progress <= cutIn) {
                 gsap.set(breakPhoto, { clearProps: 'transform,clipPath' });
-                for (const name of ['--settle-head', '--settle-side', '--settle-foot'])
+                for (const name of [
+                  '--settle-head',
+                  '--settle-side',
+                  '--settle-foot',
+                  '--settle-lift',
+                ])
                   perfectBreak.style.removeProperty(name);
                 delete breakPhoto.dataset.staging;
                 if (seam) seam.style.opacity = '0';
@@ -1960,6 +2041,28 @@ export function mountMotion(root: HTMLElement): () => void {
                 { scale: 1, duration: 1, ease: 'power2.out' },
                 0,
               );
+            // V2.12 the lights go down on the last shot as it leaves for the end slate, so the
+            // line and the copper KAI are read in the dark the photograph hands over to.
+            gsap.fromTo(
+              '.reveal-image',
+              { '--dusk': 0 },
+              {
+                '--dusk': 1,
+                ease: 'power1.in',
+                immediateRender: false,
+                scrollTrigger: {
+                  id: 'kai-final-dusk',
+                  trigger: '.reveal-image',
+                  start: 'center 40%',
+                  end: 'bottom 10%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+            cleanups.push(() => {
+              gsap.set('.reveal-image', { clearProps: '--dusk' });
+            });
             gsap
               .timeline({
                 defaults: { ease: 'none' },

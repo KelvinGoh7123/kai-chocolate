@@ -54,6 +54,23 @@
     background: linear-gradient(to top, var(--color-espresso), transparent 16%);
     pointer-events: none;
   }
+  /* V2.12 the lights go down: as the shot leaves for the end slate, the room darkens from the
+     edges in, and the wrapper and the bar at its heart are the last things lit. --dusk is
+     written by the motion runtime on wide screens (0 at rest); it only takes light away. */
+  .reveal-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+      70% 85% at 34% 46%,
+      rgb(14 7 5 / 0.18) 0%,
+      rgb(14 7 5 / 0.5) 55%,
+      rgb(14 7 5 / 0.86) 100%
+    );
+    opacity: var(--dusk, 0);
+    pointer-events: none;
+  }
   .reveal-slate {
     display: grid;
     justify-items: center;
