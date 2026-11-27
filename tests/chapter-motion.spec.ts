@@ -14,11 +14,22 @@ const runtimeFile = manifest['src/lib/motion/runtime.ts']!.file;
 // so a timing assertion measures the motion rather than the renderer catching up.
 async function settleAfterJump(page: Page) {
   await page.evaluate(async () => {
+    // Images with no box (V2.10 phone-only frames on wide screens) are never decoded.
     const near = Array.from(document.images).filter((img) => {
       const bounds = img.getBoundingClientRect();
+      if (!bounds.width) return false;
       return bounds.bottom > -innerHeight && bounds.top < innerHeight * 2.5;
     });
-    await Promise.all(near.map((img) => img.decode().catch(() => undefined)));
+    // A lazy image that has not started loading may never settle its decode(), so each waits
+    // at most 2 s.
+    await Promise.all(
+      near.map((img) =>
+        Promise.race([
+          img.decode().catch(() => undefined),
+          new Promise((resolve) => setTimeout(resolve, 2000)),
+        ]),
+      ),
+    );
     await new Promise<void>((resolve) => {
       const deadline = performance.now() + 3000;
       let last = performance.now();
@@ -144,7 +155,7 @@ for (const width of [390, 1440]) {
     await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
     await page.evaluate(() => document.fonts.ready);
     const figure = page.locator('.break-image');
-    const photo = figure.locator('.tasting-photo img');
+    const photo = figure.locator('.tasting-photo > img');
     await expect(photo).toHaveCSS('opacity', '1');
     const first = await enterPhoto(figure);
     expect(first.opacity).toBe(1);

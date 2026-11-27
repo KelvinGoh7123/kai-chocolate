@@ -14,7 +14,7 @@ test('the tasting map connects the photographed details to all three notes', asy
   await expect(shell).toBeFocused();
   await expect(shell).toHaveAttribute('aria-pressed', 'true');
   await expect(section.getByRole('status')).toHaveText(
-    'Dark chocolate shell · Fine ridges catch the light on the shell.',
+    'Dark chocolate shell · A crisp wall of dark chocolate around the filling.',
   );
   await page.keyboard.press('Tab');
   await expect(caramel).toBeFocused();
@@ -45,7 +45,7 @@ test('a touch visitor can inspect and clear an almond detail without hover', asy
     await almond.tap();
     await expect(almond).toHaveAttribute('aria-pressed', 'true');
     await expect(status).toHaveText(
-      'Roasted almond texture · A pale almond piece sits in the broken edge.',
+      'Roasted almond texture · Halved almonds set into the caramel.',
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     const target = (await almond.boundingBox())!;
@@ -53,7 +53,7 @@ test('a touch visitor can inspect and clear an almond detail without hover', asy
     expect(target.height).toBeGreaterThanOrEqual(44);
     await almond.tap();
     await expect(almond).toHaveAttribute('aria-pressed', 'false');
-    await expect(status).toHaveText('Three details · Select one to trace the break.');
+    await expect(status).toHaveText('Beneath the surface · Select an element to look inside.');
   } finally {
     await context.close();
   }
@@ -76,7 +76,7 @@ test('the break presents three clearly fictional sensory notes', async ({ page }
   await expect(page.locator('#break .break-description')).toHaveText(
     'A delicate snap. A ribbon of golden caramel. The crunch of roasted almonds.',
   );
-  await expect(page.locator('main section')).toHaveCount(8);
+  await expect(page.locator('main section')).toHaveCount(9);
   await expect(page.locator('audio')).toHaveCount(0);
   expect((await page.locator('#break').boundingBox())!.height).toBeLessThan(1253);
 });
@@ -183,7 +183,7 @@ test('the tasting caption keeps one height from the prompt through every detail'
     const section = page.locator('#break');
     const caption = section.locator('.tasting-caption');
     await expect(section.getByRole('status')).toHaveText(
-      'Three details · Select one to trace the break.',
+      'Beneath the surface · Select an element to look inside.',
     );
     const heights = [(await caption.boundingBox())!.height];
     for (const name of [

@@ -592,12 +592,18 @@ export function mountMotion(root: HTMLElement): () => void {
               delete root.dataset.cut;
               delete root.dataset.philosophy;
               first('.cut-seam')?.style.removeProperty('opacity');
+              gsap.set(
+                select(
+                  '.geometry-image img, .geometry-detail-frame, .geometry-detail-lens, .geometry-detail-lens img, .geometry-detail-caption, .geometry-copy, .break-lamp',
+                ),
+                { clearProps: 'all' },
+              );
             });
 
             const padding = () =>
               parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-            // The runway is the held part of the passage; page CSS reserves the same 80vh.
-            const runway = () => innerHeight * 0.8;
+            // The runway is the held part of the passage; page CSS reserves the same 170vh.
+            const runway = () => innerHeight * 1.7;
             // r: the share of the sequence spent while the break is still below the screen.
             const r = runway() / (runway() + innerHeight - padding());
             // Nothing is written before the sequence is reached, so the once-only Geometry
@@ -615,121 +621,222 @@ export function mountMotion(root: HTMLElement): () => void {
               },
             });
 
-            // 1–3 The intact bar, reframed. The cream room goes dark around it, the wide shot
-            // closes to a portrait frame on the bar and pushes in a little, and the closing
-            // line turns copper as its score line draws: architecture before the break.
-            cut.fromTo(
-              '.geometry-image img',
-              { scale: 1 },
-              { scale: 1.06, duration: r, transformOrigin: '50% 50%', ease: 'power1.inOut' },
-              0,
-            );
-            cut.fromTo(
-              '.geometry-image',
-              { clipPath: 'inset(0% 0% 0% 0%)' },
-              {
-                clipPath: 'inset(0% 19.5% 0% 21%)',
-                duration: r * 0.34,
-                ease: 'power3.inOut',
-              },
-              r * 0.12,
-            );
-            // The dark does not fade through grey: it spreads outward from the bar's axis.
+            // KAI V2.10 "Sculpture to Sensation", in four movements inside one native-scroll hold:
+            //   1 The survey (V2.9): the cream room goes dark around the whole bar and a raking
+            //     light crosses it; the architect's notes are set and a leader finds the emboss.
+            //   2 The approach: the camera moves towards the emboss, and on the way the macro
+            //     photograph (KAI-IMG-07) opens around it, matched by the emboss's size and place,
+            //     so the bar is never enlarged past twice its size: the detail is a photograph.
+            //   3 The detail: the light runs along the engraving and two leaders name what it
+            //     finds, while the chapter's notes take the place of its copy beneath.
+            //   4 The cut: the broken bar (KAI-IMG-06) cuts in on the facet diagonal, dark but for
+            //     the seam of caramel, then the light opens across it (see the break lamp).
+            const at = (share: number) => r * share;
             cut.fromTo(
               '.geometry-veil',
               { opacity: 0.94, clipPath: 'inset(0% 50% 0% 50%)' },
-              { clipPath: 'inset(0% 0% 0% 0%)', duration: r * 0.34, ease: 'power2.inOut' },
-              r * 0.02,
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: at(0.12), ease: 'power2.inOut' },
+              0,
             );
-            // V2.9 The survey: in the dark room a raking light crosses the held bar on the
-            // cut's diagonal. The lamp only takes light away, so what comes up in the band is
-            // the photograph's own light, panel by panel; the copper ray is a drawn line. As
-            // the room settles the architect's notes are set beside the bar and a leader finds
-            // the emboss as the light reaches it. The ray leaves on the right, where the cut
-            // will come back in.
             cut.fromTo(
               '.geometry-lamp',
               { opacity: 0 },
-              { opacity: 1, duration: r * 0.08, ease: 'power1.out' },
-              r * 0.14,
+              { opacity: 1, duration: at(0.04), ease: 'power1.out' },
+              at(0.06),
             );
             cut.fromTo(
               '.geometry-ray',
               { opacity: 0 },
-              { opacity: 1, duration: r * 0.04 },
-              r * 0.2,
+              { opacity: 1, duration: at(0.02) },
+              at(0.09),
             );
             cut.fromTo(
               ['.geometry-lamp', '.geometry-ray'],
               { '--sweep': '-20%' },
-              { '--sweep': '120%', duration: r * 0.4, ease: 'power1.inOut' },
-              r * 0.18,
+              { '--sweep': '120%', duration: at(0.22), ease: 'power1.inOut' },
+              at(0.08),
             );
-            cut.to('.geometry-lamp', { opacity: 0, duration: r * 0.06 }, r * 0.54);
-            cut.to('.geometry-ray', { opacity: 0, duration: r * 0.03 }, r * 0.56);
+            cut.to('.geometry-lamp', { opacity: 0, duration: at(0.03) }, at(0.3));
+            cut.to('.geometry-ray', { opacity: 0, duration: at(0.015) }, at(0.31));
             cut.fromTo(
               '.geometry-annotation-panels',
               { opacity: 0, y: 14 },
-              { opacity: 1, y: 0, duration: r * 0.08, ease: 'power2.out' },
-              r * 0.34,
+              { opacity: 1, y: 0, duration: at(0.04), ease: 'power2.out' },
+              at(0.16),
             );
             cut.fromTo(
               '.geometry-leader-dot',
               { opacity: 0, scale: 0 },
-              { opacity: 1, scale: 1, duration: r * 0.03, ease: 'back.out(3)' },
-              r * 0.38,
+              { opacity: 1, scale: 1, duration: at(0.015), ease: 'back.out(3)' },
+              at(0.19),
             );
             cut.fromTo(
               '.geometry-leader-line',
               { strokeDashoffset: 1000 },
-              { strokeDashoffset: 0, duration: r * 0.08, ease: 'power2.inOut' },
-              r * 0.4,
+              { strokeDashoffset: 0, duration: at(0.04), ease: 'power2.inOut' },
+              at(0.2),
             );
             cut.fromTo(
               '.geometry-annotation-emboss',
               { opacity: 0, y: 14 },
-              { opacity: 1, y: 0, duration: r * 0.08, ease: 'power2.out' },
-              r * 0.45,
+              { opacity: 1, y: 0, duration: at(0.04), ease: 'power2.out' },
+              at(0.23),
             );
+            // The notes leave as the camera starts to move: they belonged to the whole bar.
+            cut.to('.geometry-annotations', { opacity: 0, duration: at(0.03) }, at(0.34));
             cut.fromTo(
               '#geometry-title',
               { x: 0 },
-              { x: () => -Math.round(innerWidth * 0.05), duration: r * 0.7, ease: 'power2.in' },
+              { x: () => -Math.round(innerWidth * 0.05), duration: at(0.5), ease: 'power2.in' },
               0,
             );
             cut.fromTo(
               '.geometry-caption',
               { color: '#613621' },
-              { color: '#c67c48', duration: r * 0.25 },
-              r * 0.08,
+              { color: '#c67c48', duration: at(0.12) },
+              at(0.04),
             );
             cut.fromTo(
               '.geometry-score',
               { scaleX: 0 },
-              { scaleX: 1, duration: r * 0.5, ease: 'power2.inOut' },
-              r * 0.1,
+              { scaleX: 1, duration: at(0.25), ease: 'power2.inOut' },
+              at(0.05),
             );
 
-            // 4–5 The cut: the broken bar cuts in over the held bar as a full-screen stage,
-            // on the facet diagonal, holds for a beat, then settles into its plate as the
-            // chapter lands. Two photographs, one edit: nothing is morphed or split.
+            // 2 The approach. One number, z, drives both photographs; both scale about their
+            // own emboss, which share a point on screen while the macro opens around it.
+            const barImage = first('.geometry-image img');
+            const detailFrame = first('.geometry-detail-frame');
+            const lens = first('.geometry-detail-lens');
+            const EMBOSS = { x: 59.9, y: 41.7 }; // the bar's KAI in KAI-IMG-03 canonical, %
+            const MACRO = { x: 67.1, y: 57.9 }; // the KAI in KAI-IMG-07, %
+            const HANDOFF = 1.9; // the bar is never shown larger than this before the macro opens
+            const SIZE = 109 / 415; // emboss width in the bar photograph / in the macro, px
+            const approach = { z: 0 };
+            const frameTheApproach = () => {
+              if (!barImage || !detailFrame || !lens) return;
+              const z = approach.z;
+              if (z <= 0) {
+                gsap.set(barImage, { clearProps: 'transform,opacity' });
+                gsap.set([detailFrame, lens], { clearProps: 'all' });
+                detailFrame.style.maskImage = '';
+                return;
+              }
+              const split = 0.42;
+              if (z < split) {
+                gsap.set(barImage, {
+                  scale: HANDOFF ** (z / split),
+                  opacity: 1,
+                  transformOrigin: `${EMBOSS.x}% ${EMBOSS.y}%`,
+                });
+                gsap.set(detailFrame, { visibility: 'hidden' });
+                return;
+              }
+              const q = (z - split) / (1 - split);
+              const start = HANDOFF * SIZE;
+              const macroScale = start * (1 / start) ** q;
+              const settle = (macroScale - start) / (1 - start);
+              gsap.set(barImage, {
+                scale: HANDOFF * (3.2 / HANDOFF) ** q,
+                opacity: q < 0.7 ? 1 : Math.max(0, 1 - (q - 0.7) / 0.3),
+                transformOrigin: `${EMBOSS.x}% ${EMBOSS.y}%`,
+              });
+              // A soft-edged opening, like focus arriving, rather than a hard iris.
+              gsap.set(detailFrame, { visibility: 'visible' });
+              const reachPx = Math.hypot(detailFrame.offsetWidth, detailFrame.offsetHeight);
+              const radius = (0.015 + 0.95 * q ** 1.5) * reachPx;
+              detailFrame.style.maskImage =
+                q >= 1
+                  ? ''
+                  : `radial-gradient(circle at ${EMBOSS.x}% ${EMBOSS.y}%, #000 ${radius.toFixed(1)}px, transparent ${(radius + 0.08 * reachPx).toFixed(1)}px)`;
+              gsap.set(lens, {
+                xPercent: (EMBOSS.x - MACRO.x) * (1 - settle),
+                yPercent: (EMBOSS.y - MACRO.y) * (1 - settle),
+                scale: macroScale,
+                transformOrigin: `${MACRO.x}% ${MACRO.y}%`,
+              });
+              if (q >= 1) gsap.set(lens, { clearProps: 'transform' });
+            };
+            cut.fromTo(
+              approach,
+              { z: 0 },
+              { z: 1, duration: at(0.26), ease: 'power1.inOut', onUpdate: frameTheApproach },
+              at(0.35),
+            );
+
+            // 3 The detail: a slow push, the light along the engraving, the leaders and notes.
+            cut.fromTo(
+              '.geometry-detail-lens img',
+              { scale: 1 },
+              { scale: 1.035, duration: at(0.3), transformOrigin: '66% 58%' },
+              at(0.61),
+            );
+            cut.fromTo(
+              '.detail-lamp',
+              { opacity: 0 },
+              { opacity: 1, duration: at(0.03) },
+              at(0.62),
+            );
+            cut.fromTo('.detail-ray', { opacity: 0 }, { opacity: 1, duration: at(0.02) }, at(0.63));
+            cut.fromTo(
+              ['.detail-lamp', '.detail-ray'],
+              { '--sweep': '-20%' },
+              { '--sweep': '120%', duration: at(0.16), ease: 'power1.inOut' },
+              at(0.62),
+            );
+            cut.to(['.detail-lamp', '.detail-ray'], { opacity: 0, duration: at(0.03) }, at(0.78));
+            cut.fromTo(
+              '.geometry-copy',
+              { opacity: 1 },
+              { opacity: 0, duration: at(0.03) },
+              at(0.64),
+            );
+            cut.fromTo(
+              '.geometry-detail-caption',
+              { opacity: 0 },
+              { opacity: 1, duration: at(0.04) },
+              at(0.66),
+            );
+            cut.fromTo(
+              '.detail-leaders',
+              { opacity: 0 },
+              { opacity: 1, duration: at(0.01) },
+              at(0.68),
+            );
+            cut.fromTo(
+              '.detail-leader',
+              { strokeDashoffset: 1000 },
+              { strokeDashoffset: 0, duration: at(0.06), ease: 'power2.inOut', stagger: at(0.03) },
+              at(0.68),
+            );
+            cut.fromTo(
+              '.detail-leader-dot',
+              { opacity: 0 },
+              { opacity: 1, duration: at(0.02), stagger: at(0.03) },
+              at(0.73),
+            );
+            cut.to('.detail-leaders', { opacity: 0, duration: at(0.03) }, at(0.86));
+
+            // 4 The cut: the broken bar cuts in over the held detail as a full-screen stage, on
+            // the facet diagonal, holds for a beat, then settles into its plate as the chapter
+            // lands. Photographs are only framed and cut: nothing is morphed or split.
             cut.fromTo(
               breakPhoto,
               { clipPath: 'polygon(124% 0%, 124% 0%, 124% 100%, 100% 100%)' },
               {
                 clipPath: 'polygon(0% 0%, 124% 0%, 124% 100%, -24% 100%)',
-                duration: r * 0.32,
+                duration: at(0.12),
                 ease: 'power2.inOut',
               },
-              r * 0.6,
+              at(0.85),
             );
-            // Once the stage covers it, the intact bar leaves, so the settle reveals only
-            // the dark room and the chapter rising into it.
+            // Once the stage covers it, the held chapter leaves, so the settle reveals only the
+            // dark room and the chapter rising into it.
             cut.fromTo(
-              ['.geometry-image', '.geometry-annotations'],
+              ['.geometry-image', '.geometry-detail-frame'],
               { opacity: 1 },
-              { opacity: 0, duration: r * 0.06 },
-              r * 0.94,
+              { opacity: 0, duration: at(0.03) },
+              at(0.97),
             );
             // The stage holds while the chapter starts to rise beneath it, then settles into
             // the plate and stays there for the last fifth of the rise.
@@ -763,7 +870,7 @@ export function mountMotion(root: HTMLElement): () => void {
                 transformOrigin: '0 0',
               });
             };
-            const cutIn = r * 0.6;
+            const cutIn = r * 0.85;
             // V2.9 The seam: a copper line rides the diagonal edge of the cut across the screen,
             // so the ray that left the bar on the right comes back as the edge of the cut.
             const seam = first('.cut-seam');
@@ -813,6 +920,17 @@ export function mountMotion(root: HTMLElement): () => void {
                       '.geometry-annotation',
                       '.geometry-leader-dot',
                       '.geometry-leader-line',
+                      '.geometry-image img',
+                      '.geometry-detail-frame',
+                      '.geometry-detail-lens',
+                      '.geometry-detail-lens img',
+                      '.geometry-detail-caption',
+                      '.geometry-copy',
+                      '.detail-lamp',
+                      '.detail-ray',
+                      '.detail-leaders',
+                      '.detail-leader',
+                      '.detail-leader-dot',
                     ],
                     { clearProps: 'all' },
                   );
@@ -828,6 +946,17 @@ export function mountMotion(root: HTMLElement): () => void {
               if (progress < 1) breakPhoto.dataset.staging = '';
               else delete breakPhoto.dataset.staging;
             });
+            // The anticipation: the stage arrives dark but for the seam of caramel between the
+            // pieces, and the light opens outward from it before the stage settles. The lamp
+            // only takes light away; at rest it is gone.
+            cut.fromTo('.break-lamp', { opacity: 0 }, { opacity: 1, duration: r * 0.02 }, cutIn);
+            cut.fromTo(
+              '.break-lamp',
+              { '--open': '3%' },
+              { '--open': '70%', duration: settleFrom - r * 0.97, ease: 'power2.inOut' },
+              r * 0.97,
+            );
+            cut.to('.break-lamp', { opacity: 0, duration: (1 - r) * 0.1 }, settleFrom);
             cut.fromTo(
               '#break-title span',
               { x: () => Math.round(innerWidth * 0.06) },
@@ -883,6 +1012,35 @@ export function mountMotion(root: HTMLElement): () => void {
                 gsap.set([lamp, ray], { clearProps: 'all' });
               });
             }
+            // V2.10 The art of detail, on native scroll: the macro opens around the emboss and
+            // the camera settles back onto it; its notes follow. Once, then the static shot.
+            sequence(
+              'kai-geometry-detail',
+              '.geometry-detail-frame',
+              [
+                {
+                  selector: '.geometry-detail-frame',
+                  from: { clipPath: 'ellipse(9% 7% at 66% 58%)' },
+                  duration: mobile ? 1.1 : 1.3,
+                  ease: 'power3.inOut',
+                },
+                {
+                  selector: '.geometry-detail-lens img',
+                  from: { scale: 1.14 },
+                  duration: mobile ? 1.4 : 1.6,
+                  ease: 'power2.out',
+                },
+              ],
+              { atViewportEdge: true },
+            );
+            sequence('kai-geometry-detail-notes', '.geometry-detail-caption', [
+              {
+                selector: '.geometry-detail-caption > span',
+                from: { y: mobile ? 8 : 14, opacity: 0.78 },
+                duration: 0.65,
+                stagger: 0.1,
+              },
+            ]);
             for (const node of select('.geometry-score')) {
               const draw = gsap.fromTo(
                 node,
@@ -928,15 +1086,6 @@ export function mountMotion(root: HTMLElement): () => void {
               duration: 0.85,
             },
           ]);
-          // "Three elements. One experience." is cut in from below, one sentence after the other.
-          sequence('kai-sensory-statement', '.sensory-statement', [
-            {
-              selector: '.sensory-statement span',
-              from: { clipPath: 'inset(100% 0% -12% 0%)', y: mobile ? 10 : 18 },
-              duration: 0.8,
-              stagger: 0.14,
-            },
-          ]);
           sequence('kai-sensory-intro', '.sensory-intro', [
             {
               selector: '.sensory-intro',
@@ -957,6 +1106,213 @@ export function mountMotion(root: HTMLElement): () => void {
             ],
             { offset: mobile ? 0.07 : 0.1 },
           );
+
+          // ── The art of contrast — one photograph, three opposites ─────────────────────
+          // Wide screens with motion: the scene holds (CSS sticky) while a camera travels
+          // through it. The photograph's cover box is the camera, so each element is aimed at
+          // by its own point in the photograph: the camera pushes in (never past 1.22, which
+          // the 1672-pixel source carries), a lamp leaves only that element lit, and its words
+          // are set on the far side of the screen. Then the camera pulls back to the whole and
+          // the three words return as one row. Phones: each element opens in its own frame.
+          const contrast = first('.contrast');
+          const contrastCamera = first('.contrast-camera');
+          if (contrast && contrastCamera && cinema) {
+            root.dataset.contrast = 'hold';
+            cleanups.push(() => {
+              delete root.dataset.contrast;
+            });
+            presented(
+              '.contrast-camera',
+              '.contrast-lamp',
+              '.contrast-head',
+              '.contrast-element',
+              '.contrast-harmony',
+            );
+            // Points of the photograph (%), and where on screen the camera puts them (%).
+            const shots = [
+              { fx: 21, fy: 56, sx: 34, sy: 50, scale: 1.22 },
+              { fx: 56, fy: 47, sx: 52, sy: 44, scale: 1.18 },
+              { fx: 83, fy: 58, sx: 68, sy: 54, scale: 1.22 },
+            ];
+            // The camera's pose for one shot: a scale about the camera's top-left corner and a
+            // shift, kept so the photograph always covers the screen.
+            const aim = (fx: number, fy: number, sx: number, sy: number, scale: number) => {
+              const w = contrastCamera.offsetWidth;
+              const h = contrastCamera.offsetHeight;
+              const left = (innerWidth - w) / 2;
+              const top = (innerHeight - h) / 2;
+              const x = (sx / 100) * innerWidth - left - (fx / 100) * w * scale;
+              const y = (sy / 100) * innerHeight - top - (fy / 100) * h * scale;
+              const clampTo = (value: number, low: number, high: number) =>
+                Math.min(high, Math.max(low, value));
+              return {
+                x: clampTo(x, innerWidth - left - w * scale, -left),
+                y: clampTo(y, innerHeight - top - h * scale, -top),
+                scale,
+              };
+            };
+            const pose = (index: number) => {
+              const shot = shots[index]!;
+              return {
+                x: () => aim(shot.fx, shot.fy, shot.sx, shot.sy, shot.scale).x,
+                y: () => aim(shot.fx, shot.fy, shot.sx, shot.sy, shot.scale).y,
+                scale: shot.scale,
+              };
+            };
+            const lit = (index: number) => ({
+              '--lx': `${shots[index]!.sx}%`,
+              '--ly': `${shots[index]!.sy}%`,
+              '--lr': index === 1 ? '13vmax' : '11vmax',
+            });
+            gsap.set(contrastCamera, { transformOrigin: '0 0' });
+            cleanups.push(() => gsap.set(contrastCamera, { clearProps: 'all' }));
+            const travel = gsap.timeline({
+              defaults: { ease: 'none', immediateRender: false },
+              scrollTrigger: {
+                id: 'kai-contrast-travel',
+                trigger: contrast,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            });
+            // The establishing frame: the whole scene, dimmed, under the title.
+            travel
+              .fromTo(
+                contrastCamera,
+                { x: 0, y: 0, scale: 1.06 },
+                { x: 0, y: 0, scale: 1, duration: 0.12, ease: 'power1.out', immediateRender: true },
+                0,
+              )
+              .fromTo(
+                '.contrast-lamp',
+                { opacity: 0.6, '--lr': '0vmax', '--lx': '50%', '--ly': '50%' },
+                { opacity: 0.6, duration: 0.01, immediateRender: true },
+                0,
+              )
+              .to(
+                '.contrast-head',
+                { y: () => -Math.round(innerHeight * 0.06), opacity: 0, duration: 0.07 },
+                0.1,
+              );
+            // The three shots: travel, light, words in; words out before the next move.
+            const moves = [0.13, 0.36, 0.59];
+            moves.forEach((start, index) => {
+              travel
+                .to(contrastCamera, { ...pose(index), duration: 0.1, ease: 'power2.inOut' }, start)
+                .to(
+                  '.contrast-lamp',
+                  { opacity: 1, ...lit(index), duration: 0.1, ease: 'power2.inOut' },
+                  start,
+                );
+              const words = select('.contrast-element')[index];
+              if (words) {
+                travel
+                  .fromTo(
+                    words,
+                    { opacity: 0, x: index === 0 ? 40 : -40 },
+                    { opacity: 1, x: 0, duration: 0.06, ease: 'power2.out' },
+                    start + 0.08,
+                  )
+                  .to(words, { opacity: 0, duration: 0.04, ease: 'power1.in' }, start + 0.2);
+              }
+            });
+            // Harmony: the camera pulls back to the whole and the room comes up.
+            travel
+              .to(
+                contrastCamera,
+                { x: 0, y: 0, scale: 1, duration: 0.12, ease: 'power2.inOut' },
+                0.82,
+              )
+              .to('.contrast-lamp', { opacity: 0, '--lr': '40vmax', duration: 0.1 }, 0.83)
+              .fromTo(
+                '.contrast-harmony',
+                { opacity: 0, y: 24 },
+                { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' },
+                0.88,
+              )
+              .to({}, { duration: 0.05 }, 0.95);
+          } else if (contrast) {
+            sequence('kai-contrast-title', '.contrast-head h2', [
+              {
+                selector: '.contrast-head .ct-line',
+                from: { clipPath: 'inset(100% 0% -12% 0%)', y: mobile ? 12 : 24 },
+                duration: 0.9,
+                stagger: 0.14,
+              },
+            ]);
+            sequence('kai-contrast-intro', '.contrast-intro', [
+              {
+                selector: '.contrast-intro',
+                from: { y: mobile ? 8 : 14, opacity: 0.78 },
+                duration: 0.65,
+                at: 0.2,
+              },
+            ]);
+            // Each phone frame opens from the side its element sits on in the photograph.
+            const sides = ['inset(0% 100% 0% 0%)', 'inset(50% 0% 50% 0%)', 'inset(0% 0% 0% 100%)'];
+            select('.contrast-crop').forEach((crop, index) =>
+              sequence(
+                `kai-contrast-crop-${index}`,
+                `.contrast-element:nth-child(${index + 1}) .contrast-crop`,
+                [
+                  {
+                    selector: `.contrast-element:nth-child(${index + 1}) .contrast-crop`,
+                    from: { clipPath: sides[index]! },
+                    duration: 1.1,
+                    ease: 'expo.inOut',
+                  },
+                  {
+                    selector: `.contrast-element:nth-child(${index + 1}) .contrast-crop img`,
+                    from: { scale: 1.1 },
+                    duration: 1.4,
+                    ease: 'power2.out',
+                  },
+                ],
+                { atViewportEdge: true },
+              ),
+            );
+            sequence(
+              'kai-contrast-words',
+              '.contrast-element',
+              [
+                {
+                  selector: '.contrast-element',
+                  from: { y: mobile ? 10 : 18, opacity: 0.78 },
+                  duration: 0.7,
+                },
+              ],
+              { offset: mobile ? 0 : 0.12 },
+            );
+            sequence(
+              'kai-contrast-shot',
+              '.contrast-shot',
+              [
+                {
+                  selector: '.contrast-shot',
+                  from: { clipPath: 'inset(0% 30% 0% 30%)' },
+                  duration: 1.3,
+                  ease: 'power3.inOut',
+                },
+                {
+                  selector: '.contrast-camera',
+                  from: { scale: 1.08 },
+                  duration: 1.6,
+                  ease: 'power2.out',
+                },
+              ],
+              { atViewportEdge: true },
+            );
+            sequence('kai-contrast-harmony', '.contrast-harmony', [
+              {
+                selector: '.contrast-harmony > span',
+                from: { y: mobile ? 8 : 14, opacity: 0.7 },
+                duration: 0.7,
+                stagger: 0.12,
+              },
+            ]);
+          }
 
           // ── 00:48 Liquid — fluid, atmospheric ─────────────────────────────────────────
           // Geometry is cut with straight edges; the liquid opens from a soft ellipse on the
@@ -1124,9 +1480,11 @@ export function mountMotion(root: HTMLElement): () => void {
             // the rows alternate sides, so the score reads left, right, left. The occasion
             // nearest the middle of the screen is lit in full, the others rest at half light,
             // so the three are met one at a time.
-            const drift = wide ? 0.1 : 0.08;
+            // V2.10: on wide screens the occasions share one column beside the photograph, so
+            // every title drifts the same way, towards its numeral.
+            const drift = wide ? 0.06 : 0.08;
             select('.occasion').forEach((row, index) => {
-              const direction = wide && index % 2 ? -1 : 1;
+              const direction = 1;
               const title = row.querySelector<HTMLElement>('.occasion-title span');
               if (title)
                 gsap
@@ -1185,7 +1543,7 @@ export function mountMotion(root: HTMLElement): () => void {
             const rows = select('.occasion');
             if (rig && light && night && rows.length === 3) {
               presented('.lamp-rig', '.lamp', '.ritual-light', '.ritual-night');
-              const share = wide ? [0.3, 0.7, 0.5] : [0.38, 0.62, 0.5];
+              const share = wide ? [0.2, 0.24, 0.2] : [0.38, 0.62, 0.5];
               const at = (index: number) => () => {
                 const row = rows[index]!.getBoundingClientRect();
                 const top = ritual.getBoundingClientRect().top;
@@ -1210,18 +1568,45 @@ export function mountMotion(root: HTMLElement): () => void {
                   invalidateOnRefresh: true,
                 },
               });
+              // Each occasion holds the lamp while it is near the middle of the screen (about
+              // 32%, 56% and 80% of this passage; on wide screens, where each occasion has a
+              // screen of its own beside the photograph, about 16%, 44% and 71%); the lamp
+              // travels between them.
+              const [toSecond, toThird] = wide ? [0.26, 0.54] : [0.38, 0.62];
               lamp
                 .set(rig, pose(0, 0.82), 0)
-                // Each occasion holds the lamp while it is near the middle of the screen
-                // (about 32%, 56% and 80% of this passage); the lamp travels between them.
                 .fromTo(light, { opacity: 0 }, { opacity: 1, duration: 0.14 }, 0)
-                .to(rig, { ...pose(1, 0.62), duration: 0.16, ease: 'power2.inOut' }, 0.38)
-                .to('.lamp-warm', { opacity: 0.45, duration: 0.14 }, 0.39)
-                .to('.lamp-soft', { opacity: 1, duration: 0.14 }, 0.39)
-                .to(rig, { ...pose(2, 1.3), duration: 0.16, ease: 'power2.inOut' }, 0.62)
-                .to('.lamp-warm', { opacity: 1, duration: 0.14 }, 0.63)
-                .to('.lamp-soft', { opacity: 0.35, duration: 0.14 }, 0.63)
+                .to(rig, { ...pose(1, 0.62), duration: 0.16, ease: 'power2.inOut' }, toSecond)
+                .to('.lamp-warm', { opacity: 0.45, duration: 0.14 }, toSecond + 0.01)
+                .to('.lamp-soft', { opacity: 1, duration: 0.14 }, toSecond + 0.01)
+                .to(rig, { ...pose(2, 1.3), duration: 0.16, ease: 'power2.inOut' }, toThird)
+                .to('.lamp-warm', { opacity: 1, duration: 0.14 }, toThird + 0.01)
+                .to('.lamp-soft', { opacity: 0.35, duration: 0.14 }, toThird + 0.01)
                 .to({}, { duration: 0.1 }, 0.9);
+              // V2.10 The camera on the table finds each occasion as the lamp does: the cup and
+              // the plate after dinner, the hand and one piece for the quiet interval, the
+              // wrapper and the plate for sharing. Framing and a modest push only.
+              const table = first('.ritual-camera img');
+              if (wide && table) {
+                presented('.ritual-camera img');
+                lamp
+                  .fromTo(
+                    table,
+                    { objectPosition: '62% 50%', scale: 1 },
+                    { objectPosition: '86% 6%', scale: 1.08, duration: 0.14, ease: 'power2.inOut' },
+                    0,
+                  )
+                  .to(
+                    table,
+                    { objectPosition: '97% 72%', scale: 1.3, duration: 0.16, ease: 'power2.inOut' },
+                    toSecond,
+                  )
+                  .to(
+                    table,
+                    { objectPosition: '30% 50%', scale: 1, duration: 0.16, ease: 'power2.inOut' },
+                    toThird,
+                  );
+              }
               gsap
                 .timeline({
                   defaults: { ease: 'none', immediateRender: false },
@@ -1235,8 +1620,23 @@ export function mountMotion(root: HTMLElement): () => void {
                   },
                 })
                 .fromTo(night, { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
-                .fromTo(rig, { autoAlpha: 1 }, { autoAlpha: 0.4, duration: 1 }, 0);
+                .fromTo(rig, { autoAlpha: 1 }, { autoAlpha: 0.4, duration: 1 }, 0)
+                .fromTo('.ritual-photo', { opacity: 1 }, { opacity: 0.5, duration: 1 }, 0);
             }
+            sequence(
+              'kai-ritual-photo',
+              '.ritual-photo',
+              [
+                {
+                  // The table is found by the light that falls across it from the left.
+                  selector: '.ritual-photo',
+                  from: { clipPath: 'ellipse(22% 16% at 18% 12%)' },
+                  duration: mobile ? 1.3 : 1.5,
+                  ease: 'power2.inOut',
+                },
+              ],
+              { atViewportEdge: true },
+            );
             sequence('kai-ritual-line', '.occasion-line', [
               {
                 selector: '.occasion-line',
@@ -1382,6 +1782,7 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.motionVariant;
     delete root.dataset.cut;
     delete root.dataset.philosophy;
+    delete root.dataset.contrast;
     throw error;
   }
   void document.fonts.ready.then(() => {
@@ -1399,5 +1800,6 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.motionVariant;
     delete root.dataset.cut;
     delete root.dataset.philosophy;
+    delete root.dataset.contrast;
   };
 }

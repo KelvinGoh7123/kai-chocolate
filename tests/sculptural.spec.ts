@@ -117,12 +117,13 @@ test('one lamp finds each occasion in turn, then the room falls dark into the cl
   expect(await opacity(page, '.ritual-light')).toBe(1);
   expect(first.x).toBeLessThan(width * 0.42);
   const second = await visit(1);
-  expect(second.x).toBeGreaterThan(width * 0.58);
+  // V2.10: the occasions share the type column beside the photograph; the lamp stays in it.
+  expect(second.x).toBeLessThan(width * 0.42);
   expect(second.scale).toBeLessThan(first.scale);
   // The quiet interval is lit by the paler, smaller lamp.
   expect(await opacity(page, '.lamp-soft')).toBeGreaterThan(await opacity(page, '.lamp-warm'));
   const third = await visit(2);
-  expect(Math.abs(third.x - width * 0.5)).toBeLessThan(width * 0.08);
+  expect(third.x).toBeLessThan(width * 0.42);
   expect(third.scale).toBeGreaterThan(first.scale);
   // The lamp travels down the page with the occasions it finds.
   expect(second.y).toBeGreaterThan(first.y);
@@ -168,7 +169,8 @@ test('phones get the lamp on native scroll; reduced motion and no JavaScript get
   await placeRitual(page, -400);
   expect(await opacity(page, '.ritual-light')).toBe(0);
   expect(await opacity(page, '.ritual-night')).toBe(0);
-  await expect(page.locator('#ritual [style]')).toHaveCount(0);
+  // Photographs carry their focal point as an inline style; nothing else may.
+  await expect(page.locator('#ritual [style]:not(img)')).toHaveCount(0);
 
   const context = await browser.newContext({
     javaScriptEnabled: false,

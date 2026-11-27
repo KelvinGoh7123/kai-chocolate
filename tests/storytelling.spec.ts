@@ -48,7 +48,17 @@ test('the new chapters carry the brand idea, the elements and the occasions in o
   await page.goto('./');
   expect(
     await page.locator('main section').evaluateAll((sections) => sections.map((s) => s.id)),
-  ).toEqual(['hero', 'signature', 'philosophy', 'geometry', 'break', 'liquid', 'ritual', 'reveal']);
+  ).toEqual([
+    'hero',
+    'signature',
+    'philosophy',
+    'geometry',
+    'break',
+    'contrast',
+    'liquid',
+    'ritual',
+    'reveal',
+  ]);
   await expect(page.locator('#philosophy-title')).toHaveText('Some moments are worth keeping.');
   await expect(page.locator('.ph-manifesto')).toHaveText(
     'KAI is built on contrast. Deep cocoa and golden caramel. A clean snap, then a slow ribbon. The dark of midnight, the warmth of copper. Midnight Caramel is imagined for a single moment, and asks only that you stay with it.',
@@ -62,10 +72,14 @@ test('the new chapters carry the brand idea, the elements and the occasions in o
   ]);
   await expect(page.locator('.ritual-intro')).toContainText('imagined');
   await expect(page.locator('.note-quality')).toHaveText(['Depth', 'Softness', 'Texture']);
-  await expect(page.locator('.sensory-statement')).toHaveText('Three elements. One experience.');
+  // V2.10: the statement opens its own chapter, The art of contrast.
+  await expect(page.locator('#contrast-title')).toHaveText('Three elements. One experience.');
+  await expect(page.locator('.element-word')).toHaveText(['Dark', 'Golden', 'Roasted']);
   // Intertitles are title cards, not shots: they carry no timecode, and the five chapters
   // keep theirs.
-  await expect(page.locator('#philosophy [data-timecode], #ritual [data-timecode]')).toHaveCount(0);
+  await expect(
+    page.locator('#philosophy [data-timecode], #contrast [data-timecode], #ritual [data-timecode]'),
+  ).toHaveCount(0);
   await expect(page.locator('[data-timecode]')).toHaveText([
     '00:12',
     '00:24',
@@ -73,8 +87,9 @@ test('the new chapters carry the brand idea, the elements and the occasions in o
     '00:48',
     '01:00',
   ]);
-  // No new photographs, and nothing to buy.
-  await expect(page.locator('#philosophy img, #ritual img')).toHaveCount(0);
+  // The philosophy has no photograph; V2.10 gives the ritual one (KAI-IMG-09). Nothing to buy.
+  await expect(page.locator('#philosophy img')).toHaveCount(0);
+  await expect(page.locator('#ritual img')).toHaveCount(1);
   await expect(page.locator('#philosophy, #ritual').locator('a, button, input')).toHaveCount(0);
   for (const [name, id] of [
     ['Philosophy', 'philosophy'],
@@ -189,7 +204,9 @@ test('the philosophy hold never runs on phones, short screens or under reduced m
   expect((await litOpacities(page)).every((value) => value === 1)).toBe(true);
   expect((await wordOffsets(page)).every((value) => value === 0)).toBe(true);
   await expect(page.locator('.ph-horizon path').first()).toHaveCSS('stroke-dasharray', 'none');
-  await expect(page.locator('#philosophy [style], #ritual [style]')).toHaveCount(0);
+  await expect(page.locator('#philosophy [style]:not(img), #ritual [style]:not(img)')).toHaveCount(
+    0,
+  );
 });
 
 test('the occasions drift toward their numerals and never reach them', async ({ page }) => {
@@ -218,9 +235,8 @@ test('the occasions drift toward their numerals and never reach them', async ({ 
           .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41),
       ]);
       if (Math.abs(x) > 2) seen.add(index);
-      // Rows alternate sides: the numeral leads on the left, then on the right.
-      if (index % 2) expect(title!.x + title!.width).toBeLessThan(numeral!.x - 8);
-      else expect(title!.x).toBeGreaterThan(numeral!.x + numeral!.width + 8);
+      // V2.10: one column beside the photograph, the numeral always leads on the left.
+      expect(title!.x).toBeGreaterThan(numeral!.x + numeral!.width + 8);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
   }
@@ -241,7 +257,7 @@ test('selecting an element names its quality while the announcement stays unchan
   await expect(section.locator('.tasting-quality')).toHaveText('Softness');
   await expect(section.locator('.tasting-quality')).toHaveAttribute('aria-hidden', 'true');
   await expect(section.getByRole('status')).toHaveText(
-    'Golden caramel filling · A golden ribbon stretches between the two pieces.',
+    'Golden caramel filling · Glossy caramel gives way around the almonds.',
   );
   // The caption's height is reserved: selecting a detail never moves the notes beneath it.
   expect((await caption.boundingBox())!.height).toBe(before);

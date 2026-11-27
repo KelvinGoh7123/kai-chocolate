@@ -11,7 +11,7 @@ test('wide Break keeps the headline above a dominant photograph and a separate n
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   const title = (await page.locator('#break h2').boundingBox())!;
-  const image = (await page.locator('#break .tasting-photo img').boundingBox())!;
+  const image = (await page.locator('#break .tasting-photo > img').boundingBox())!;
   const notes = (await page.locator('#break .sensory-notes').boundingBox())!;
   const caption = (await page.locator('#break .tasting-caption').boundingBox())!;
   expect(title.y + title.height).toBeLessThan(image.y);
@@ -20,7 +20,10 @@ test('wide Break keeps the headline above a dominant photograph and a separate n
   expect(notes.y).toBeLessThan(image.y + image.height);
   // The caption names the detail beneath the photograph; the photograph is shown once.
   expect(caption.y).toBeGreaterThanOrEqual(image.y + image.height);
-  await expect(page.locator('#break img')).toHaveCount(1);
+  // V2.10: the interior lens (KAI-IMG-08) is a decorative, hidden layer of the inspection.
+  await expect(page.locator('#break img:not([alt=""])')).toHaveCount(1);
+  await expect(page.locator('#break img[alt=""]')).toHaveCount(1);
+  await expect(page.locator('#break .tasting-macro')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('cream Geometry shows the whole bar large, with the copy beneath it', async ({ page }) => {
@@ -46,7 +49,8 @@ test('cream Geometry shows the whole bar large, with the copy beneath it', async
     expect(copy.y).toBeGreaterThan(image.y + image.height);
     expect(line.y).toBeGreaterThan(image.y + image.height);
     expect(copy.x + copy.width).toBeLessThan(line.x);
-    await expect(page.locator('#geometry img')).toHaveCount(1);
+    // V2.10: the whole bar and its macro detail (KAI-IMG-07), two different photographs.
+    await expect(page.locator('#geometry img')).toHaveCount(2);
   }
 });
 
@@ -188,7 +192,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       const shots = {
         signature: '.signature-image img',
         geometry: '.geometry-image img',
-        break: '.tasting-photo img',
+        break: '.tasting-photo > img',
         reveal: '.reveal-image img',
       };
       for (const id of ['signature', 'geometry', 'break', 'reveal'] as const) {
@@ -293,7 +297,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         });
         expect(wordLines).toBe(1);
       }
-      const breakCrop = await page.locator('#break .tasting-photo img').evaluate((el) => {
+      const breakCrop = await page.locator('#break .tasting-photo > img').evaluate((el) => {
         const img = el as HTMLImageElement;
         const scale = Math.max(img.width / img.naturalWidth, img.height / img.naturalHeight);
         const retained = img.width / scale / img.naturalWidth;

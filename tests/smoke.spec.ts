@@ -4,6 +4,7 @@ const headings = [
   'The signature',
   'The geometry',
   'The perfect break',
+  'Three elements. One experience.',
   'From form to flow',
   'Crafted for the Moment.',
 ];
@@ -42,12 +43,16 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.getByRole('heading', { name: heading, exact: true }).scrollIntoViewIfNeeded();
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
-    // Film poster and five photographs, each shown once.
-    const images = page.locator('main img');
-    await expect(images).toHaveCount(6);
-    await expect(page.locator('main [aria-hidden="true"] img')).toHaveCount(0);
+    // Film poster and eight photographs, each shown once as content (V2.10). The phone frames
+    // of the contrast photograph and the tasting lens are decorative copies (alt="") of the
+    // same files, always inside aria-hidden figures.
+    const images = page.locator('main img:not([alt=""])');
+    await expect(images).toHaveCount(9);
+    await expect(page.locator('main [aria-hidden="true"] img:not([alt=""])')).toHaveCount(0);
+    await expect(page.locator('main img[alt=""]')).toHaveCount(4);
+    await expect(page.locator('main img[alt=""]:not([aria-hidden="true"] img)')).toHaveCount(0);
     if (width === 320 || width === 1920) {
-      const breakImage = page.locator('#break .tasting-photo img');
+      const breakImage = page.locator('#break .tasting-photo > img');
       await breakImage.scrollIntoViewIfNeeded();
       await expect
         .poll(() => breakImage.evaluate((el) => (el as HTMLImageElement).currentSrc))
@@ -113,8 +118,8 @@ test('reduced motion and no-JavaScript content', async ({ browser, baseURL }) =>
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
     }
-    // Without JavaScript the same six images are rendered.
-    await expect(page.locator('main img')).toHaveCount(6);
+    // Without JavaScript the same nine content images are rendered (no tasting lens).
+    await expect(page.locator('main img:not([alt=""])')).toHaveCount(9);
     await page.getByRole('link', { name: 'Liquid indulgence', exact: true }).click();
     await expect(page).toHaveURL(/#liquid$/);
     await page.getByRole('link', { name: 'Back to top' }).focus();

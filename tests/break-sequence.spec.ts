@@ -27,15 +27,13 @@ const sectionAt = (page: Page, x: number, y: number) =>
     [Math.round(x), Math.round(y)],
   );
 
-// Computed style collapses equal edges, so one to four inset values may be reported.
-function insetEdges(clip: string) {
-  expect(clip).toMatch(/^inset\([\d.]+%( [\d.]+%){0,3}\)$/);
-  const [top, right = top, bottom = top, left = right] = clip
-    .slice(6, -1)
-    .split(' ')
-    .map(Number.parseFloat);
-  return { top: top!, right: right!, bottom: bottom!, left: left! };
-}
+// V2.10: the held runway is 170vh. `share` is a moment of the held part of the passage (0 to 1);
+// this returns where the top of the break chapter sits at that moment (scroll padding 24px).
+const heldAt = (height: number, share: number) => {
+  const runway = height * 1.7;
+  const r = runway / (runway + height - 24);
+  return height + runway - share * r * (runway + height - 24);
+};
 
 for (const [width, height] of [
   [1024, 768],
@@ -56,21 +54,16 @@ for (const [width, height] of [
     await frame(page);
     await expect(page.locator('.geometry-image')).toHaveCSS('clip-path', 'none');
 
-    // Reframed, three quarters through the hold: Geometry is held with its last row on
-    // screen, the frame has closed to a portrait on the bar, the room has gone dark around it
-    // and the closing line is copper over a drawn score line.
-    await placeBreak(page, height * 1.2);
+    // The cut is under way (V2.10: after the survey and the camera's move into the macro):
+    // Geometry is held with its last row on screen, the room is dark around the macro and the
+    // closing line is copper over a drawn score line.
+    await placeBreak(page, heldAt(height, 0.92));
     await frame(page);
     const held = await page
       .locator('#geometry')
       .evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
     expect(Math.abs(held - height)).toBeLessThanOrEqual(1);
-    const framing = insetEdges(
-      await page.locator('.geometry-image').evaluate((el) => getComputedStyle(el).clipPath),
-    );
-    expect(framing.top).toBe(0);
-    expect(framing.left).toBeGreaterThan(15);
-    expect(framing.right).toBeGreaterThan(15);
+    await expect(page.locator('.geometry-detail-frame')).toHaveCSS('visibility', 'visible');
     expect(
       await page.locator('.geometry-veil').evaluate((el) => Number(getComputedStyle(el).opacity)),
     ).toBeGreaterThan(0.9);
@@ -103,6 +96,7 @@ for (const [width, height] of [
     expect(Math.abs(stage.y + stage.height / 2 - viewport[1]! / 2)).toBeLessThanOrEqual(2);
     await expect(page.locator('.break-image .tasting-photo')).toHaveCSS('clip-path', /^polygon\(/);
     await expect(page.locator('.geometry-image')).toHaveCSS('opacity', '0');
+    await expect(page.locator('.geometry-detail-frame')).toHaveCSS('opacity', '0');
     await expect(page.locator('.tasting-photo')).toHaveAttribute('data-staging', '');
     await expect(page.locator('.tasting-mark').first()).toHaveCSS('opacity', '0');
 
@@ -137,9 +131,11 @@ for (const [width, height] of [
     expect(again.y).toBeCloseTo(stage.y, 0);
     // And back above the sequence, the bar is at rest again.
     await page.locator('#geometry-title').scrollIntoViewIfNeeded();
-    await placeBreak(page, height * 2.4);
+    await placeBreak(page, height * 2.9);
     await frame(page);
     await expect(page.locator('.geometry-image')).toHaveCSS('clip-path', 'none');
+    await expect(page.locator('.geometry-image img')).toHaveCSS('transform', 'none');
+    await expect(page.locator('.geometry-detail-frame')).toHaveCSS('visibility', 'hidden');
     await expect(page.locator('.geometry-image')).toHaveCSS('opacity', '1');
     await expect(page.locator('.pin-spacer')).toHaveCount(0);
   });
