@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.12 — Immersive interaction and cinematic finishing
+
+On `feat/kai-v2-12-immersive-interaction` from V2.11 `b802f77`: assess V2.11 as a creative director, motion designer, customer, recruiter and first-time phone visitor; perfect the Geometry → macro → break camera and its settle into the Tasting Ritual; prototype photographic 2.5D depth and keep it only if it clearly improves the product; elevate the Tasting Ritual's interaction; refine the chapter index for dark and cream chapters; unify the microinteractions; strengthen Ritual → Reveal → footer; keep the page length near 13,185px; compare with V2.11 with recordings; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Rejected: all three pointer-driven 2.5D prototypes (pointer lamp, perspective tilt, layered parallax). Next step, not started: a check on a physical phone and in Safari, and the publication-rights review.
+
 ## KAI V2.11 — Cinematic mastering and signature interactions
 
 On `feat/kai-v2-11-cinematic-mastering` from V2.10 `2c4ab55`: review V2.10 by scrolling at four sizes; master the Geometry → macro → break sequence and the Art of Contrast camera; make the Tasting Ritual a luxury inspection; replace timecodes with chapter numbers; add a discreet chapter index and a directional link language; shorten the desktop page by about a fifth; replace the phone ingredient frames; warm the Ritual → Reveal handover; compare with V2.10 at seven sizes with recordings; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Not done on purpose: an "Experience again" control (it would duplicate "Back to top" or change film playback). Next step, not started: a check on a physical phone and in Safari, and the publication-rights review.

@@ -2,6 +2,18 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.12 — Immersive interaction and cinematic finishing
+
+- Depth comes from the scroll camera, not from the pointer: the broken bar arrives at 1.06x, settles to 1.03x while it holds the screen and to 1x in its plate, and the two halves of the macro fall into shadow as they part. There is no tilt, parallax or pointer light on any photograph.
+- Geometry room: the survey lamp is lighter (`rgb(14 7 5 / 0.5)`, was 0.7) and the detail lamp 0.55 (was 0.8), so the bar's own key light reads; the room's veil goes to full espresso (was 0.94), so the dark of Geometry and the dark of the break are one colour. During the approach the macro's edge is feathered (a 9% horizontal and 11% vertical mask, intersected), so it never reads as a card; the feather clears once the macro covers the screen.
+- Detail notes are set at the feet of their leaders, in two columns that end before the next leader: "Fine parallel lines…" from the lines leader, "One emboss…" from the emboss leader. No leader crosses a word.
+- The snap: the caramel half parts 1.5 times as far as the other, so the caramel is found first; each half carries a shade (`--half-shade`, a linear gradient along its direction of travel, up to 0.94 espresso) so its edge falls into shadow instead of showing a rectangle.
+- The settle (shares of the break's rise): held as the whole screen until 0.74, then a tilt-then-pull-back to 0.985: the vertical move leads (power3.out over the first half), the width and side move follow (sine.inOut from 0.3). The chapter heading, mark and description ride directly above the photograph's top edge (`--settle-lift`) and come up as soon as there is room, so no frame is an empty dark screen. Side notes and caption keep V2.11's clearance.
+- Chapter index, an editorial folio: ticks at the right edge; the current chapter's tick is 2.4rem ending in a 45° facet, with its number (Instrument Serif, tabular) at the very edge beside it, arriving from the direction of travel. Over cream it is cocoa and espresso, over dark chapters copper and cream, decided by the first opaque surface beneath its middle. On hover or focus an espresso panel is ruled in from the edge and all names and numbers are set in small tracked capitals. No box over the photographs at rest; no progress bar.
+- Tasting Ritual: approaching a control (hover or focus) rings its mark on the photograph (scale 1.5 and a copper ring) before anything is chosen; ArrowUp and ArrowDown move between the three controls and wrap; Escape returns to the whole break, with focus kept. "See the complete bar" carries a diagonal arrow.
+- One motion language, from the geometry: lines are drawn (`.kai-line`, from V2.11) and arrows travel their own direction (`.kai-arrow`, 380ms with a 60ms delay): ↓ drops, ↑ rises, ↘ moves along the facet diagonal. On Discover the details, See the complete bar and Back to top. No glows, bounce, magnetic pull, custom cursor or idle motion.
+- Closing: as the final shot leaves the screen (from its centre at 40% to its bottom at 10%), a radial dusk of espresso (70% by 85% at 34% 46%) darkens the room around the product into the end slate. Never at rest, never under reduced motion.
+
 ## KAI V2.11 — Cinematic mastering and signature interactions
 
 - One directed commercial: each chapter hands its light, line or colour to the next. The house lights go down around the bar (a fade of the room, not a curtain edge); the macro's own groove becomes the copper crack; the evening's cocoa is carried over the cut into the closing shot as a low ember (`rgb(68 37 23)` to espresso) instead of black.
