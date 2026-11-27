@@ -32,6 +32,8 @@ Verification (this laptop, Chrome channel): `pnpm check` 0 errors and 0 warnings
 
 Remaining limitations: the 1672-pixel sources still limit any closer push; the five supplied photographs' provenance and publication rights are unreviewed; the film's star-mould bar differs from the canonical mould; the chapter index overlays the right edge of full-screen photographs while they are on screen.
 
+Commits: motion and tests `febaf01dd6fc8db3d0973acb3f9b43c02023daab`, experience and tests `3851e904d78009ff9d56aaa61b915e133bc81ef3`, documentation `c8ab0d29c701a1e81d53370d03518664b35fcbd0`.
+
 Preview: `http://127.0.0.1:4211/` (`pnpm preview --host 127.0.0.1 --port 4211`), verified with a 200 response carrying the chapter index and the five chapter numbers.
 
 ## KAI V2.10 — Cinematic sensory experience
