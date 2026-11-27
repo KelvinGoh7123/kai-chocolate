@@ -7,6 +7,7 @@
       <a href="#philosophy">Philosophy</a>
       <a href="#geometry">Geometry</a>
       <a href="#break">The break</a>
+      <a href="#contrast">The art of contrast</a>
       <a href="#liquid">Liquid indulgence</a>
       <a href="#ritual">The ritual</a>
       <a href="#reveal">The reveal</a>

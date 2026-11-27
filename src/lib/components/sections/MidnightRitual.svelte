@@ -1,5 +1,6 @@
 <script lang="ts">
   import PeakLine from '../PeakLine.svelte';
+  import ProductImage from '../ProductImage.svelte';
 
   // Three imagined occasions for the fictional campaign: suggestions, not product claims.
   const occasions = [
@@ -20,10 +21,14 @@
       line: 'Break it along the facets and pass it across the table. Richer moments, better together.',
     },
   ];
+  // Phones: a tall frame of the table, the plate and the hand; wide: a column beside the type.
+  const photoSizes = '(max-width: 767px) 200vw, 60vw';
 </script>
 
 <!-- Intertitle between Liquid and the closing shot: the product leaves the studio and enters
-     an evening. No photograph: three occasions set as type on a warm cocoa ground. -->
+     an evening. V2.10: the evening is photographed (KAI-IMG-09). On wide screens the table
+     stays beside the three occasions and the camera finds each one on it; on phones the
+     table opens above them. -->
 <section id="ritual" class="ritual" aria-labelledby="ritual-title">
   <!-- Motion only (KAI V2.8): one lamp for three occasions. It finds each occasion in turn and
        changes with it, then the room falls dark into the closing shot. Hidden at rest. -->
@@ -44,16 +49,21 @@
     </p>
   </div>
   <div class="ritual-horizon"><PeakLine at={0.6} height={96} /></div>
-  <ol class="occasions frame">
-    {#each occasions as occasion, index (occasion.title)}
-      <li class="occasion" class:occasion-end={index % 2 === 1}>
-        <span class="occasion-rule" aria-hidden="true"></span>
-        <span class="occasion-numeral" aria-hidden="true">{occasion.numeral}</span>
-        <h3 class="occasion-title"><span>{occasion.title}</span></h3>
-        <p class="occasion-line">{occasion.line}</p>
-      </li>
-    {/each}
-  </ol>
+  <div class="ritual-scene frame">
+    <figure class="ritual-photo">
+      <div class="ritual-camera"><ProductImage image="ritual" sizes={photoSizes} /></div>
+    </figure>
+    <ol class="occasions">
+      {#each occasions as occasion, index (occasion.title)}
+        <li class="occasion" class:occasion-end={index % 2 === 1}>
+          <span class="occasion-rule" aria-hidden="true"></span>
+          <span class="occasion-numeral" aria-hidden="true">{occasion.numeral}</span>
+          <h3 class="occasion-title"><span>{occasion.title}</span></h3>
+          <p class="occasion-line">{occasion.line}</p>
+        </li>
+      {/each}
+    </ol>
+  </div>
 </section>
 
 <style>
@@ -126,6 +136,48 @@
   .occasions {
     position: relative;
   }
+  /* V2.10 the table. Phones: a tall frame on the plate and the hand, above the occasions. */
+  .ritual-scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+  .ritual-photo {
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+    aspect-ratio: 4 / 5;
+    max-height: 82svh;
+    overflow: clip;
+    background: var(--color-espresso);
+  }
+  .ritual-camera {
+    position: absolute;
+    inset: 0;
+  }
+  .ritual-camera :global(img) {
+    object-fit: cover;
+  }
+  /* A warm edge where the photograph meets the cocoa room, so it sits in the evening. */
+  .ritual-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 6rem 1rem rgb(22 10 7 / 0.55);
+    pointer-events: none;
+  }
+  @media (max-width: 767px) {
+    .ritual-camera :global(img) {
+      object-position: 74% 55% !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .ritual-photo {
+      aspect-ratio: 1672 / 941;
+    }
+  }
+
   .ritual-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -225,34 +277,46 @@
       grid-column: 2;
       padding-bottom: 0.5rem;
     }
-    .occasion {
-      grid-template-columns: auto minmax(0, 1fr) minmax(16rem, 30%);
-      grid-template-areas: 'numeral title line';
-      align-items: end;
-      column-gap: clamp(1.25rem, 3cqi, 3rem);
+    /* The table stays beside the type (CSS sticky, no added scroll); the three occasions
+       pass it one at a time, each given most of a screen. */
+    .ritual-scene {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+      align-items: start;
+      column-gap: clamp(2rem, 5cqi, 6rem);
+      /* The table runs to the screen's right edge. */
+      margin-inline-end: calc(-1 * max(0px, (100cqi - var(--content-width)) / 2));
+      padding-inline-end: 0;
     }
-    .occasion-end {
-      grid-template-columns: minmax(16rem, 30%) minmax(0, 1fr) auto;
-      grid-template-areas: 'line title numeral';
+    .ritual-photo {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 8svh;
+      margin-inline: 0;
+      aspect-ratio: auto;
+      height: min(84svh, 52rem);
+      max-height: none;
+    }
+    .occasions {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .occasion {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: 'numeral title' '. line';
+      align-content: center;
+      column-gap: clamp(1rem, 2cqi, 2rem);
+      min-height: 62svh;
     }
     .occasion-numeral {
       grid-area: numeral;
-      align-self: start;
     }
     h3 {
       grid-area: title;
-      font-size: min(10.5rem, 7.2cqi);
-      white-space: nowrap;
-    }
-    .occasion-end h3 {
-      text-align: end;
+      font-size: min(6.5rem, 5.4cqi);
     }
     .occasion-line {
       grid-area: line;
-      padding-bottom: 0.6rem;
-    }
-    .occasion-end .occasion-line {
-      justify-self: start;
     }
   }
 </style>

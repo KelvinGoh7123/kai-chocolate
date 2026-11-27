@@ -4,9 +4,10 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeBasePath } from '../src/lib/config/base-path.js';
-import { mediaManifest } from '../src/lib/media/manifest.ts';
+import { mediaManifest, suppliedPhotographs } from '../src/lib/media/manifest.ts';
 import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
 import canonicalImageDerivatives from '../src/lib/media/canonical-image-derivatives.json' with { type: 'json' };
+import suppliedImageDerivatives from '../src/lib/media/supplied-image-derivatives.json' with { type: 'json' };
 import videoDerivatives from '../src/lib/media/video-derivatives.json' with { type: 'json' };
 import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
 
@@ -23,9 +24,11 @@ assert.doesNotMatch(html, /<(?:video|audio)\b/i);
 assert.equal((await stat(join(root, '.nojekyll'))).isFile(), true);
 
 /** @type {Set<string>} */
-const originalHashes = new Set(mediaManifest.map((asset) => asset.original.sha256));
+const originalHashes = new Set(
+  [...mediaManifest, ...suppliedPhotographs].map((asset) => asset.original.sha256),
+);
 const approvedImages = new Map(
-  Object.values({ ...imageDerivatives, ...canonicalImageDerivatives })
+  Object.values({ ...imageDerivatives, ...canonicalImageDerivatives, ...suppliedImageDerivatives })
     .flat()
     .concat(Object.values(videoDerivatives))
     .map((image) => [image.src.slice(1), image.sha256]),

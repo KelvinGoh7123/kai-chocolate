@@ -1,6 +1,7 @@
 import videoDerivatives from './video-derivatives.json' with { type: 'json' };
 import imageDerivatives from './image-derivatives.json' with { type: 'json' };
 import canonicalImageDerivatives from './canonical-image-derivatives.json' with { type: 'json' };
+import suppliedImageDerivatives from './supplied-image-derivatives.json' with { type: 'json' };
 
 /** Original metadata only. These filenames are never imports, public URLs, or build inputs. */
 export interface MediaAsset {
@@ -219,6 +220,65 @@ export const mediaManifest = [
   },
 ] as const satisfies readonly MediaAsset[];
 
+/**
+ * KAI V2.10: five campaign photographs supplied by the user on 2026-11-27 and approved by them
+ * for creative integration. Kept at the repository root beside the seven audited originals,
+ * ignored by Git and never imported; only the WebP derivatives are published.
+ */
+export const suppliedPhotographs = [
+  [
+    'KAI-IMG-06',
+    'KAI-IMG-06 — The Signature Break.png',
+    2310137,
+    '66FA55DE6E4AF71E4911A4F8774693309F74B53EC5E6C05BB2B65E057C585A7B',
+    'signature-break',
+  ],
+  [
+    'KAI-IMG-07',
+    'KAI-IMG-07 — The Art of Detail.png',
+    2003955,
+    '944144F5E31D538B01318BF3B53314FD23D443AA9D58EE5E50168A938EAB70D9',
+    'surface-macro',
+  ],
+  [
+    'KAI-IMG-08',
+    'KAI-IMG-08 — Beneath the Surface.png',
+    2008307,
+    'BA6A689A7513F9F7EF920F630D1CED9776EBCE37103D647B0C16B9662EB90CE3',
+    'interior',
+  ],
+  [
+    'KAI-IMG-09',
+    'KAI-IMG-09 — The Midnight Ritual.png',
+    2071365,
+    '7C7F3A3E76A19F564722CD40218B70CAED91B79096197C7C3C87C436209E8F11',
+    'ritual',
+  ],
+  [
+    'KAI-IMG-10',
+    'KAI-IMG-10 — Three Elements.png',
+    2047425,
+    '79CA177729B2BC5C9B044CC310F6C9D97285D940A4E2E526AA7A4E30A750FFD0',
+    'elements',
+  ],
+].map(([id, filename, bytes, sha256, derivative]) => ({
+  id: id as string,
+  original: {
+    filename: filename as string,
+    format: 'PNG' as const,
+    bytes: bytes as number,
+    sha256: sha256 as string,
+    dimensions: { width: 1672, height: 941 },
+  },
+  derivative: derivative as string,
+  licensing: {
+    status: 'pending-provenance-review' as const,
+    notes:
+      'Generated campaign photograph supplied and visually approved by the user; publication provenance not independently verified.',
+  },
+  publicBuildApproved: false as const,
+}));
+
 /** Deliberate WebP derivatives. No original metadata is used by the route. */
 export const productImages = {
   canonicalWrapper: {
@@ -255,6 +315,32 @@ export const productImages = {
     sources: imageDerivatives.master,
     alt: 'The complete KAI Midnight Caramel composition: packaging, geometric bar, caramel-filled pieces and almonds.',
     focal: '50% 50%',
+  },
+  // KAI V2.10 supplied photography.
+  signatureBreak: {
+    sources: suppliedImageDerivatives['signature-break'],
+    alt: 'The KAI bar snapped in two on dark stone, golden caramel stretching between the pieces over roasted almonds, the KAI emboss on the upper piece.',
+    focal: '50% 50%',
+  },
+  surfaceMacro: {
+    sources: suppliedImageDerivatives['surface-macro'],
+    alt: 'A close view across the bar’s surface: fine parallel engraving on the facets and KAI embossed on a smooth triangle, edged in copper light.',
+    focal: '66% 58%',
+  },
+  interior: {
+    sources: suppliedImageDerivatives.interior,
+    alt: 'Inside one broken piece: a dark chocolate shell around glossy caramel and halved roasted almonds, caramel dripping onto the stone.',
+    focal: '50% 55%',
+  },
+  ritual: {
+    sources: suppliedImageDerivatives.ritual,
+    alt: 'An evening table: the KAI Midnight Caramel wrapper beside a plate of broken pieces and an espresso, a hand reaching for a piece.',
+    focal: '62% 50%',
+  },
+  elements: {
+    sources: suppliedImageDerivatives.elements,
+    alt: 'Three elements on dark stone: broken dark chocolate on the left, a ribbon of golden caramel pouring in the centre, roasted almonds on the right.',
+    focal: '50% 55%',
   },
 } as const;
 

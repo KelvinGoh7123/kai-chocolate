@@ -2,34 +2,41 @@
   import { onMount } from 'svelte';
   import ProductImage from '../ProductImage.svelte';
 
-  // Each photographed detail pairs with one approved, imagined sensory note.
+  // Each photographed detail pairs with one approved, imagined sensory note. x/y find it on the
+  // broken bar (KAI-IMG-06); mx/my find it inside the piece (KAI-IMG-08), where the camera goes.
   const sensoryNotes = [
     {
       detailName: 'Dark chocolate shell',
       name: 'Dark Cocoa',
       quality: 'Depth',
       description: 'Deep, rich character.',
-      detail: 'Fine ridges catch the light on the shell.',
-      x: 24,
-      y: 43,
+      detail: 'A crisp wall of dark chocolate around the filling.',
+      x: 27,
+      y: 66,
+      mx: 36,
+      my: 36,
     },
     {
       detailName: 'Golden caramel filling',
       name: 'Caramel',
       quality: 'Softness',
       description: 'Golden sweetness.',
-      detail: 'A golden ribbon stretches between the two pieces.',
-      x: 56,
-      y: 54,
+      detail: 'Glossy caramel gives way around the almonds.',
+      x: 55,
+      y: 50,
+      mx: 42,
+      my: 70,
     },
     {
       detailName: 'Roasted almond texture',
       name: 'Roasted Almond',
       quality: 'Texture',
       description: 'A satisfying crunch.',
-      detail: 'A pale almond piece sits in the broken edge.',
-      x: 77,
-      y: 62,
+      detail: 'Halved almonds set into the caramel.',
+      x: 70.5,
+      y: 52,
+      mx: 71,
+      my: 63,
     },
   ] as const;
 
@@ -40,6 +47,27 @@
   const selected = $derived(selectedIndex === null ? null : sensoryNotes[selectedIndex]);
   const focusPoint = $derived(sensoryNotes[focusIndex]!);
   const complete = $derived(visited.every(Boolean));
+
+  // The inspection camera: inside the piece, the selected detail is brought towards the centre
+  // of the plate, never so far that an edge of the photograph shows. Modest by design: the
+  // macro is a 1672-pixel photograph, so the camera frames it rather than magnifies it.
+  const LENS = 1.22;
+  const reach = ((LENS - 1) / (2 * LENS)) * 100;
+  const clamp = (value: number) => Math.max(-reach, Math.min(reach, value));
+  const camera = $derived.by(() => {
+    const note = sensoryNotes[focusIndex]!;
+    const tx = clamp(50 - note.mx);
+    const ty = clamp(50 - note.my);
+    return {
+      tx,
+      ty,
+      // Where the detail lands on screen, for the ring.
+      x: 50 + LENS * (note.mx - 50 + tx),
+      y: 50 + LENS * (note.my - 50 + ty),
+    };
+  });
+  const ringX = $derived(selected === null ? focusPoint.x : camera.x);
+  const ringY = $derived(selected === null ? focusPoint.y : camera.y);
 
   onMount(() => {
     enhanced = true;
@@ -73,12 +101,29 @@
     </div>
     <figure class="break-image shot">
       <div class="tasting-photo" class:active={selected !== null}>
-        <ProductImage image="break" {sizes} />
+        <ProductImage image="signatureBreak" {sizes} />
+        <!-- Motion only (V2.10): the anticipation of the cut. Dark but for the seam of caramel,
+             then the light opens outward. It only takes light away; gone at rest. -->
+        <span class="break-lamp" aria-hidden="true"></span>
         {#if enhanced}
+          <!-- Beneath the surface: on selection the camera goes inside one piece (KAI-IMG-08),
+               opening from the detail's place on the broken bar and framing it. -->
+          <div
+            class="tasting-macro"
+            class:open={selected !== null}
+            style:--from-x={focusPoint.x + '%'}
+            style:--from-y={focusPoint.y + '%'}
+            style:--lens={LENS}
+            style:--tx={camera.tx + '%'}
+            style:--ty={camera.ty + '%'}
+            aria-hidden="true"
+          >
+            <ProductImage image="interior" {sizes} decorative />
+          </div>
           <div
             class="tasting-light"
-            style:--spot-x={focusPoint.x + '%'}
-            style:--spot-y={focusPoint.y + '%'}
+            style:--spot-x={ringX + '%'}
+            style:--spot-y={ringY + '%'}
             aria-hidden="true"
           ></div>
           {#each sensoryNotes as note, index (note.name)}
@@ -93,8 +138,8 @@
           <div
             class="tasting-focus"
             class:active={selected !== null}
-            style:--x={focusPoint.x + '%'}
-            style:--y={focusPoint.y + '%'}
+            style:--x={ringX + '%'}
+            style:--y={ringY + '%'}
             aria-hidden="true"
           >
             <!-- The ring is re-cut on every selection so it focuses on arrival, like a lens. -->
@@ -121,9 +166,9 @@
           {:else if enhanced}
             <!-- The prompt takes the same label-and-line shape as a selected detail, so the
                  reserved caption reads as one caption in every state. -->
-            <strong class="tasting-name">Three details</strong>
+            <strong class="tasting-name">Beneath the surface</strong>
             <span class="visually-hidden">·</span>
-            <span class="tasting-detail">Select one to trace the break.</span>
+            <span class="tasting-detail">Select an element to look inside.</span>
           {:else}
             <span class="tasting-detail">Dark chocolate, golden caramel and roasted almonds.</span>
           {/if}
@@ -131,9 +176,6 @@
       </figcaption>
     </figure>
     <div class="sensory-notes">
-      <p class="sensory-statement">
-        <span>Three elements.</span> <span>One experience.</span>
-      </p>
       <div class="sensory-intro">
         <h3 id="sensory-title">Sensory notes</h3>
         <span>An imagined tasting profile.</span>
@@ -260,9 +302,59 @@
   .tasting-mark.current {
     opacity: 0;
   }
-  /* While one detail is traced, the other marks step back so the ring owns the plate. */
-  .tasting-photo.active .tasting-mark:not(.current) {
-    opacity: 0.45;
+  /* Inside the piece the marks of the broken bar no longer apply: the ring owns the plate. */
+  .tasting-photo.active .tasting-mark {
+    opacity: 0;
+  }
+  /* V2.10 Beneath the surface. The interior photograph opens as a lens from the selected
+     detail's place on the broken bar, and the camera frames the detail inside: a scale of
+     --lens about the centre with a shift that never shows an edge. Closing returns to the
+     whole break through the same opening. */
+  .tasting-macro {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(0% at var(--from-x) var(--from-y));
+    pointer-events: none;
+    transition: clip-path 760ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .tasting-macro.open {
+    clip-path: circle(120% at var(--from-x) var(--from-y));
+    transition-duration: 980ms;
+  }
+  .tasting-macro :global(img) {
+    object-fit: cover;
+    transform: scale(calc(var(--lens) + 0.12)) translate(var(--tx), var(--ty));
+    transition: transform 1100ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  .tasting-macro.open :global(img) {
+    transform: scale(var(--lens)) translate(var(--tx), var(--ty));
+  }
+  /* The anticipation of the cut (motion only): a dark room, a seam of light along the caramel
+     between the pieces, opening outward as --open grows. Transparent at rest. */
+  .break-lamp {
+    --open: 12%;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .break-lamp::before {
+    content: '';
+    position: absolute;
+    left: 58%;
+    top: 50%;
+    width: 300%;
+    height: 300%;
+    translate: -50% -50%;
+    rotate: 18deg;
+    background: linear-gradient(
+      to bottom,
+      rgb(10 5 3 / 0.9) calc(50% - var(--open) / 3),
+      transparent calc(50% - var(--open) / 3 + 3%),
+      transparent calc(50% + var(--open) / 3 - 3%),
+      rgb(10 5 3 / 0.9) calc(50% + var(--open) / 3)
+    );
   }
   .tasting-focus {
     position: absolute;
@@ -411,21 +503,6 @@
     overflow-wrap: anywhere;
     flex-direction: column;
     min-width: 0;
-  }
-  /* The three elements, named as one idea before they are taken one by one. */
-  .sensory-statement {
-    margin-bottom: clamp(1rem, 2vw, 1.5rem);
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 1.4rem + 1.3vw, 2.9rem);
-    line-height: 1;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-  .sensory-statement span {
-    display: inline-block;
-  }
-  .sensory-statement span + span {
-    color: var(--color-copper);
   }
   .sensory-intro {
     display: flex;
@@ -683,6 +760,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .tasting-macro,
+    .tasting-macro :global(img),
     .tasting-light,
     .tasting-mark,
     .tasting-focus,

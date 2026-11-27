@@ -18,13 +18,25 @@ CANONICAL_SOURCES = {
     'canonical-wrapper': ('kai-candidate-01-canonical-wrapper.png', '149A338C79852E096B16C2CB2CC73BA8573EFFAB0A54243EB57AEDBDA15D13A2'),
     'canonical-bar': ('kai-candidate-02-canonical-bar.png', 'ED30433D08B696CD5D45186E4748D588D1E2E8F417C76B854D72A013EC31D394'),
 }
+# KAI V2.10: the five campaign photographs supplied and approved by the user (2026-11-27).
+SUPPLIED_SOURCES = {
+    'signature-break': ('KAI-IMG-06 — The Signature Break.png', '66FA55DE6E4AF71E4911A4F8774693309F74B53EC5E6C05BB2B65E057C585A7B'),
+    'surface-macro': ('KAI-IMG-07 — The Art of Detail.png', '944144F5E31D538B01318BF3B53314FD23D443AA9D58EE5E50168A938EAB70D9'),
+    'interior': ('KAI-IMG-08 — Beneath the Surface.png', 'BA6A689A7513F9F7EF920F630D1CED9776EBCE37103D647B0C16B9662EB90CE3'),
+    'ritual': ('KAI-IMG-09 — The Midnight Ritual.png', '7C7F3A3E76A19F564722CD40218B70CAED91B79096197C7C3C87C436209E8F11'),
+    'elements': ('KAI-IMG-10 — Three Elements.png', '79CA177729B2BC5C9B044CC310F6C9D97285D940A4E2E526AA7A4E30A750FFD0'),
+}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 parser.add_argument('--canonical-dir', type=Path, help='External folder holding both Phase 3.9A candidate masters')
+parser.add_argument('--supplied', action='store_true', help='The five KAI V2.10 photographs (KAI-IMG-06 to 10)')
 args = parser.parse_args()
 source_dir = ROOT
 metadata_name = 'image-derivatives.json'
-if args.canonical_dir is not None:
+if args.supplied:
+    SOURCES = SUPPLIED_SOURCES
+    metadata_name = 'supplied-image-derivatives.json'
+elif args.canonical_dir is not None:
     source_dir = args.canonical_dir.resolve()
     if source_dir.is_relative_to(ROOT):
         parser.error('Keep the canonical masters outside the repository.')

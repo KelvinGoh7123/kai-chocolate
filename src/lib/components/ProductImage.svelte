@@ -9,6 +9,7 @@
     decorative = false,
     fit = 'contain',
     wideContain = false,
+    focal,
   }: {
     image: ProductImageKey;
     sizes?: string;
@@ -16,6 +17,8 @@
     decorative?: boolean;
     fit?: 'contain' | 'cover';
     wideContain?: boolean;
+    // A deliberate frame of the same photograph (V2.10 phone crops); the source is unchanged.
+    focal?: string;
   } = $props();
 </script>
 
@@ -28,7 +31,7 @@
   decoding="async"
   class:wide-contain={wideContain}
   style:--image-fit={fit}
-  style:object-position={productImages[image].focal}
+  style:object-position={focal ?? productImages[image].focal}
 />
 
 <style>

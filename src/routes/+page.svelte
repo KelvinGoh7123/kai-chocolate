@@ -6,6 +6,7 @@
   import Philosophy from '../lib/components/sections/Philosophy.svelte';
   import Geometry from '../lib/components/sections/Geometry.svelte';
   import PerfectBreak from '../lib/components/sections/PerfectBreak.svelte';
+  import Contrast from '../lib/components/sections/Contrast.svelte';
   import LiquidIndulgence from '../lib/components/sections/LiquidIndulgence.svelte';
   import MidnightRitual from '../lib/components/sections/MidnightRitual.svelte';
   import FinalReveal from '../lib/components/sections/FinalReveal.svelte';
@@ -47,6 +48,7 @@
         <line class="cut-seam-line" x1="0" y1="0" x2="0" y2="0" />
       </svg>
     </div>
+    <Contrast />
     <LiquidIndulgence />
     <MidnightRitual />
     <FinalReveal />
@@ -93,7 +95,7 @@
     pointer-events: none;
   }
   .break-sequence {
-    --cut-runway: 80vh;
+    --cut-runway: 170vh;
   }
   .cut-seam {
     display: none;

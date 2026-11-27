@@ -1,0 +1,152 @@
+{
+  "signature-break": [
+    {
+      "src": "/media/images/kai-signature-break-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 31136,
+      "sha256": "E0562D98D5F6DD1B6F54B1E77E12EB18C32D2F994C916E02362A660F1AD0E3EE"
+    },
+    {
+      "src": "/media/images/kai-signature-break-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 77840,
+      "sha256": "DB50C08CE369EE386D05FB2A44165812DB2757B7A8CD79FF8542732E13471E63"
+    },
+    {
+      "src": "/media/images/kai-signature-break-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 147284,
+      "sha256": "63FCFCA2296A24B7BA58CE3850D010D6F5F0809D6DB1E0CE941F2953B98DA1B7"
+    },
+    {
+      "src": "/media/images/kai-signature-break-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 234586,
+      "sha256": "1100B198393D6FE365B8AC350579DB1C6852F99115E655C750E49BA0328B19A4"
+    }
+  ],
+  "surface-macro": [
+    {
+      "src": "/media/images/kai-surface-macro-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 27840,
+      "sha256": "77ECA267A372E0815531FC671268F6424DAA0C5EED0F464E50B9D4C8EC8C2B43"
+    },
+    {
+      "src": "/media/images/kai-surface-macro-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 56814,
+      "sha256": "B513AD8B9C937CC530307F2ECDE62507A6A54986C062CCF4012296C27F419D31"
+    },
+    {
+      "src": "/media/images/kai-surface-macro-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 100932,
+      "sha256": "D6AB1FE353EC706C3331E539565DD893D19E05DB2E552F8A699F2C164CE4FDDB"
+    },
+    {
+      "src": "/media/images/kai-surface-macro-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 153368,
+      "sha256": "BF2C6EAE53BC3511913F2F0EC838AE030465D7182F71697795B90B3D852D37F5"
+    }
+  ],
+  "interior": [
+    {
+      "src": "/media/images/kai-interior-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 29956,
+      "sha256": "8C79696AA2F0264316EC39D68E8D9870AC2B22F4875DE784FEE8B56B169C669A"
+    },
+    {
+      "src": "/media/images/kai-interior-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 63636,
+      "sha256": "34697EFB6703662B9358C1E67EE132AB0C3C95A9DF8B16713C2C633AFD58B146"
+    },
+    {
+      "src": "/media/images/kai-interior-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 114346,
+      "sha256": "95BAE6C027EE1D8ADA307716B6F1AFB4795BC27367778CFC0AB228D122656ED6"
+    },
+    {
+      "src": "/media/images/kai-interior-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 174100,
+      "sha256": "4602EC09314B6A3E183D84B322FA296729C26E3AB5627ED097A4F23079D90173"
+    }
+  ],
+  "ritual": [
+    {
+      "src": "/media/images/kai-ritual-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 21752,
+      "sha256": "217160C78BA360B4397E4A6881A3836E76EB4FD7F8D39C94FA849F58E124580D"
+    },
+    {
+      "src": "/media/images/kai-ritual-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 52238,
+      "sha256": "A6447099CF682922FC0E0DEEBF32755060E850F6A78EBAF3856E6023AB3E5365"
+    },
+    {
+      "src": "/media/images/kai-ritual-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 102064,
+      "sha256": "EBD4F2794E771D2FBB988EFEECD4D56BEE75BA57CECB8B1B599F682B0CCEAEB6"
+    },
+    {
+      "src": "/media/images/kai-ritual-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 167564,
+      "sha256": "BB3EDA23953DFCDA1E56588D4946972FC909F9F873880AFCC73972B0071014EF"
+    }
+  ],
+  "elements": [
+    {
+      "src": "/media/images/kai-elements-480.webp",
+      "width": 480,
+      "height": 270,
+      "bytes": 27618,
+      "sha256": "A8DAA93DF9FF7BE836C4E63C12956BECFE8703220B06915AE993C9AE7727746B"
+    },
+    {
+      "src": "/media/images/kai-elements-800.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 61678,
+      "sha256": "558DB3B8AF0D7B6BE99C900A9E8B3C7125599DBA8D4D3FD347451BE56CBE0233"
+    },
+    {
+      "src": "/media/images/kai-elements-1200.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 109730,
+      "sha256": "1FA2A41F093892ABC7D469E53927E77CB5F0AB6708B5CD0F749BD3FA52BE5468"
+    },
+    {
+      "src": "/media/images/kai-elements-1672.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 174116,
+      "sha256": "B7276BA7FBDBC8E53DF98E2EB7AF2A4E13CE8ECE35DA881C051E07E8F95FF650"
+    }
+  ]
+}

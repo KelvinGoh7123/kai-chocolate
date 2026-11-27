@@ -2,6 +2,8 @@
   import ProductImage from '../ProductImage.svelte';
 
   const sizes = '(max-width: 1023px) 100vw, 96vw';
+  // Phones frame the emboss in a tall crop of the full photograph; wide screens show it whole.
+  const detailSizes = '(max-width: 767px) 180vw, 96vw';
 </script>
 
 <!-- 00:24 — Geometry. The quiet, cream editorial spread: the whole bar, large, then one line of
@@ -30,6 +32,44 @@
       <span class="geometry-annotation geometry-annotation-panels">Eight<br />panels.</span>
       <span class="geometry-annotation geometry-annotation-emboss">One<br />emboss.</span>
     </div>
+    <!-- V2.10 The art of detail: KAI-IMG-07, the same bar seen from a hand's breadth away. At
+         rest (phones, reduced motion, no JavaScript) it is the chapter's second shot; in the
+         held sequence the camera moves into it from the bar's emboss. -->
+    <figure class="geometry-detail">
+      <div class="geometry-detail-frame">
+        <div class="geometry-detail-lens">
+          <ProductImage image="surfaceMacro" sizes={detailSizes} />
+        </div>
+        <!-- Motion only: the same raking light, now along the engraving; and two leaders that
+             point the notes beneath to what they name. Transparent at rest. -->
+        <span class="detail-lamp" aria-hidden="true"></span>
+        <span class="detail-ray" aria-hidden="true"></span>
+        <svg
+          class="detail-leaders"
+          viewBox="0 0 1672 941"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path class="detail-leader detail-leader-lines" d="M330 941 L330 520" pathLength="1000" />
+          <circle class="detail-leader-dot" cx="330" cy="508" r="6" />
+          <path
+            class="detail-leader detail-leader-emboss"
+            d="M1122 941 L1122 668"
+            pathLength="1000"
+          />
+          <circle class="detail-leader-dot" cx="1122" cy="656" r="6" />
+        </svg>
+      </div>
+      <figcaption class="geometry-detail-caption">
+        <span class="detail-kicker">The art of detail</span>
+        <span class="detail-note detail-note-lines"
+          ><b>Fine parallel lines</b> engraved across every other facet.</span
+        >
+        <span class="detail-note detail-note-emboss"
+          ><b>One emboss</b> set into the smooth triangle.</span
+        >
+      </figcaption>
+    </figure>
     <div class="geometry-copy">
       <span class="geometry-note">Eight panels. One emboss.</span>
       <p>Light traces the ridges; shadow settles into the facets of a surface still whole.</p>
@@ -151,10 +191,104 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* V2.10 The art of detail. At rest it is the chapter's second shot: full bleed and framed on
+     the emboss on phones; on wide screens it answers the bar from the other edge of the screen,
+     its notes set beside it. */
+  .geometry-detail {
+    margin-inline: calc(-1 * var(--gutter));
+    min-width: 0;
+  }
+  .geometry-detail-frame {
+    position: relative;
+    aspect-ratio: 1672 / 941;
+    overflow: clip;
+    background: var(--color-espresso);
+  }
+  .geometry-detail-lens {
+    position: absolute;
+    inset: 0;
+  }
+  .geometry-detail-lens :global(img) {
+    object-fit: cover;
+  }
+  .geometry-detail-caption {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.1rem var(--gutter) 0;
+  }
+  .detail-kicker {
+    color: var(--color-cocoa);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .detail-note {
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1.1rem + 0.8vw, 2.1rem);
+    line-height: 1.12;
+  }
+  .detail-note b {
+    font-weight: 400;
+    color: var(--color-cocoa);
+  }
+  .detail-lamp,
+  .detail-ray,
+  .detail-leaders {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Along the engraving: the lines on the near facet run at about 25° from the horizontal. */
+  .detail-lamp {
+    --sweep: -20%;
+    background: rgb(14 7 5 / 0.62);
+    mask-image: linear-gradient(
+      65deg,
+      #000 calc(var(--sweep) - 34%),
+      transparent calc(var(--sweep) - 12%),
+      transparent calc(var(--sweep) - 1%),
+      #000 calc(var(--sweep) + 5%)
+    );
+  }
+  .detail-ray {
+    --sweep: -20%;
+    background: linear-gradient(
+      65deg,
+      transparent calc(var(--sweep) - 1px),
+      rgb(232 160 106 / 0.9) var(--sweep),
+      transparent calc(var(--sweep) + 1px)
+    );
+  }
+  .detail-leader {
+    fill: none;
+    stroke: var(--color-copper);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  .detail-leader-dot {
+    fill: var(--color-copper);
+    stroke: var(--color-cream);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Phones: a tall frame of the same photograph, centred on the emboss. */
+  @media (max-width: 767px) {
+    .geometry-detail-frame {
+      aspect-ratio: 4 / 5;
+    }
+  }
   /* Wide: the whole bar runs from the left edge to the frame's right margin, and the copy and
      the closing line share the row beneath it. */
   @container (min-width: 60rem) {
     .geometry-layout {
+      --bleed: calc(var(--gutter) + max(0px, (100cqi - var(--content-width)) / 2));
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
     }
@@ -177,13 +311,42 @@
     }
     .geometry-copy,
     .geometry-caption {
+      grid-row: 5;
+    }
+    .geometry-copy {
+      grid-column: 1;
+    }
+    .geometry-caption {
+      grid-column: 2;
+    }
+    /* The detail answers the bar from the right edge of the screen; its notes sit beside it. */
+    .geometry-detail {
+      grid-column: 1 / -1;
       grid-row: 4;
+      display: grid;
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.4fr);
+      align-items: end;
+      gap: clamp(1.5rem, 3cqi, 3.5rem);
+      margin-top: clamp(1rem, 3cqi, 3rem);
+      margin-inline: 0 calc(-1 * var(--bleed));
+    }
+    .geometry-detail-frame {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      width: min(100%, (100svh - 6rem) * 1672 / 941, 1672px);
+    }
+    .geometry-detail-caption {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+      gap: 0.9rem;
+      padding: 0 0 0.4rem;
     }
     /* The bar reaches the screen's left edge even past the content width, and stays within one
        screen's height and its own source width, so it is seen whole and never upscaled. */
     .geometry-image,
     .geometry-annotations {
-      --bleed: calc(var(--gutter) + max(0px, (100cqi - var(--content-width)) / 2));
       justify-self: start;
       width: min(100% + var(--bleed), (100svh - 6rem) * 1672 / 941, 1672px);
       margin-inline: calc(-1 * var(--bleed)) 0;
@@ -193,6 +356,43 @@
     }
     /* Shown only inside the signature sequence (wide, tall screens with motion). The box is the
        photograph's own box, so the leader's dot lands on the emboss at every size. */
+    /* V2.10: in the held sequence the detail is the same box as the bar, so the camera can move
+       from one photograph into the other; its notes take the place of the chapter's copy. */
+    :global(.campaign[data-cut='on']) .geometry-detail {
+      display: contents;
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-frame {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+      position: relative;
+      z-index: 2;
+      width: min(100% + var(--bleed), (100svh - 6rem) * 1672 / 941, 1672px);
+      margin-inline: calc(-1 * var(--bleed)) 0;
+      background: transparent;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-caption {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: end;
+      grid-template-columns: repeat(2, minmax(0, 24ch));
+      column-gap: clamp(2rem, 4cqi, 4rem);
+      position: relative;
+      z-index: 2;
+      padding: 0 0 0.4rem;
+      opacity: 0;
+    }
+    :global(.campaign[data-cut='on']) .detail-kicker {
+      grid-column: 1 / -1;
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-caption .detail-note {
+      color: var(--color-cream);
+    }
+    :global(.campaign[data-cut='on']) .geometry-detail-caption :is(.detail-kicker, b) {
+      color: var(--color-copper);
+    }
     :global(.campaign[data-cut='on']) .geometry-annotations {
       display: block;
       position: relative;
