@@ -24,6 +24,8 @@ Verification (all on this laptop, Chrome channel): `pnpm check` 0 errors and 0 w
 
 Remaining limitations: the 1672-pixel sources limit any further push-in; the five photographs' provenance and publication rights are unreviewed; the film's star-mould bar still differs from the canonical mould in the opening; the page is about 45% longer on desktop.
 
+Commits: experience `e2cf6d1c3f9fc751f44b3c36f2d3cebc02cfc664`, motion and tests `eb9601487f4eae4bff6cc3eb29a6c1ccd279988a`, documentation `9525adc04138f1c6b3b026c4d414834a0f8e3ff3`.
+
 ## KAI V2.9 — Cinematic photographic experience ("From Sculpture to Sensation")
 
 Branch `feat/kai-v2-9-cinematic-photographic-experience` starts from V2.8 at `098833350770b00455ca221ad3742f6c7b77b469`; the branch, HEAD and a clean tree were verified first. V2.8 is untouched as the comparison baseline and its build is kept in `artifacts/v29-review/v28-build/`. Implementation commit: `39199fd1dbd4899e8c4a628d1cc2f50142958511`.
