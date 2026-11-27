@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.11
+
+No media file was added, changed, regenerated or uploaded. The 20 published WebP derivatives and the film delivery copies are byte-identical to V2.10 (`pnpm verify:static` and `pnpm verify:assets` pass). The macro's second half in the Geometry snap is a second `<img>` of the same KAI-IMG-07 derivative (decorative, `aria-hidden`, not displayed at rest); it shares the URL, so it is not downloaded twice. Phones no longer show three crops of KAI-IMG-10; they pan one frame of it.
+
 ## KAI V2.10 supplied photographs
 
 Supplied by the user on 2026-11-27 as attachments to the V2.10 brief and copied byte-for-byte from the user's Downloads folder to the project root, where `/KAI-IMG-*.png` keeps them out of Git. They were not regenerated, retouched or uploaded anywhere. All five are RGB PNG, 1672 x 941, with no embedded ICC profile; origin and generator were not stated, so provenance and publication rights are **pending review** (`publicBuildApproved: false` in the manifest, as for the original set).

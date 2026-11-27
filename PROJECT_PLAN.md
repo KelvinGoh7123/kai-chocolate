@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.11 — Cinematic mastering and signature interactions
+
+On `feat/kai-v2-11-cinematic-mastering` from V2.10 `2c4ab55`: review V2.10 by scrolling at four sizes; master the Geometry → macro → break sequence and the Art of Contrast camera; make the Tasting Ritual a luxury inspection; replace timecodes with chapter numbers; add a discreet chapter index and a directional link language; shorten the desktop page by about a fifth; replace the phone ingredient frames; warm the Ritual → Reveal handover; compare with V2.10 at seven sizes with recordings; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Not done on purpose: an "Experience again" control (it would duplicate "Back to top" or change film playback). Next step, not started: a check on a physical phone and in Safari, and the publication-rights review.
+
 ## KAI V2.10 — Cinematic sensory experience
 
 On `feat/kai-v2-10-cinematic-sensory-experience` from V2.9 `56832ae`: integrate the five supplied photographs (KAI-IMG-06 Signature Break, 07 Surface Macro, 08 Caramel Interior, 09 Midnight Ritual, 10 Three Elements) as responsive WebP derivatives; move the Geometry camera from the whole bar into the macro and cut to the canonical break; make the Tasting Ritual an inspection of the interior; add The art of contrast; give the Midnight Ritual its photograph; compare with V2.9 at seven sizes with recordings; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md for commits). Next step, not started: a publication-rights review of all twelve images and the film, and a check on a physical phone and in Safari.
