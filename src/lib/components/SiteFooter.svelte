@@ -11,7 +11,9 @@
       <a class="kai-line" href="#liquid">Liquid indulgence</a>
       <a class="kai-line" href="#ritual">The ritual</a>
       <a class="kai-line" href="#reveal">The reveal</a>
-      <a class="kai-line" href="#page-top">Back to top ↑</a>
+      <a class="kai-line" href="#page-top"
+        >Back to top <span class="kai-arrow" data-dir="up" aria-hidden="true">↑</span></a
+      >
     </nav>
   </div>
 </footer>

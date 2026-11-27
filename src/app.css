@@ -173,8 +173,24 @@ main {
   background-position-x: left;
   background-size: 100% 1px;
 }
+/* KAI V2.12: the arrow beside a link travels a short way in its own direction as the link is
+   approached, just after the line is drawn: one move, the same easing, never a loop. */
+.kai-arrow {
+  display: inline-block;
+  transition: translate 380ms cubic-bezier(0.22, 0.8, 0.2, 1) 60ms;
+}
+:is(a, button):is(:hover, :focus-visible) > .kai-arrow[data-dir='down'] {
+  translate: 0 0.22em;
+}
+:is(a, button):is(:hover, :focus-visible) > .kai-arrow[data-dir='up'] {
+  translate: 0 -0.22em;
+}
+:is(a, button):is(:hover, :focus-visible) > .kai-arrow[data-dir='down-right'] {
+  translate: 0.18em 0.18em;
+}
 @media (prefers-reduced-motion: reduce) {
-  .kai-line {
+  .kai-line,
+  .kai-arrow {
     transition: none;
   }
 }

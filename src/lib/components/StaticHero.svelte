@@ -20,6 +20,8 @@
       <p class="hero-description">Dark chocolate, caramel and roasted almond pieces.</p>
       <a class="explore" href="#signature"
         >Discover the details <span class="explore-line" aria-hidden="true"></span><span
+          class="kai-arrow"
+          data-dir="down"
           aria-hidden="true">&#8595;</span
         ></a
       >

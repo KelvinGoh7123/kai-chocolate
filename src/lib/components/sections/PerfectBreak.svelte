@@ -44,6 +44,9 @@
   let selectedIndex = $state<number | null>(null);
   let focusIndex = $state(0);
   let visited = $state([false, false, false]);
+  // V2.12: the detail a reader is about to choose (pointer over, or keyboard focus on, its
+  // control); its mark on the photograph answers before anything is selected.
+  let nearIndex = $state<number | null>(null);
   // V2.11: which way the inspection moved, so the caption arrives from that side.
   let direction = $state<'next' | 'prev'>('next');
   const selected = $derived(selectedIndex === null ? null : sensoryNotes[selectedIndex]);
@@ -80,6 +83,25 @@
     selectedIndex = selectedIndex === index ? null : index;
     focusIndex = index;
     visited[index] = true;
+  }
+
+  // V2.12 keyboard: the three controls are one instrument. Up and down move between them,
+  // Escape closes the inspection and returns to the whole break.
+  function steer(event: KeyboardEvent, index: number) {
+    const buttons = Array.from(
+      (event.currentTarget as HTMLElement)
+        .closest('.sensory-list')
+        ?.querySelectorAll<HTMLButtonElement>('button.note-trigger') ?? [],
+    );
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      buttons[(index + step + buttons.length) % buttons.length]?.focus();
+    } else if (event.key === 'Escape' && selectedIndex !== null) {
+      event.preventDefault();
+      direction = 'prev';
+      selectedIndex = null;
+    }
   }
 
   const pad = (index: number) => String(index + 1).padStart(2, '0');
@@ -130,6 +152,7 @@
             <span
               class="tasting-mark"
               class:current={selectedIndex === index}
+              class:near={nearIndex === index && selectedIndex !== index}
               style:--x={note.x + '%'}
               style:--y={note.y + '%'}
               aria-hidden="true"
@@ -195,7 +218,12 @@
                 class="note-trigger"
                 type="button"
                 aria-pressed={selectedIndex === index}
-                onclick={() => inspect(index)}>{note.detailName}</button
+                onclick={() => inspect(index)}
+                onkeydown={(event) => steer(event, index)}
+                onpointerenter={() => (nearIndex = index)}
+                onpointerleave={() => (nearIndex = null)}
+                onfocus={() => (nearIndex = index)}
+                onblur={() => (nearIndex = null)}>{note.detailName}</button
               >
             {:else}
               <span class="note-trigger">{note.detailName}</span>
@@ -208,7 +236,9 @@
         {/each}
       </ol>
       <a class="tasting-finale" class:ready={complete} href="#reveal">
-        See the complete bar <span aria-hidden="true">↘</span>
+        See the complete bar <span class="kai-arrow" data-dir="down-right" aria-hidden="true"
+          >↘</span
+        >
       </a>
     </div>
   </div>
@@ -297,10 +327,23 @@
     background: var(--color-copper);
     box-shadow: 0 0 0 3px rgb(22 10 7 / 0.45);
     pointer-events: none;
-    transition: opacity 300ms ease-out;
   }
   .tasting-mark.current {
     opacity: 0;
+  }
+  /* V2.12: approached from the list, the detail's mark is ringed in copper on the photograph,
+     so the list and the photograph answer each other before a choice is made. */
+  .tasting-mark {
+    transition:
+      opacity 300ms ease-out,
+      scale 360ms cubic-bezier(0.22, 0.8, 0.2, 1),
+      box-shadow 360ms ease-out;
+  }
+  .tasting-mark.near {
+    scale: 1.5;
+    box-shadow:
+      0 0 0 3px rgb(22 10 7 / 0.45),
+      0 0 0 4px var(--color-copper);
   }
   /* Inside the piece the marks of the broken bar no longer apply: the ring owns the plate. */
   .tasting-photo.active .tasting-mark {
@@ -683,14 +726,13 @@
   }
   .tasting-finale span {
     color: var(--color-copper);
-    transition: transform 360ms cubic-bezier(0.22, 0.8, 0.2, 1);
   }
   .tasting-finale.ready {
     color: var(--color-copper);
   }
-  .tasting-finale.ready span,
-  .tasting-finale:hover span {
-    transform: translate(0.2rem, 0.2rem);
+  /* Once all three details are seen, the arrow rests a step along its way. */
+  .tasting-finale.ready span {
+    translate: 0.18em 0.18em;
   }
 
   @container (max-width: 40rem) {
@@ -791,8 +833,7 @@
     .note-index::after,
     button.note-trigger,
     button.note-trigger::after,
-    .tasting-finale,
-    .tasting-finale span {
+    .tasting-finale {
       transition: none;
     }
     .tasting-name,
