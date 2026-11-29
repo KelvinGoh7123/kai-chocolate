@@ -7,7 +7,7 @@ import { SOUND_DESIGN } from '../../src/lib/sound/config';
 // design stays in the code so it can be restored by changing one line.
 describe('sound design', () => {
   it('names a known design', () => {
-    expect(['v217-a', 'v217-b', 'v217-c', 'v216', 'off']).toContain(SOUND_DESIGN);
+    expect(['v218', 'v217-a', 'v217-b', 'v217-c', 'v216', 'off']).toContain(SOUND_DESIGN);
   });
 
   it('keeps V2.16 restorable and requests no audio file', () => {

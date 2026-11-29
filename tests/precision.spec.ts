@@ -225,3 +225,59 @@ test('without scripts the register marks remain under each credit', async ({
   expect(mark.visibility).toBe('visible');
   await context.close();
 });
+
+// KAI V2.18: the sighted credit answers its leader. Its headline takes the leader's copper, the
+// other credits step back a little, and every receding text stays above 4.5:1 on the room.
+test('the sighted credit takes the copper and the others stay readable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await toEdition(page);
+  await page.waitForTimeout(1400);
+  const entries = page.locator('#reveal .edition-entry');
+  const headline = (i: number) =>
+    entries
+      .nth(i)
+      .locator('.fact:first-child dd')
+      .evaluate((el) => getComputedStyle(el).color);
+  const opacity = (i: number) =>
+    entries
+      .nth(i)
+      .locator('dl')
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+  expect(await headline(1)).toBe('rgb(245, 230, 211)');
+  await entries.nth(1).hover();
+  await page.waitForTimeout(700);
+  expect(await headline(1)).toBe('rgb(198, 124, 72)');
+  expect(await opacity(1)).toBe(1);
+  for (const i of [0, 2]) {
+    expect(await opacity(i)).toBeCloseTo(0.8, 2);
+    expect(await headline(i)).toBe('rgb(245, 230, 211)');
+    // The quietest text of a receding credit (its terms) against the espresso room.
+    const ratio = await entries.nth(i).evaluate((el) => {
+      const parse = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+      const lin = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      const lum = ([r, g, b]: number[]) => 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+      let node: Element | null = el;
+      let bg = 'rgba(0, 0, 0, 0)';
+      while (node && parse(bg)[3] === 0) {
+        bg = getComputedStyle(node).backgroundColor;
+        node = node.parentElement;
+      }
+      const back = parse(bg);
+      const dt = el.querySelector('dt')!;
+      const [r, g, b, a = 1] = parse(getComputedStyle(dt).color);
+      const alpha = a * Number(getComputedStyle(el.querySelector('dl')!).opacity);
+      const mixed = [r!, g!, b!].map((v, k) => v * alpha + back[k]! * (1 - alpha));
+      const [l1, l2] = [lum(mixed), lum(back)].sort((x, y) => y - x);
+      return (l1! + 0.05) / (l2! + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(700);
+  expect(await opacity(0)).toBe(1);
+  expect(await headline(1)).toBe('rgb(245, 230, 211)');
+});

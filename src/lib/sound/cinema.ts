@@ -15,11 +15,14 @@
  *   B  Organic Material and Sensory Texture: the materials lead, a small, close room; the
  *      music is reduced to breath tones (pitched air) and the copper bell.
  *   C  Hybrid Luxury Soundscape: a lighter ensemble under the material sounds, a medium hall.
+ *   D  (V2.18) C's score and balance played on organic instruments: a bowed section with body
+ *      resonances and players' vibrato instead of detuned sawtooth voices, a modal copper bell
+ *      whose partials beat as a struck bell's do, and a plucked string (Karplus-Strong).
  *
  * One key throughout (D, open fifths and the added ninth; D major only at the resolution).
  */
 
-export type Direction = 'A' | 'B' | 'C';
+export type Direction = 'A' | 'B' | 'C' | 'D';
 
 export type Bus = {
   ctx: BaseAudioContext;
@@ -47,6 +50,7 @@ const MIX: Record<Direction, Mix> = {
   A: { music: 1, material: 0.55, breath: 0.25, hall: 0.62, seconds: 4.8, send: 0.75 },
   B: { music: 0.12, material: 1, breath: 1, hall: 0.34, seconds: 2.2, send: 0.4 },
   C: { music: 0.72, material: 0.88, breath: 0.55, hall: 0.48, seconds: 3.6, send: 0.6 },
+  D: { music: 0.72, material: 0.88, breath: 0.6, hall: 0.46, seconds: 3.4, send: 0.6 },
 };
 
 // Seeded so the same moment always sounds the same (and renders the same for review).
@@ -374,6 +378,7 @@ function ensemble(
   at: number,
   { cutoff = 1600, motion = 0.16, soft = 0.3 } = {},
 ): Voice {
+  if (bus.direction === 'D') return bowed(bus, notes, at, { cutoff, motion });
   const { ctx } = bus;
   const out = gainNode(ctx, 0);
   const tone = filter(ctx, 'lowpass', cutoff, 0.55);
@@ -452,6 +457,7 @@ function breathTone(
 // Copper: a small struck bell, tuned (its partials are harmonic but for a slightly stretched
 // fifth), so it rings as a note rather than a clang.
 function bell(bus: Bus, at: number, frequency: number, level: number, wet = 1) {
+  if (bus.direction === 'D') return modalBell(bus, at, frequency, level, wet);
   const { ctx } = bus;
   const out = gainNode(ctx, level);
   const tone = filter(ctx, 'lowpass', 9000, 0.5);
@@ -480,6 +486,7 @@ function bell(bus: Bus, at: number, frequency: number, level: number, wet = 1) {
 
 // A soft plucked note (a harp heard close): a round attack and harmonics that fade first.
 function pluck(bus: Bus, at: number, frequency: number, level: number) {
+  if (bus.direction === 'D') return plucked(bus, at, frequency, level);
   const { ctx } = bus;
   const out = gainNode(ctx, 0);
   out.gain.setValueAtTime(0, at);
@@ -502,6 +509,241 @@ function pluck(bus: Bus, at: number, frequency: number, level: number) {
     osc.start(at);
     osc.stop(at + 2.4);
   }
+}
+
+/* ── V2.18 organic instruments (direction D) ───────────────────────────────────────────── */
+
+// What made the ensemble sound electronic was not its pitch or level but its construction:
+// five sawtooth copies of one note, detuned by fixed amounts, through one filter. Every
+// harmonic had the same static weight, and the voices beat against each other at a constant
+// rate (the "supersaw"). A real section differs in three ways that are cheap to model:
+//   - a bowed string's spectrum is shaped by its bow position (a notch near every seventh
+//     harmonic) and then by the instrument's body, whose resonances are narrow and irregular;
+//   - each player's vibrato moves those harmonics across the body resonances, so every
+//     harmonic swells and fades on its own (this is most of what makes a string sound alive);
+//   - the vibrato starts late, varies by player, and the pitch drifts a few cents; the bow adds
+//     a little rosin noise.
+
+const cache = new WeakMap<BaseAudioContext, Map<string, PeriodicWave | AudioBuffer>>();
+function cached<T extends PeriodicWave | AudioBuffer>(
+  ctx: BaseAudioContext,
+  key: string,
+  make: () => T,
+): T {
+  let store = cache.get(ctx);
+  if (!store) cache.set(ctx, (store = new Map()));
+  let value = store.get(key) as T | undefined;
+  if (!value) store.set(key, (value = make()));
+  return value;
+}
+
+// A bowed string (Helmholtz motion, bowed about a seventh of the way from the bridge).
+function bowedWave(ctx: BaseAudioContext) {
+  return cached(ctx, 'bowed', () => {
+    const count = 48;
+    const real = new Float32Array(count + 1);
+    const imag = new Float32Array(count + 1);
+    const next = random(911);
+    for (let h = 1; h <= count; h++) {
+      const amount =
+        ((0.3 + 0.7 * Math.abs(Math.sin((h * Math.PI) / 7.3))) / h) * Math.exp(-h / 30);
+      const phase = next() * Math.PI * 2;
+      real[h] = amount * Math.cos(phase);
+      imag[h] = amount * Math.sin(phase);
+    }
+    return ctx.createPeriodicWave(real, imag);
+  });
+}
+
+// The body: a few narrow, irregular resonances and dips (the air and wood modes of a cello or
+// viola, the bridge's presence near 2.5 kHz). Vibrato sweeps each harmonic across them.
+function body(ctx: BaseAudioContext, input: AudioNode) {
+  const modes: [number, number, number][] = [
+    [282, 4, 4],
+    [455, 5, -3],
+    [610, 6, 3],
+    [1030, 5, 3.5],
+    [1520, 4, -4],
+    [2450, 1.6, 4],
+    [3350, 3, -3],
+  ];
+  let node: AudioNode = input;
+  for (const [frequency, Q, gain] of modes)
+    node = node.connect(filter(ctx, 'peaking', frequency, Q, gain));
+  return node;
+}
+
+// A section of three players per note in place of the ensemble. Same interface, so every cue
+// keeps its score, swells and filter moves; only the instrument changes.
+function bowed(
+  bus: Bus,
+  notes: readonly number[],
+  at: number,
+  { cutoff = 1600, motion = 0.16 } = {},
+): Voice {
+  const { ctx } = bus;
+  const out = gainNode(ctx, 0);
+  const input = gainNode(ctx, 1);
+  const tone = filter(ctx, 'lowpass', cutoff * 1.15, 0.5);
+  const clean = filter(ctx, 'highpass', 110, 0.5);
+  body(ctx, input).connect(tone).connect(clean).connect(out);
+  const sources: AudioScheduledSourceNode[] = [];
+  const breath = ctx.createOscillator();
+  breath.frequency.value = 0.07;
+  breath.connect(gainNode(ctx, cutoff * motion)).connect(tone.frequency);
+  sources.push(breath);
+  // The whole section drifts a little together (an ensemble breathes as one).
+  const drift = ctx.createOscillator();
+  drift.frequency.value = 0.17;
+  sources.push(drift);
+  const wave = bowedWave(ctx);
+  const next = random(Math.round(notes[0]! * 7 + notes.length * 131 + at * 10));
+  const scale = 0.38 / Math.sqrt(notes.length * 3);
+  notes.forEach((frequency, n) => {
+    for (let p = 0; p < 3; p++) {
+      const osc = ctx.createOscillator();
+      osc.setPeriodicWave(wave);
+      osc.frequency.value = frequency;
+      osc.detune.value = [-5, 0, 6][p]! + (next() - 0.5) * 6;
+      // Vibrato: each player's own rate and width, starting after the note is established.
+      const vibrato = ctx.createOscillator();
+      vibrato.frequency.value = 4.7 + next() * 1.1;
+      const width = gainNode(ctx, 0);
+      width.gain.setValueAtTime(0, at);
+      width.gain.setTargetAtTime(8 + next() * 7, at + 0.35 + next() * 0.4, 0.35);
+      vibrato.connect(width).connect(osc.detune);
+      drift.connect(gainNode(ctx, (next() - 0.5) * 8)).connect(osc.detune);
+      const pan = Math.max(-0.8, Math.min(0.8, [-0.5, 0.05, 0.55][p]! + (n % 2 ? 0.12 : -0.12)));
+      osc.connect(gainNode(ctx, scale)).connect(panner(ctx, pan)).connect(input);
+      sources.push(osc, vibrato);
+    }
+  });
+  // Rosin: the bow's own hiss, high and very quiet, only while the section plays.
+  const rosin = ctx.createBufferSource();
+  rosin.buffer = cached(ctx, 'rosin', () => noise(ctx, 3, 97));
+  rosin.loop = true;
+  rosin
+    .connect(filter(ctx, 'bandpass', 3000, 0.9))
+    .connect(gainNode(ctx, 0.05 * Math.sqrt(notes.length)))
+    .connect(out);
+  sources.push(rosin);
+  for (const source of sources) source.start(at);
+  return {
+    out,
+    tone,
+    stop(when, release = 1.5) {
+      out.gain.cancelScheduledValues(when);
+      out.gain.setTargetAtTime(0, when, release / 4);
+      for (const source of sources) source.stop(when + release * 1.6);
+    },
+  };
+}
+
+// Copper, struck: a small tuned bell modelled by its modes. Each mode is a pair of slightly
+// different frequencies (a real bell is never perfectly round), so it beats slowly as it
+// rings; the higher modes die first; the strike itself is a short, bright tap.
+function modalBell(bus: Bus, at: number, frequency: number, level: number, wet = 1) {
+  const { ctx } = bus;
+  const out = gainNode(ctx, level);
+  const tone = filter(ctx, 'lowpass', 10000, 0.5);
+  out.connect(tone);
+  send(tone, bus, 0.7, wet * MIX[bus.direction].send * 1.3);
+  const next = random(Math.round(frequency * 3 + at * 100));
+  const modes: [number, number, number][] = [
+    [0.5, 0.1, 5],
+    [1, 1, 4.4],
+    [2.98, 0.4, 2.3],
+    [4.21, 0.13, 1.3],
+    [5.42, 0.15, 1],
+    [6.83, 0.06, 0.6],
+    [8.27, 0.04, 0.4],
+  ];
+  for (const [ratio, amount, life] of modes) {
+    const f = frequency * ratio;
+    if (f > 11000) continue;
+    const beat = 0.6 + next() * 1.8;
+    for (const [side, share] of [
+      [-1, 0.56],
+      [1, 0.44],
+    ] as const) {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = f + (side * beat) / 2;
+      const g = gainNode(ctx, 0);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(amount * share, at + 0.0015 + 0.002 / ratio);
+      g.gain.setTargetAtTime(0, at + 0.004, life / 4.5);
+      osc.connect(g).connect(out);
+      osc.start(at);
+      osc.stop(at + life + 0.6);
+    }
+  }
+  const strike = ctx.createBufferSource();
+  strike.buffer = cached(ctx, 'rosin', () => noise(ctx, 3, 97));
+  const tap = gainNode(ctx, 0);
+  tap.gain.setValueAtTime(0, at);
+  tap.gain.linearRampToValueAtTime(0.5, at + 0.0008);
+  tap.gain.setTargetAtTime(0, at + 0.0008, 0.0025);
+  strike
+    .connect(filter(ctx, 'bandpass', Math.min(frequency * 3, 7000), 1.1))
+    .connect(tap)
+    .connect(out);
+  strike.start(at, next() * 2);
+  strike.stop(at + 0.05);
+}
+
+// A plucked string (Karplus-Strong): a soft burst of noise circulating in a delay line one
+// period long, losing its highs a little on every pass, exactly as a string does.
+function pluckBuffer(ctx: BaseAudioContext, frequency: number) {
+  return cached(ctx, `pluck-${frequency}`, () => {
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * 2.6);
+    const buffer = ctx.createBuffer(2, length, rate);
+    const period = rate / frequency - 0.5;
+    for (let channel = 0; channel < 2; channel++) {
+      const y = buffer.getChannelData(channel);
+      const next = random(503 + channel * 17);
+      // The finger: a soft (low-passed) burst, plucked a fifth of the way along the string.
+      const burst = Math.ceil(period);
+      const excite = new Float32Array(burst);
+      let soft = 0;
+      for (let i = 0; i < burst; i++) {
+        soft += 0.45 * (next() * 2 - 1 - soft);
+        excite[i] = soft;
+      }
+      const pick = Math.round(period / 5);
+      const read = (n: number) => {
+        if (n < 0) return 0;
+        const i = Math.floor(n);
+        const f = n - i;
+        return y[i]! * (1 - f) + (y[i + 1] ?? 0) * f;
+      };
+      for (let n = 0; n < length; n++) {
+        const e = n < burst ? excite[n]! - (n >= pick ? excite[n - pick]! : 0) : 0;
+        const a = read(n - period);
+        const b = read(n - period - 1);
+        y[n] = e + 0.9965 * 0.5 * (a + b);
+      }
+    }
+    let peak = 0;
+    for (let c = 0; c < 2; c++)
+      for (const v of buffer.getChannelData(c)) peak = Math.max(peak, Math.abs(v));
+    for (let c = 0; c < 2; c++) {
+      const data = buffer.getChannelData(c);
+      for (let i = 0; i < data.length; i++) data[i]! *= 0.9 / peak;
+    }
+    return buffer;
+  });
+}
+
+function plucked(bus: Bus, at: number, frequency: number, level: number) {
+  const { ctx } = bus;
+  const source = ctx.createBufferSource();
+  source.buffer = pluckBuffer(ctx, frequency);
+  const out = gainNode(ctx, level * 2.8);
+  const tone = filter(ctx, 'lowpass', frequency * 9, 0.5);
+  source.connect(tone).connect(out);
+  send(out, bus, 0.75, MIX[bus.direction].send);
+  source.start(at);
 }
 
 // Plays a grain buffer through a band, at a level, into the mix.

@@ -83,5 +83,6 @@ function v217(ctx: AudioContext, direction: cinema.Direction): Score {
 
 export function score(ctx: AudioContext, design: Exclude<SoundDesign, 'off'>): Score {
   if (design === 'v216') return v216(ctx);
+  if (design === 'v218') return v217(ctx, 'D');
   return v217(ctx, design === 'v217-a' ? 'A' : design === 'v217-b' ? 'B' : 'C');
 }

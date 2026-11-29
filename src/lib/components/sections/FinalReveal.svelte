@@ -615,7 +615,27 @@
       mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
     }
   }
+  /* V2.18 the credit answers its leader: while an object is sighted, its headline takes the
+     leader's copper and the other two credits step back a little (still above 4.5:1), so the
+     line, the object and the words read as one. */
+  @media (min-width: 64rem) {
+    .edition-entry > *,
+    .fact:first-child dd {
+      transition:
+        opacity 420ms cubic-bezier(0.22, 0.8, 0.2, 1),
+        color 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    }
+    /* On the entry's contents: the entry itself carries its once-only entrance's inline style. */
+    .edition:has(.sighted) .edition-entry:not(.sighted) > * {
+      opacity: 0.8;
+    }
+    .edition-entry.sighted .fact:first-child dd {
+      color: var(--color-copper);
+    }
+  }
   @media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+    .edition-entry > *,
+    .fact:first-child dd,
     .edition-sight,
     .leader path,
     .leader circle,
