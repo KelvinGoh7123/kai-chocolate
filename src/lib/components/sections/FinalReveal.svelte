@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProductImage from '../ProductImage.svelte';
+  import EngravedPlate from '../EngravedPlate.svelte';
 
   // KAI V2.14 The Midnight Caramel Edition. The last shot is also the product's credits: each
   // entry stands beneath the object it describes in the photograph (KAI-IMG-01, the master
@@ -263,6 +264,8 @@
       {/each}
     </div>
   </div>
+  <!-- V2.19: the lights are down; the bar is drawn in copper before the closing line. -->
+  <EngravedPlate />
   <div class="reveal-slate frame">
     <h2 id="reveal-title">
       <span class="word">Crafted</span> <span class="word">for</span>

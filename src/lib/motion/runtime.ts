@@ -45,6 +45,8 @@ const READ_FLOOR = 0.55;
 const CINEMA = '(min-width: 1024px) and (min-height: 640px)';
 // The signature sequence's held runway, in screen heights (page CSS reserves the same).
 const CUT_RUNWAY = 1.1;
+// V2.19: where the plate's fine lines begin to be cut (see EngravedPlate.svelte).
+const PLATE_CUT = 0.38;
 
 export function mountMotion(root: HTMLElement): () => void {
   gsap.registerPlugin(ScrollTrigger);
@@ -2177,6 +2179,42 @@ export function mountMotion(root: HTMLElement): () => void {
               if (node.getBoundingClientRect().top > innerHeight) engrave(true);
             }
           }
+          // V2.19 The engraver's plate: the bar drawn in copper line by line. The drawing's
+          // progress is position-locked to the scroll and handed to the plate, which draws
+          // itself; at rest (and without this runtime) it is fully drawn. On wide, tall screens
+          // the plate holds (CSS sticky, no controls) while it is cut; elsewhere it draws as it
+          // passes. The burin sounds as the first fine lines are cut, going down.
+          const engraving = first('.engraving');
+          if (engraving) {
+            const send = (value: number | null) =>
+              engraving.dispatchEvent(new CustomEvent('kai:plate', { detail: value }));
+            if (cinema) root.dataset.plate = 'hold';
+            cleanups.push(() => {
+              delete root.dataset.plate;
+              send(null);
+            });
+            const drawing = { progress: 0 };
+            let cut = 0;
+            gsap.to(drawing, {
+              progress: 1,
+              ease: 'none',
+              scrollTrigger: {
+                id: 'kai-plate',
+                trigger: '.engraving',
+                start: cinema ? 'top 30%' : 'top 80%',
+                end: cinema ? 'bottom bottom' : 'bottom 45%',
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+              onUpdate() {
+                const value = drawing.progress;
+                send(value);
+                if (value >= PLATE_CUT && cut < PLATE_CUT) cue('engrave');
+                cut = value;
+              },
+            });
+            send(drawing.progress);
+          }
           sequence('kai-final-title', '#reveal-title', [
             {
               selector: '#reveal-title .word',
@@ -2277,6 +2315,7 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.cut;
     delete root.dataset.philosophy;
     delete root.dataset.contrast;
+    delete root.dataset.plate;
     throw error;
   }
   void document.fonts.ready.then(() => {
@@ -2295,5 +2334,6 @@ export function mountMotion(root: HTMLElement): () => void {
     delete root.dataset.cut;
     delete root.dataset.philosophy;
     delete root.dataset.contrast;
+    delete root.dataset.plate;
   };
 }

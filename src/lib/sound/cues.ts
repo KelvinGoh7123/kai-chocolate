@@ -5,7 +5,8 @@
  * listens unless the visitor has turned sound on (see SoundControl.svelte), so announcing a
  * cue costs one event and never plays anything by itself.
  */
-export type CueName = 'philosophy' | 'geometry' | 'snap' | 'taste' | 'liquid' | 'resolve';
+export type CueName =
+  'philosophy' | 'geometry' | 'snap' | 'taste' | 'liquid' | 'engrave' | 'resolve';
 export type CueDetail = { name: CueName; index?: number; open?: boolean };
 
 export const CUE_EVENT = 'kai:cue';

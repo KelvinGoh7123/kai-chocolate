@@ -9,7 +9,7 @@
  * own cool-downs.
  *
  * Restraint rules, enforced here rather than at each call site:
- *   - scroll cues (philosophy, geometry, snap, liquid, resolve) play only on the way down into a moment, at most once
+ *   - scroll cues (philosophy, geometry, snap, liquid, engrave, resolve) play only on the way down into a moment, at most once
  *     per cool-down, never within 1.4 s of another scroll cue, and never while the page is being
  *     flung (a jump or a very fast scroll passes moments without sounding them);
  *   - a new Tasting note releases the previous one, so taps never stack;
@@ -24,6 +24,7 @@ const COOLDOWN: Record<string, number> = {
   geometry: 12,
   snap: 4,
   liquid: 9,
+  engrave: 12,
   resolve: 12,
 };
 const SCROLL_GAP = 1.4;
@@ -129,6 +130,8 @@ export function createEngine(design: Exclude<SoundDesign, 'off'>): Engine {
       if (detail.name === 'snap') bus.snap(at);
       else if (detail.name === 'philosophy') bus.philosophy?.(at);
       else if (detail.name === 'geometry') bus.geometry?.(at);
+      // V2.19: the engraver's plate is cut with the same burin that surveyed the bar.
+      else if (detail.name === 'engrave') bus.geometry?.(at);
       else if (detail.name === 'liquid') {
         bus.liquid(at);
         bus.warm(1, at, 3);
