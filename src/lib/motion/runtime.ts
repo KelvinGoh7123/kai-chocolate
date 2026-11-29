@@ -2015,6 +2015,13 @@ export function mountMotion(root: HTMLElement): () => void {
           // settles back; the line rises word by word; then the copper KAI rises into place
           // and its foil catches the light with the scroll, once, before the functional footer.
           const reveal = first('.reveal');
+          const engrave = (on: boolean) => {
+            for (const node of select('.reveal-kai')) node.toggleAttribute('data-engrave', on);
+          };
+          cleanups.push(() => {
+            engrave(false);
+            gsap.set('.reveal-kai', { clearProps: '--ink' });
+          });
           if (reveal && wide) {
             presented('.reveal-image', '.reveal-image img', '.reveal-kai');
             gsap
@@ -2082,10 +2089,21 @@ export function mountMotion(root: HTMLElement): () => void {
               })
               .fromTo(
                 '.reveal-kai',
-                { y: () => Math.round(innerHeight * 0.08), '--foil-x': '100%' },
+                { y: () => Math.round(innerHeight * 0.04), '--foil-x': '100%' },
                 { y: 0, '--foil-x': '55%', duration: 1, ease: 'power2.out' },
                 0,
-              );
+              )
+              // The engraving is read on the way in; the foil fills it as the lockup lands.
+              .fromTo(
+                '.reveal-kai',
+                { '--ink': 0.16 },
+                { '--ink': 1, duration: 1, ease: 'power1.in' },
+                0,
+              )
+              .eventCallback('onUpdate', function (this: gsap.core.Timeline) {
+                // V2.15 engraved to foil: the lines exist only while the lockup is forming.
+                engrave(this.progress() < 1);
+              });
           } else if (reveal) {
             sequence(
               'kai-final-image',
@@ -2122,8 +2140,17 @@ export function mountMotion(root: HTMLElement): () => void {
             for (const node of select('.reveal-kai')) {
               const sweep = gsap.fromTo(
                 node,
-                { '--foil-x': '96%' },
-                { '--foil-x': '55%', duration: 2.2, ease: 'power2.inOut', paused: true },
+                { '--foil-x': '96%', '--ink': 0.16 },
+                {
+                  '--foil-x': '55%',
+                  '--ink': 1,
+                  duration: 2.2,
+                  ease: 'power2.inOut',
+                  paused: true,
+                  // V2.15 engraved to foil, once: the lines fill as the foil catches the light.
+                  onStart: () => engrave(true),
+                  onComplete: () => engrave(false),
+                },
               );
               ScrollTrigger.create({
                 id: 'kai-foil-sweep',
@@ -2132,6 +2159,8 @@ export function mountMotion(root: HTMLElement): () => void {
                 once: true,
                 onEnter: () => sweep.play(0),
               });
+              // Still below the screen: wait engraved, so the lines never flash on.
+              if (node.getBoundingClientRect().top > innerHeight) engrave(true);
             }
           }
           sequence('kai-final-title', '#reveal-title', [

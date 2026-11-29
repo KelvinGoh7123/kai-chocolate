@@ -75,7 +75,10 @@
     container-type: inline-size;
     overflow-x: clip;
     padding-block: var(--chapter-space) clamp(3rem, 6vw, 6rem);
+    /* V2.15: the shade of the room starts below the top edge, so the cocoa the Liquid wave
+       fades into continues without a line where the two chapters meet. */
     background:
+      linear-gradient(var(--color-cocoa), transparent clamp(7rem, 16vw, 14rem)),
       radial-gradient(70% 50% at 80% 0%, rgb(22 10 7 / 0.35), transparent 70%),
       radial-gradient(60% 45% at 12% 100%, rgb(22 10 7 / 0.4), transparent 70%), var(--color-cocoa);
     color: var(--color-cream);

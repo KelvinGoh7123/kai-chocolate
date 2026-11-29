@@ -8,8 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
 // credits pass beneath it and the camera finds each object, starting and ending on the whole.
 
 const EDITION = [
-  'KAI Chocolate',
   'Midnight Caramel',
+  'KAI Chocolate',
   '70 g, as printed',
   'Eight sculptural panels',
   'One KAI emboss',

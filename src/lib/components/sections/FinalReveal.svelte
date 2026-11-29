@@ -13,8 +13,8 @@
       x: 37,
       y: 40,
       facts: [
-        ['Brand', 'KAI Chocolate'],
         ['Edition', 'Midnight Caramel'],
+        ['Brand', 'KAI Chocolate'],
         ['Format', '70 g, as printed'],
       ],
     },
@@ -79,11 +79,9 @@
     </figure>
     <div class="edition" role="group" aria-labelledby="edition-title">
       <div class="edition-head">
-        <p id="edition-title" class="edition-title">
-          <span>The Midnight Caramel</span> <span>Edition</span>
-        </p>
+        <p id="edition-title" class="edition-title">The Midnight Caramel Edition</p>
         <p class="edition-note">
-          As printed on the wrapper of a fictional design. *Imagined, not a tasting claim.
+          Read from the wrapper and the bar of a fictional design. *Imagined, not a tasting claim.
         </p>
       </div>
       {#each edition as entry, index (entry.id)}
@@ -211,22 +209,30 @@
     margin-inline: auto;
     padding: clamp(1.75rem, 4vw, 2.75rem) var(--gutter) 0;
   }
+  /* V2.15: the edition's name is a quiet kicker, like a film's title card credit, so the
+     photograph and the three headline values carry the hierarchy and "Midnight Caramel" is
+     not set large twice. */
   .edition-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem);
-    line-height: 1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
     color: var(--color-cream);
   }
-  .edition-title span {
-    display: block;
-  }
-  .edition-title span + span {
-    padding-inline-start: 1.1em;
-    color: var(--color-copper);
+  /* An inline rule, so the kicker wraps like text when it is enlarged. */
+  .edition-title::before {
+    content: '';
+    display: inline-block;
+    width: 2.2rem;
+    height: 1px;
+    margin-inline-end: 0.9rem;
+    vertical-align: 0.3em;
+    background: var(--color-copper);
   }
   .edition-note {
-    max-width: 30ch;
-    margin-top: 0.9rem;
+    max-width: 32ch;
+    margin-top: 0.75rem;
     font-size: 0.8125rem;
     line-height: 1.55;
     color: rgb(245 230 211 / 0.72);
@@ -266,6 +272,15 @@
     color: var(--color-cream);
     overflow-wrap: break-word;
   }
+  /* V2.15 one headline per object: the first fact of each entry is its name in the photograph
+     (the edition, the form, the filling), set large; the other two are its quieter credits. */
+  .fact:first-child dd {
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+    line-height: 1.02;
+  }
+  .fact:first-child + .fact {
+    margin-top: 0.35rem;
+  }
 
   /* Phones and tablets: each entry is one line of credits in the serif, its terms kept for
      assistive technology only, so the ledger stays short beneath the shot. */
@@ -296,12 +311,21 @@
       display: inline-block;
       max-width: 100%;
     }
-    .fact:not(:last-child) dd::after {
+    .fact:not(:first-child, :last-child) dd::after {
       content: ' ·';
       color: var(--color-copper);
     }
-    .fact:not(:last-child)::after {
+    .fact:not(:first-child, :last-child)::after {
       content: ' ';
+    }
+    /* The headline value stands on its own line; its two credits follow on one quieter line. */
+    .fact:first-child {
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .fact:not(:first-child) dd {
+      font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+      color: rgb(245 230 211 / 0.86);
     }
   }
   /* Wide screens: each entry stands beneath its object. The entry's copper register mark sits
@@ -330,7 +354,8 @@
       grid-column: 57 / 77;
     }
     .edition-entry[data-entry='pieces'] {
-      grid-column: 79 / 98;
+      /* V2.15: ends clear of the chapter index at the right edge. */
+      grid-column: 79 / 94;
     }
     /* The register mark: a short copper rule rising from the entry into the photograph's
        dark foot, under the object it names. */
@@ -366,7 +391,19 @@
       margin-top: 0.9rem;
     }
     dd {
-      font-size: clamp(1.3rem, 0.85rem + 0.72vw, 1.8rem);
+      font-size: clamp(1.15rem, 0.8rem + 0.5vw, 1.45rem);
+    }
+    .fact:first-child dd {
+      font-size: clamp(1.9rem, 0.9rem + 1.7vw, 3rem);
+    }
+    /* The headline carries no visible term: the entry's title already names the object. */
+    .fact:first-child dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   @media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
@@ -446,6 +483,23 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+  }
+  /* V2.15 engraved to foil: while the motion runtime sets data-engrave, the lockup is cut into
+     fine parallel lines at the angle of the bar's own facet engraving, and --ink (0 to 1)
+     thickens them until the letters are solid foil. At rest, without scripts and under reduced
+     motion the attribute is absent and the lockup is plain foil. */
+  .reveal-kai:global([data-engrave]) {
+    --period: 0.055em;
+    -webkit-mask-image: repeating-linear-gradient(
+      var(--engrave-angle, 113deg),
+      #000 0 calc(var(--ink, 1) * var(--period)),
+      transparent calc(var(--ink, 1) * var(--period)) var(--period)
+    );
+    mask-image: repeating-linear-gradient(
+      var(--engrave-angle, 113deg),
+      #000 0 calc(var(--ink, 1) * var(--period)),
+      transparent calc(var(--ink, 1) * var(--period)) var(--period)
+    );
   }
   .reveal-line {
     max-width: 100%;
