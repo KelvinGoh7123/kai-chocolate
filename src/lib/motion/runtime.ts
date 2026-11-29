@@ -78,6 +78,8 @@ export function mountMotion(root: HTMLElement): () => void {
     wide: '(min-width: 1024px)',
     // The held sequence needs room: a wide screen that is also tall enough to read it.
     cinema: CINEMA,
+    // V2.14 tall phones, where the closing shot holds while its credits pass beneath it.
+    tall: '(max-width: 40rem) and (max-aspect-ratio: 1 / 2)',
     reduce: '(prefers-reduced-motion: reduce)',
   };
   let build: (() => void) | undefined;
@@ -109,6 +111,7 @@ export function mountMotion(root: HTMLElement): () => void {
           const mobile = Boolean(scope.conditions?.mobile);
           const wide = Boolean(scope.conditions?.wide);
           const cinema = Boolean(scope.conditions?.cinema);
+          const tall = Boolean(scope.conditions?.tall);
           root.dataset.motion = 'ready';
           root.dataset.motionVariant = mobile ? 'mobile' : 'desktop';
           const cleanups: (() => void)[] = [];
@@ -2052,8 +2055,10 @@ export function mountMotion(root: HTMLElement): () => void {
                 immediateRender: false,
                 scrollTrigger: {
                   id: 'kai-final-dusk',
+                  // V2.14: the lights go down once the credits have been read beneath the
+                  // shot, not while they are being read.
                   trigger: '.reveal-image',
-                  start: 'center 40%',
+                  start: 'bottom 52%',
                   end: 'bottom 10%',
                   scrub: 0.6,
                   invalidateOnRefresh: true,
@@ -2138,6 +2143,70 @@ export function mountMotion(root: HTMLElement): () => void {
               stagger: mobile ? 0.1 : 0.16,
             },
           ]);
+          // V2.14 The Midnight Caramel Edition: the credits rise beneath the last shot, the
+          // title first, then each entry under its object, left to right.
+          sequence('kai-edition-head', '.edition-head', [
+            {
+              selector: '.edition-head > p',
+              from: { y: mobile ? 8 : 14, opacity: 0.72 },
+              duration: 0.8,
+              stagger: 0.12,
+            },
+          ]);
+          sequence(
+            'kai-edition',
+            '.edition-entry',
+            [
+              {
+                selector: '.edition-entry',
+                from: { y: mobile ? 10 : 18, opacity: 0.72 },
+                duration: 0.85,
+              },
+            ],
+            { offset: wide ? 0.14 : 0 },
+          );
+          // Tall phones: the shot holds at the top of the screen (CSS sticky) while the three
+          // entries pass beneath it, and the camera finds each object as its entry is read:
+          // the wrapper, the bar, the broken pieces, then the whole product again before the
+          // line. The crop only slides within the photograph and pushes in modestly (at most
+          // about 1.1x the source on a 3x phone); it starts and ends on the resting frame.
+          const plate = first('.reveal-image img');
+          if (tall && plate && first('.edition')) {
+            presented('.reveal-image img');
+            const frame = (position: string, origin: string, scale: number, at: number) =>
+              ({
+                objectPosition: position,
+                transformOrigin: origin,
+                scale,
+                duration: 0.16,
+                at,
+              }) as const;
+            const shots = [
+              frame('2% 50%', '50% 42%', 1.14, 0.06),
+              frame('72% 50%', '50% 48%', 1.12, 0.32),
+              frame('100% 50%', '73% 70%', 1.14, 0.58),
+              frame('50% 50%', '50% 50%', 1, 0.84),
+            ];
+            const camera = gsap.timeline({
+              defaults: { ease: 'power2.inOut', immediateRender: false },
+              scrollTrigger: {
+                id: 'kai-edition-camera',
+                trigger: '.edition',
+                // Exactly the hold: from the moment the shot reaches the top of the screen
+                // until the last credit has passed beneath it.
+                start: () => `top ${first('.reveal-image')?.offsetHeight ?? 0}px`,
+                end: () => `bottom ${first('.reveal-image')?.offsetHeight ?? 0}px`,
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            });
+            camera.set(
+              plate,
+              { objectPosition: '50% 50%', transformOrigin: '50% 50%', scale: 1 },
+              0,
+            );
+            for (const { at, ...pose } of shots) camera.to(plate, pose, at);
+          }
           sequence('kai-final-identity', '.reveal-line', [
             {
               selector: '.reveal-line',
