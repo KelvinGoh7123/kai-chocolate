@@ -42,14 +42,152 @@
     },
   ] as const;
 
-  // The object a reader is pointing at (wide screens with a fine pointer). A light falls on it
-  // and a copper hairline climbs from its entry into the photograph. Decoration only: every
-  // fact is always printed in the list, so nothing is hidden behind the pointer.
+  // V2.17 precision annotation. Each object has one anchor, the detail its headline names (the
+  // wrapper's copper peaks, the KAI emboss, the golden caramel), and one pool of light, both in
+  // the photograph's own pixels (KAI-IMG-01 is 1672 x 941). They are mapped through the image's
+  // object-fit and live transform, so a leader lands on the same detail at every size, while
+  // the entrance scale settles and while the page scrolls. Decoration only: every fact is
+  // always printed in the list, so nothing is hidden behind the pointer.
+  const SOURCE = { width: 1672, height: 941 };
+  const marks = {
+    wrapper: { anchor: [616, 548], light: [620, 430, 250, 390] },
+    bar: { anchor: [998, 488], light: [938, 488, 230, 330] },
+    pieces: { anchor: [1252, 630], light: [1268, 690, 270, 190] },
+  } as const;
+  // The leader's angled run follows the bar's engraving: 23 degrees off the vertical (113deg).
+  const SLANT = Math.tan((23 * Math.PI) / 180);
+  const RING = 4.5;
+
+  type Leader = { d: string; rest: number; ax: number; ay: number };
+  // Wide screens draw the register marks and leaders (with scripts; without them the CSS
+  // register marks remain). Fine pointers also sight an object.
+  let wide = $state(false);
   let enhanced = $state(false);
   let sighted = $state<number | null>(null);
-  const sight = $derived(sighted === null ? null : edition[sighted]!);
+  let leaders = $state<Leader[]>([]);
+  let light = $state<{ x: number; y: number; rx: number; ry: number } | null>(null);
+  let plate: HTMLDivElement | undefined = $state();
+  let figure: HTMLElement | undefined = $state();
+
+  // Where a point of the photograph is on screen now: object-fit cover, any object-position
+  // (percentages share out the spare room) and any transform the motion runtime has on it.
+  function project(img: HTMLImageElement) {
+    const box = img.getBoundingClientRect();
+    const scale = Math.max(box.width / SOURCE.width, box.height / SOURCE.height);
+    const [px = '50%', py = '50%'] = getComputedStyle(img).objectPosition.split(' ');
+    const offset = (value: string, spare: number, zoom: number) =>
+      value.endsWith('%') ? (parseFloat(value) / 100) * spare : (parseFloat(value) || 0) * zoom;
+    // getBoundingClientRect includes the transform; lengths in object-position do not.
+    const zoom = box.width / (img.offsetWidth || box.width);
+    const left = box.left + offset(px, box.width - SOURCE.width * scale, zoom);
+    const top = box.top + offset(py, box.height - SOURCE.height * scale, zoom);
+    return (x: number, y: number) => [left + x * scale, top + y * scale, scale] as const;
+  }
+
+  function measure() {
+    const img = figure?.querySelector('img');
+    if (!wide || !plate || !figure || !img) return;
+    const at = project(img);
+    const base = plate.getBoundingClientRect();
+    const frame = figure.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    // The resting register mark: the same length as V2.14's rule.
+    const rest = Math.min(Math.max(2.25 * rem, innerWidth * 0.04), 3.5 * rem);
+    leaders = edition.map(({ id }) => {
+      // The credit's resting place in the plate (layout, so its rising entrance is ignored).
+      let entry = plate!.querySelector<HTMLElement>(`[data-entry="${id}"]`)!;
+      let x = 0;
+      let foot = 0.35 * rem;
+      while (entry && entry !== plate) {
+        x += entry.offsetLeft;
+        foot += entry.offsetTop;
+        entry = entry.offsetParent as HTMLElement;
+      }
+      const [sx, sy] = at(marks[id].anchor[0], marks[id].anchor[1]);
+      // Plate coordinates; the anchor never leaves the visible frame.
+      const ax = sx - base.left;
+      const ay = Math.min(Math.max(sy, frame.top + 12), frame.bottom - 12) - base.top;
+      // A straight rise from the credit, then one angled run onto the detail. The run starts
+      // above the resting mark, so at rest every mark is the same short vertical rule.
+      const dx = ax - x;
+      const knee = Math.min(ay + Math.max(Math.abs(dx) / SLANT, RING * 3), foot - rest - 6);
+      const run = Math.hypot(dx, knee - ay) || 1;
+      const ex = ax - (dx / run) * RING;
+      const ey = ay + ((knee - ay) / run) * RING;
+      const total = foot - knee + Math.hypot(ex - x, knee - ey);
+      return {
+        d: `M${x.toFixed(1)} ${foot.toFixed(1)}V${knee.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        rest: Math.max(0, 1000 - (rest / total) * 1000),
+        ax,
+        ay,
+      };
+    });
+    if (sighted !== null) {
+      const [cx, cy, rx, ry] = marks[edition[sighted]!.id].light;
+      const [lx, ly, scale] = at(cx, cy);
+      light = { x: lx - frame.left, y: ly - frame.top, rx: rx * scale, ry: ry * scale };
+    }
+  }
+
+  let frameRequest = 0;
+  const schedule = () => {
+    if (!frameRequest)
+      frameRequest = requestAnimationFrame(() => {
+        frameRequest = 0;
+        measure();
+      });
+  };
+  $effect(() => {
+    void sighted;
+    schedule();
+  });
+
   onMount(() => {
     enhanced = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const query = matchMedia('(min-width: 64rem)');
+    const fit = () => {
+      wide = query.matches;
+      schedule();
+    };
+    fit();
+    query.addEventListener('change', fit);
+    // Scrolling matters only while the shot is near the screen (its entrance scale settles
+    // under its credits).
+    // The camera's scrub eases on for a moment after the last scroll event, so the leaders
+    // keep following it for 1.2 s.
+    let near = false;
+    let until = 0;
+    let follow = 0;
+    const track = () => {
+      measure();
+      follow = performance.now() < until ? requestAnimationFrame(track) : 0;
+    };
+    const kick = () => {
+      until = performance.now() + 1200;
+      follow ||= requestAnimationFrame(track);
+    };
+    const scroll = () => near && kick();
+    const watch = new IntersectionObserver(([record]) => {
+      near = !!record?.isIntersecting;
+      if (near) kick();
+    });
+    const resize = new ResizeObserver(schedule);
+    if (plate) {
+      watch.observe(plate);
+      resize.observe(plate);
+    }
+    const img = figure?.querySelector('img');
+    img?.addEventListener('load', schedule);
+    addEventListener('scroll', scroll, { passive: true });
+    return () => {
+      query.removeEventListener('change', fit);
+      watch.disconnect();
+      resize.disconnect();
+      img?.removeEventListener('load', schedule);
+      removeEventListener('scroll', scroll);
+      cancelAnimationFrame(frameRequest);
+      cancelAnimationFrame(follow);
+    };
   });
 </script>
 
@@ -64,20 +202,39 @@
   </div>
   <!-- Phones: the shot stays at the top of the screen while its credits pass beneath it, and
        the camera finds each object in turn (motion only). Wide screens: no hold. -->
-  <div class="reveal-plate">
-    <figure class="reveal-image shot">
+  <div class="reveal-plate" bind:this={plate}>
+    <figure class="reveal-image shot" bind:this={figure}>
       <ProductImage image="master" sizes="(max-width: 1023px) 135vw, 100vw" fit="cover" />
       {#if enhanced}
         <span
           class="edition-sight"
-          class:on={sight !== null}
-          style:--sx={(sight?.x ?? 50) + '%'}
-          style:--sy={(sight?.y ?? 50) + '%'}
+          class:on={sighted !== null && light !== null}
+          style:--sx={(light?.x ?? 0) + 'px'}
+          style:--sy={(light?.y ?? 0) + 'px'}
+          style:--rx={(light?.rx ?? 0) + 'px'}
+          style:--ry={(light?.ry ?? 0) + 'px'}
           aria-hidden="true"
         ></span>
       {/if}
     </figure>
-    <div class="edition" role="group" aria-labelledby="edition-title">
+    <!-- V2.17: one copper leader per credit, from its register mark to the detail it names,
+         drawn in the plate's own pixels so the credits and the photograph share one system. -->
+    {#if wide && leaders.length === edition.length}
+      <svg class="edition-leaders" aria-hidden="true">
+        {#each leaders as leader, index (index)}
+          <g class="leader" class:on={sighted === index} style:--rest={leader.rest}>
+            <path d={leader.d} pathLength="1000" />
+            <circle cx={leader.ax} cy={leader.ay} r={RING} />
+          </g>
+        {/each}
+      </svg>
+    {/if}
+    <div
+      class="edition"
+      class:drawn={wide && leaders.length === edition.length}
+      role="group"
+      aria-labelledby="edition-title"
+    >
       <div class="edition-head">
         <p id="edition-title" class="edition-title">The Midnight Caramel Edition</p>
         <p class="edition-note">
@@ -164,40 +321,77 @@
     opacity: var(--dusk, 0);
     pointer-events: none;
   }
-  /* V2.14 the sighting: the room dims around the object being read about, and a copper
-     hairline climbs from the bottom of the frame to it. It only takes light away; transparent
-     and empty at rest. */
+  /* V2.14 the sighting, V2.17 tuned: the room dims gently around the object being read about,
+     shaped to that object (its own pool, mapped from the photograph's pixels), so the object
+     keeps its full light and the rest of the shot stays legible. Only takes light away;
+     transparent at rest. */
   .edition-sight {
     position: absolute;
     inset: 0;
     z-index: 2;
     opacity: 0;
     pointer-events: none;
-    background: rgb(10 5 3 / 0.52);
+    background: rgb(10 5 3 / 0.36);
     mask-image: radial-gradient(
-      ellipse 15% 34% at var(--sx) var(--sy),
-      transparent 0 50%,
+      var(--rx) var(--ry) at var(--sx) var(--sy),
+      transparent 0 62%,
       #000 100%
     );
-    transition: opacity 420ms ease-out;
-  }
-  .edition-sight::after {
-    content: '';
-    position: absolute;
-    left: var(--sx);
-    bottom: 0;
-    width: 1px;
-    height: calc(100% - var(--sy) - 9%);
-    background: linear-gradient(to top, #e8a06a, rgb(232 160 106 / 0.2));
-    transform-origin: bottom;
-    scale: 1 0;
-    transition: scale 520ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    transition: opacity 480ms cubic-bezier(0.22, 0.8, 0.2, 1);
   }
   .edition-sight.on {
     opacity: 1;
   }
-  .edition-sight.on::after {
-    scale: 1 1;
+  .reveal-plate {
+    position: relative;
+  }
+  /* V2.17 the leaders: one SVG layer over the shot and its credits, so a leader is a single
+     continuous copper line from the credit's register mark to its detail. Every leader has the
+     same weight, colour, opacity and timing. At rest only the register mark is drawn, beneath
+     the photograph's dark foot as before. */
+  .edition-leaders {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .leader path {
+    fill: none;
+    stroke: var(--color-copper);
+    stroke-width: 1px;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    stroke-dasharray: 1000 1000;
+    stroke-dashoffset: var(--rest);
+    vector-effect: non-scaling-stroke;
+    transition: stroke-dashoffset 380ms cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  .leader circle {
+    fill: none;
+    stroke: var(--color-copper);
+    stroke-width: 1px;
+    opacity: 0;
+    scale: 0.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 160ms ease-out,
+      scale 160ms ease-out;
+  }
+  .leader.on path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 640ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  /* The ring closes on the detail as the line arrives. */
+  .leader.on circle {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 260ms ease-out 520ms,
+      scale 360ms cubic-bezier(0.22, 0.8, 0.2, 1) 520ms;
   }
 
   /* The credits. Phones and tablets: a quiet ledger beneath the shot. */
@@ -332,10 +526,18 @@
      exactly under the object's centre (--ex, in percent of the screen), so the photograph and
      its credits are read as one composition. */
   @media (min-width: 64rem) {
+    /* V2.17: on screens wider than the photograph (a browser window under its toolbars, an
+       ultra-wide display) the shot is capped at the screen's height and used to sit at the
+       left with an empty band beside it, while the credits spread across the whole width, up
+       to 13% away from their objects. The shot and its credits now share one centred width. */
+    .reveal-image,
+    .edition {
+      width: min(100%, calc(100svh * 1672 / 941));
+      margin-inline: auto;
+    }
     .edition {
       grid-template-columns: repeat(100, minmax(0, 1fr));
       column-gap: 0;
-      width: 100%;
       padding: clamp(1.25rem, 2.2vw, 2rem) 0 0;
     }
     .edition-head {
@@ -367,10 +569,10 @@
       width: 1px;
       height: clamp(2.25rem, 4vw, 3.5rem);
       background: linear-gradient(to top, var(--color-copper), rgb(198 124 72 / 0));
-      transition: height 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
     }
-    .edition-entry.sighted::before {
-      height: clamp(3rem, 5.5vw, 4.75rem);
+    /* With scripts, the SVG leader draws the same mark and continues it to the object. */
+    .edition.drawn .edition-entry::before {
+      visibility: hidden;
     }
     .entry-title,
     dl {
@@ -406,10 +608,19 @@
       white-space: nowrap;
     }
   }
+  /* Where the shot is narrower than the screen, its sides fall away into the room rather than
+     ending on a hard edge. */
+  @media (min-width: 64rem) and (min-aspect-ratio: 1672 / 941) {
+    .reveal-image {
+      mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    }
+  }
   @media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
     .edition-sight,
-    .edition-sight::after,
-    .edition-entry::before {
+    .leader path,
+    .leader circle,
+    .leader.on path,
+    .leader.on circle {
       transition: none;
     }
   }

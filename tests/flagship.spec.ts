@@ -67,10 +67,13 @@ test('pointing at a credit sights its object; nothing is drawn at rest', async (
   await bar.hover();
   await expect(bar).toHaveClass(/sighted/);
   await expect.poll(() => sight(page)).toBeGreaterThan(0.9);
-  const x = await page
-    .locator('#reveal .edition-sight')
-    .evaluate((el) => (el as HTMLElement).style.getPropertyValue('--sx'));
-  expect(x).toBe('56%');
+  // V2.17: the light is the bar's own pool, mapped from the photograph into the frame (px).
+  const light = await page.locator('#reveal .edition-sight').evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return parseFloat((el as HTMLElement).style.getPropertyValue('--sx')) / box.width;
+  });
+  expect(light).toBeGreaterThan(0.5);
+  expect(light).toBeLessThan(0.62);
   await page.mouse.move(5, 5);
   await expect.poll(() => sight(page)).toBe(0);
 });
