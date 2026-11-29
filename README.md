@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+KAI V2.20 is on `feat/kai-v2-20-signature-brand-transformation`. The close is now one stage: the Midnight Caramel bar is drawn in copper face-on, then the camera pushes into its KAI emboss until it becomes the KAI lockup, engraved to foil as it lands, before "Crafted for the Moment.". On phones the lockup lifts out of the drawing instead, with no hold. The page is shorter than V2.19. The film, photographs and sound voices are unchanged. See PROJECT_STATUS.md for evidence.
+
 KAI V2.19 is on `feat/kai-v2-19-cinematic-audiovisual-masterpiece` (from V2.18 `8013b37`). The close gains a new moment: after the last shot's lights go down, the Midnight Caramel bar is drawn in copper as a line engraving, rim, grooves and ridges first, then every fine facet line cut one by one, the facets catching a lamp as the camera turns, and last the KAI emboss, before "Crafted for the Moment.". It is drawn in code from the canonical mould; no image or media was added. See PROJECT_STATUS.md for evidence.
 
 KAI V2.18 is on `feat/kai-v2-18-final-creative-direction` (from V2.17 `0d2e5ea`). A full review in the browser found the visual film complete; two refinements were kept. The sound keeps direction C's score but plays it on organic instruments (a bowed string section, a struck copper bell, a plucked string) instead of synthesiser voices, provisionally until the owner listens. In the Midnight Caramel Edition the credit being read now takes the copper of its leader while the others step back. The recommendation is to stop creative iteration and move to quality assurance and recorded sound. See PROJECT_STATUS.md for evidence.

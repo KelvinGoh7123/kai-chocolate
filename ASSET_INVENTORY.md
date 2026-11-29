@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.20
+
+No media file was added, changed, regenerated or uploaded, and the film is unchanged. The closing plate is still SVG drawn from code. Sound is unchanged (procedural, no audio file); `Refined Moments.mp3` stays private and unused. The minimum recorded-asset plan (recording specification, tab "V2.20 minimum asset plan") lists recordings that do not exist yet; each must be entered here with source, licence and SHA-256 before use. `pnpm verify:assets` passes.
+
 ## KAI V2.19
 
 No media file was added, changed, regenerated or uploaded. The engraver's plate is SVG drawn at runtime and prerendered from code (`src/lib/engraving/mould.ts`); it is not an image asset. Sound is unchanged (procedural, no audio file). `Refined Moments.mp3` stays private and unused.

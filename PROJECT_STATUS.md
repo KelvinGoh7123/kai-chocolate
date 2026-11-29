@@ -2,9 +2,78 @@
 
 Updated: 2026-11-30 (Asia/Kuala_Lumpur).
 
-## KAI V2.20 — Final film spec
+## KAI V2.20 — Signature brand transformation
 
-Branch `feat/kai-v2-20-final-film-spec` starts from V2.19 at `2752ea6`; the tree was clean. This phase is a specification only: no site code, media, film, photograph or sound changed, nothing was generated, uploaded, bought or encoded.
+Branch `feat/kai-v2-20-signature-brand-transformation` continues from the V2.20 film spec commit `974fdfc` (V2.19 baseline: `db2f9b0` implementation, `2752ea6` docs); the tree was clean. The owner asked for the engraver's plate to become part of the close rather than a separate demonstration, for the close to resolve into the KAI identity, for the pacing V2.19 added to be won back, and for the final film spec and a minimum recorded-sound plan. No film, photograph, media byte, font, colour or dependency changed. Nothing was generated, uploaded, bought, pushed, merged or deployed.
+
+### Assessment of V2.19
+
+- The plate was a good picture in the wrong place: it had its own kicker, a two-line caption and a 90vh hold, so it read as an exhibit inserted between the credits and the closing line. The closing line then arrived on black, the plate already gone, and the KAI lockup and "Crafted for the Moment." had no visual tie to the bar just drawn.
+- The plate was turned 38 degrees, so its KAI emboss sat at an angle no other KAI on the site has; the drawing and the identity could not meet.
+- Pacing: V2.19 added 1,806 px (+14%) to the desktop page, almost all of it the plate's own hold followed by the end card's own scroll.
+- Every other chapter: unchanged, and kept so (see Chapter review). The film's star mould is still the largest inconsistency and still cannot be fixed in code.
+
+### Direction: one closing stage
+
+The plate and the end card now share one stage (`.closing`). As the last shot's lights go down, the bar is drawn in copper face-on and upright, as it stands in the photograph (rim, grooves, ridges, the fine lines, the facets taking the lamp, KAI cut letter by letter, one foil light). Then the camera pushes into the KAI emboss. The plate opens past the edges of the screen and falls into the dark, and the emboss, set in the lockup's face and tracking, becomes the KAI lockup itself: engraved while it travels, foil when it lands. "Chocolate — Midnight Caramel" and "Crafted for the Moment." complete the card, and the resolution chord sounds as the foil fills. No scattering, morphing or particles: one drawing and one camera move. The logo's proportions never change (the lockup is scaled uniformly from the emboss's size to its own).
+
+- Wide, tall screens with motion (at least 1024 × 640): one screen holds (CSS sticky, 80vh runway, no controls) while the plate is drawn (first half) and the camera lands the mark (second half).
+- Phones, tablets and short screens: no hold. The plate draws as it passes, then the lockup lifts out of the emboss into the end card just beneath while the plate dims to about half.
+- No scripts, reduced motion or a failed start: the fully drawn plate stands, with the end card at rest beneath it.
+
+### Prototypes
+
+Accepted: the face-on resting pose (the camera still settles from an 11-degree turn while drawing); the push from the emboss into the lockup on desktop; the lift on phones; the end card ordered lockup, line, title.
+
+Rejected:
+
+- Keeping the pushed plate as a giant facet backdrop behind the end card (`proto1/`): the oversized facets competed with the type and read as a texture, not a bar. The plate now falls into the dark as the camera passes it.
+- Handing over from V2.19's 38-degree pose: the emboss was sheared, so the lockup could never cover it, and the handover read as a crossfade rather than one mark.
+- Lines that thicken as the camera nears: heavy at scale, and the cause of the repaints noted under Impact.
+- The lockup arriving faint (16% ink): it read as a fade-in. It now arrives half engraved and fills to foil as it lands.
+- A phone hold: the brief asked for none, and the lift reads within ordinary scroll.
+
+### Chapter review
+
+I recorded and reviewed every chapter again at 1440 × 900 and 390 × 844 and changed none. Each has its own composition after nineteen versions, and the deeper changes the brief rules out (tilt, cursor lights, photograph deformation, models of the bar) are the ones tried and rejected in V2.8 and V2.12. Nothing I could see would be clearly stronger than what stands, so the work went into the close.
+
+### Implementation
+
+1. `src/lib/engraving/mould.ts`: resting pose face-on (`REST`, seen from 90 degrees), drawing from an 11-degree turn; the frame is sized from every pose the camera passes.
+2. `EngravedPlate.svelte`: no caption; the emboss is set in the lockup's face and tracking (0.12em) and gives way to it (`--handover`).
+3. `FinalReveal.svelte`: the plate and the end card (lockup, line, title) in one `.closing` stage; in hold mode one sticky 100vh screen over an 80vh runway, both layers in one grid cell.
+4. `runtime.ts`: one closing block replaces V2.19's plate block and the separate lockup and title sequences. It measures the emboss and the lockup with every motion transform removed, so the handover is exact at any scroll position and after resizes, and it moves the lockup (and on desktop the plate) by transform and opacity only. `engrave` cues as the fine lines start and `resolve` as the foil fills, going down only.
+5. Tests: `tests/closing.spec.ts` replaces `tests/plate.spec.ts`; `art-direction`, `indulgence` and `mastering` are updated for the new order, the engraving windows and the closing stage's length.
+
+### Impact
+
+- Page height at 1440 × 900: V2.19 15,169 → 14,509 px (−660, −4.4%; still about 9% above V2.18). At 390 × 844: 10,502 → 10,445 px.
+- JavaScript: 334,670 → 337,214 bytes. No new requests, media or dependencies.
+- Frame cost through the close at 1440 × 900 (Chrome, wheel through the hold): median 6.1 ms between frames, 95th percentile 6.3 to 12.2 ms, no frame over 34 ms (V2.19: median 6.1 ms, one frame over 34 ms). A first version repainted the plate at up to 4× and dropped 3 to 4 frames; the plate is now a composited layer that fades by its own opacity and is hidden once gone.
+- Layout: no horizontal overflow and the end card fits at 320 × 640, 390 × 844, 768 × 1024, 1024 × 640, 1440 × 900, 1920 × 1080, and at 200% text at 1440 and 390.
+- Accessibility: the drawing stays `aria-hidden`; the end card is the same heading and lockup text as V2.19; no new controls or focus stops.
+
+### Sound
+
+Voices and mastering are unchanged (direction D plays, C is one line away; the choice is the owner's). Only the closing cues moved: the burin sounds as the fine lines are cut and the chord resolves with the foil. Synthesis is not equivalent to recorded foley or players. The minimum recorded set (night room tone, the snap with its crumbs, foil, almond, caramel, a copper bell and a burin; about 0.5 MB) is the new first tab, "V2.20 minimum asset plan", of the recording specification (https://claude.ai/artifact/Hf1fQ4SzrnhbriHHFZAFaH). Recording and integrating it needs a new approved phase.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53; `pnpm verify:assets` matched all seven originals and the five supplied photographs. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full Chrome suite (`--workers=3`) 202/202. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 202/202. `tests/closing.spec.ts` (replacing `tests/plate.spec.ts`) covers the mould and the closing stage's structure, the static and reduced-motion close, the desktop hold (the lockup within 4 px of the emboss and at its size at the handover, at rest at the end with the plate gone, and back again scrolling up), the camera settling on the static page's pose, the phone lift with no hold and no overflow, and the cues (`engrave` before `resolve`, silent until sound is on). Not run: Safari, Firefox, physical phones, screen readers; nobody has listened to the moved cues in place.
+
+### Honest assessment
+
+V2.20 is materially stronger at the close and nowhere else. The plate now has a job: it is the bar being crafted, and its mark becomes the brand, so "Crafted for the Moment." lands on the thing it describes. The close is shorter than V2.19's and smoother. The risks: the push is a strong camera move in a site that is otherwise restrained (kept to one move with no overshoot), and the film still shows the wrong mould until the owner approves a new cut.
+
+Evidence (ignored, local, `artifacts/v220-review/`): `compare/` (V2.19 and V2.20 at the same scroll distances, 1440 and 390), `rec/` (recordings and contact sheets of both versions at both sizes), `proto1/` to `proto4/`, `hand/` (handover frames), `push/` (camera push frames), `v219-build/`, logs. Tools in `tools/`.
+
+Commits: `3c77642` (implementation and tests); documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4220/` (`pnpm preview --host 127.0.0.1 --port 4220`).
+
+### Final film spec (earlier in this phase)
+
+This part is a specification only: no site code, media, film, photograph or sound changed, nothing was generated, uploaded, bought or encoded.
 
 The final film spec is a new first tab, "Final film spec", on the V2.19 film continuity document (https://claude.ai/artifact/1aLHXEHWHiGX7SiGCtbQVP); the V2.19 storyboard and audit stay as its second tab.
 
@@ -14,8 +83,6 @@ The final film spec is a new first tab, "Final film spec", on the V2.19 film con
 - Replacement procedure: new lossless master under a new name with its own hash, new delivery file names, the existing encode settings, then the media allowlist, inventory and full verification.
 - Sound: the film stays silent; the site score (direction D default, C one line away) is independent of the cut; sync points for any future commissioned film score are listed by frame.
 - Open owner decisions: whether and with which generator to make the cut (recommended: Dreamina image-to-video, which made the kept tail), a paid tier for unmarked output, a licence record, and C or D.
-
-Preview of the unchanged V2.19 build served on port 4220.
 
 ## KAI V2.19 — The engraver's plate
 

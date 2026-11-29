@@ -2,6 +2,13 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.20 — The closing stage
+
+- One stage (`.closing`) holds the plate and the end card. The plate rests face-on and upright (`REST`: turn 0, seen from 90 degrees) and is drawn from an 11-degree turn seen from 58 degrees; its frame is sized from every pose it passes. It has no caption. Plate width at most 26rem, height at most min(78svh, 46rem), 58svh below 64rem.
+- The emboss is set exactly as the lockup: body sans 400, tracked 0.12em, `#e8a06a`, centred on its facet. The lockup is the same word at the same proportions, scaled uniformly from the emboss's size to its own; its ink runs from 0.5 (engraved) to 1 (foil) over the second half of the flight.
+- Desktop hold (at least 1024 × 640, motion): 100vh sticky screen over an 80vh runway, scrubbed 0.6 from the stage's top at 70% of the screen. Drawing 0 to 0.5 of the hold; the camera's push and the lockup's flight 0.53 to 0.84 (power2 in-out), the plate fading 25% to 85% into the flight; the line 0.78 to 0.88; each title word 0.82 + 0.025 i to 0.90 + 0.025 i (rising 40%, unclipping from the top). `resolve` at 85% of the flight.
+- Elsewhere: the plate draws from its top at 92% of the screen to its centre at 60%; the lockup lifts from the plate's centre at 56% until the end card's top reaches 46%, the plate dimming to 55%. End card spacing: lockup, line, then the title 2 to 3.75rem below.
+
 ## KAI V2.19 — The engraver's plate
 
 - The canonical mould as a copper line engraving (`src/lib/engraving/mould.ts`): panels 100 units, grooves 6, rim 8, slab 15 deep, pyramids rising 11; 15 fine lines on the lined half of each panel, parallel to its dividing diagonal and bending over the ridge at the pyramid's height; lined halves by row (left, right): bottom-left/top-right, bottom-right/top-right, top-left/bottom-left, top-right/bottom-right, so the KAI panel (row 2, right) keeps its lower triangle smooth for the emboss. Axonometric camera: resting pose turned 38 degrees, seen from 52 degrees above; the drawing starts at 27 and 60 and eases to rest. One 524 x 464 frame for every pose.

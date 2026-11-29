@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.20 — Signature brand transformation
+
+On `feat/kai-v2-20-signature-brand-transformation` from the V2.20 film spec `974fdfc` (V2.19 baseline `db2f9b0`, `2752ea6`): assess V2.19; make the engraver's plate part of the close so it resolves into the KAI identity and "Crafted for the Moment."; win back V2.19's added length; refine other chapters only where clearly stronger; the final film production spec; a sound assessment and minimum recorded-asset plan; a dedicated phone close without a long hold; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: one closing stage in which the camera pushes into the plate's KAI emboss until it is the lockup (desktop) or the lockup lifts out of it (phones). Other chapters unchanged. Film replacement, recorded sound and the C or D choice wait on the owner.
+
 ## KAI V2.19 — The engraver's plate
 
 On `feat/kai-v2-19-cinematic-audiovisual-masterpiece` from V2.18 `8013b37`: the owner asked to continue with visible, substantial creative changes (not micro-polish), without touching the film or the photographs, with no audio files, and without choosing between sound directions C and D. Built one new signature moment at the close: the canonical bar drawn in copper line by line, held on wide screens, with the burin cue. Status: implemented and verified (see PROJECT_STATUS.md). Sound direction: unchanged (D plays; C one line away), still the owner's listening decision.
