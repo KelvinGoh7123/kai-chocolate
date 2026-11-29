@@ -40,7 +40,7 @@ const leader = (page: Page, index: number) =>
     .evaluate((g) => {
       const path = g.querySelector('path')!;
       const ring = g.querySelector('circle')!;
-      const svg = g.ownerSVGElement!.getBoundingClientRect();
+      const svg = (g as SVGGElement).ownerSVGElement!.getBoundingClientRect();
       const numbers = path
         .getAttribute('d')!
         .match(/-?[\d.]+/g)!

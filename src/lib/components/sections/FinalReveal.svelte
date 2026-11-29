@@ -528,8 +528,8 @@
   @media (min-width: 64rem) {
     /* V2.17: on screens wider than the photograph (a browser window under its toolbars, an
        ultra-wide display) the shot is capped at the screen's height and used to sit at the
-       left with an empty band beside it, while the credits spread across the whole width, up
-       to 13% away from their objects. The shot and its credits now share one centred width. */
+       left with an empty band beside it, while the credits spread across the whole width, up to
+       hundreds of pixels from their objects. The shot and its credits now share one centred width. */
     .reveal-image,
     .edition {
       width: min(100%, calc(100svh * 1672 / 941));

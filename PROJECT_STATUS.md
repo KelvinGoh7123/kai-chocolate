@@ -2,6 +2,71 @@
 
 Updated: 2026-11-29 (Asia/Kuala_Lumpur).
 
+## KAI V2.17 — Precision annotation and cinematic sound mastering
+
+Branch `feat/kai-v2-17-cinematic-sound-mastering` starts from V2.16 at `a7602c7`; the tree was clean. V2.16 is untouched as the baseline; its build is `artifacts/v217-review/v216-build/`, and its sound plays again by setting `SOUND_DESIGN = 'v216'` in `src/lib/sound/config.ts`.
+
+### Annotation (commit `b04d9c7`)
+
+What was wrong in V2.16 (reproduced at 1280×720, 1440×900, 1920×1080, 1920×940 and 2560×1080, `artifacts/v217-review/before/`): the sighting hairline was a separate CSS line rising from the bottom of the photograph at the object's percentage, ending 9% below the object's centre on empty background, while each credit had its own short register mark below it, so the two read as disconnected segments. On any window wider than the photograph (a 1920 screen under browser toolbars is 1920×940) the shot was capped at the screen's height and sat at the left with an empty band beside it, while the credits spread across the full width: the hairline and the register mark were then far apart (194 px for Inside at 1920×940, 552 px at 2560×1080), the user's "unexplained horizontal offsets". The sighting veil was 0.52 dark everywhere outside a fixed ellipse.
+
+What changed:
+
+- One SVG layer (`.edition-leaders`) over the shot and its credits, in the plate's own pixels. Each credit has one path: a straight rise from its register mark, then one angled run at the bar's engraving angle (23° off the vertical; up to about 30° only where a credit stands close beneath its object) onto the detail its headline names, ending at a 4.5 px copper ring: the wrapper's copper peaks, just under the KAI emboss, the golden caramel. Anchors are stored in the photograph's pixels and mapped through object-fit, object-position and the live entrance transform, re-measured on resize, layout change, image load and for 1.2 s after scrolling (the scroll camera's scrub eases on after the last event).
+- One look for all three: 1 px copper, square caps, mitred knee; at rest only the register mark (the same length as V2.14's) is drawn; sighting draws the line in 640 ms and closes the ring at 520 ms; leaving retracts it in 380 ms. Reduced motion: no animation.
+- Light: the veil is 0.36 (was 0.52), shaped to each object's own pool (mapped from the photograph), clear to 62% of its radius, so the sighted object keeps its full light and the rest of the shot stays legible.
+- Alignment: on wide screens the shot and its credits share one centred width (`min(100%, 100svh × 1672/941)`), so the credit grid always spans the photograph itself; where the shot is narrower than the screen its sides feather out over 6%. Screens at 16:9 or taller are unchanged.
+- Unchanged: the credits' text, roles, `dl` structure, the phone ledger and tall-phone hold, touch screens (no sighting), no-JS (the CSS register marks remain). Rejected: a ring at rest on every object (decoration on the photograph at rest), a horizontal elbow under the shot (reads as a chart callout), keeping the hairline from the frame's foot (cannot meet the register mark without a second segment).
+
+Evidence: `before/` and `after/` (rest and all three sighted states at 1280×720, 1440×900, 1920×1080, 1920×940 and 2560×1080), side-by-side sheets `compare/edition-{1440x900,1920x940,2560x1080}-before-after.jpg`, recordings `rec/edition-before-1440x900.webm`, `rec/edition-after-1440x900.webm` (desktop, pointer reading each credit) and `rec/edition-after-phone-390x844.webm` (phone credits passage). Tests: `tests/precision.spec.ts` (6 tests: one continuous path per credit landing within 2 px of its detail at 1024×640 to 2560×1080 and 1920×940, identical stroke, angle limit; rest state; the leader tracking the settling photograph and a resize; reduced motion and phones; no-JS marks; centred width on wide screens). `tests/flagship.spec.ts` now reads the light's position in pixels.
+
+### Sound (commit `624d7e6`, provisional, pending the owner's listening)
+
+Assessment of V2.16 (`src/lib/sound/voices.ts` and `artifacts/v216-review/sound/journey.wav`, measured with `tools/analyse.py`, BS.1770 K-weighted and gated, 4× oversampled true peak): integrated −30.9 LUFS, true peak −4.7 dBTP, 66.6% of energy below 250 Hz (33% below 120 Hz), 0.6% above 2 kHz, spectral centroid 291 Hz, loudness range 9.9 LU. These match the owner's measurement. Causes: the room was a D2/A2 drone through a 420 Hz low-pass, which laptop and phone speakers (little below about 150 to 200 Hz) cannot play; the Tasting notes were near-sine mallets at 147 to 330 Hz (the "electronic beep" quality: no harmonics, no attack noise); the snap's 1.26 kHz tone and 170 Hz weight read as a wooden knock, and at −27 LUFS short-term it was quieter than the Tasting notes (−22.5), so cue loudness was inverted; the reverb damped everything above about 1 kHz, so every cue was dull and close; no limiter or make-up gain, so the master sat 5 dB under full scale doing nothing. Synchronisation was already right (the snap fires on the macro's crack frame; the resolution at 80% of the foil fill) and is kept.
+
+Redesign (`src/lib/sound/cinema.ts`, original procedural synthesis only; no recordings, samples, Suno, paid APIs or downloads):
+
+- Music in the midrange: an ensemble of five detuned voices per note through a slowly moving low-pass (a muted string section heard down a hall), voiced D3 to E5; organic passages use breath tones (pink noise through narrow band-passes on a note's harmonics). One key: D, open fifth and ninth; D major (with added ninth) only at the resolution.
+- Opening: a slow ensemble swell from dark to warm with rising air. Philosophy (new cue, as its title arrives): a high, quiet A4/D5 line. Geometry (new cue): a burin's fine scrape travelling up 4.2 to 7.6 kHz and three small copper glints. Perfect Break: a high, short snap (double fracture, plate modes 2.3 to 9.8 kHz, crumbs over 120 ms, a faint 420 Hz body, no wooden tock), with the hall answering it and a low breath of the room after. Tasting: Depth a bowed low fifth, Softness a gliding F♯4/A4/D5 swell (the caramel stretch), Texture an almond crunch and one soft plucked E5; each a swell, none a strike; a new choice releases the last. Liquid: three moving bands of pink noise (the fold) over a warm G/D/A swell. Final Reveal (on the foil fill): a struck copper bell (D5 with A5), the D major add9 bloom, the burin's last stroke.
+- Mastering: high-pass 38 Hz, low shelf −4 dB at 180 Hz, −2 dB at 350 Hz, +3 dB at 2.8 kHz, high shelf +2.5 dB at 8 kHz, low-pass 16 kHz (synthetic fizz near Nyquist caused intersample overs), glue compression 2:1, make-up, limiter 20:1 from −5 dB, ceiling 0.8. A generated hall with early reflections and a three-band decay replaces the dark room.
+- Rules kept and tightened: off by default, created only inside the visitor's press, never from scrolling, cool-downs, never two scroll cues within 1.4 s, silent while flung; new: after a jump the passed moments stay silent for 1.5 s (a scrubbed timeline could cross the resolution late after a jump; found by `tools/dbg-cues.mjs`).
+- Switch: `src/lib/sound/config.ts` names the design: `v217-c` (default), `v217-a`, `v217-b`, `v216` (V2.16's voices exactly as shipped, through `score.ts`) or `off` (no control, no audio context). One line and a rebuild.
+
+Measurements of the 40 s journey renders (same chain as the site, 24-bit 48 kHz; `artifacts/v217-review/sound/measurements.json`, sheet `sound/compare-journeys.png`):
+
+| Render                 | Integrated | True peak | LRA     | < 250 Hz | 2–5 kHz | Centroid |
+| ---------------------- | ---------- | --------- | ------- | -------- | ------- | -------- |
+| V2.16                  | −30.9 LUFS | −4.7 dBTP | 9.9 LU  | 66.6%    | 0.4%    | 291 Hz   |
+| A Cinematic Atmosphere | −22.2 LUFS | −2.8 dBTP | 13.7 LU | 29.9%    | 5.6%    | 676 Hz   |
+| B Organic Material     | −23.8 LUFS | −2.4 dBTP | 15.8 LU | 25.3%    | 2.3%    | 684 Hz   |
+| C Hybrid Luxury        | −23.9 LUFS | −2.5 dBTP | 14.5 LU | 27.5%    | 5.7%    | 762 Hz   |
+
+Loudest 400 ms per moment in C: opening −18.9, philosophy −25.2, geometry −21.5, snap −22.8 (a 30 ms transient: its peak, not its 400 ms loudness, is what is heard), Depth −22.8, Softness −21.2, Texture −23.4, Liquid −21.5, resolution −18.9 LUFS. The bed sits about 12 to 15 LU under the cues. Per-cue renders and their measurements are in `sound/wav/` and `sound/cue-measurements.json` (V2.16's in `sound/v216-cue-measurements.json`). C is provisional because it measures as the most balanced (brightest centroid, the snap and materials clear, the music present but under them), not because it is loudest; A is the loudest.
+
+Synchronisation evidence (`sync/cues-1440x900.json` and a screenshot at every cue): philosophy as its title arrives, geometry once (announced twice by the observer 190 ms apart, the second suppressed by the engine), the snap on the frame the macro's crack opens, Tasting on each choice, Liquid as the photograph enters, the resolution at foil ink 0.73 (80% of the lockup's scroll). The film and its controls are untouched.
+
+Limits of judging audio without listening: I cannot hear. Loudness, peaks, spectra and timing are measurable and are in range, but "luxurious", "cheap", "electronic" or "startling" are perceptual: sawtooth ensembles can sound synthetic, a procedural snap can sound like a click, and a hall can sound washy; none of that shows in a spectrum. The WAVs need a listen on headphones and on a laptop and a phone speaker before audio is accepted. If procedural synthesis does not reach the bar, the professional route is licensed recordings: a close-miked tempered dark-chocolate snap (several takes, 96 kHz), almond crunch and nut-shell foley, foil and paper wrapper handling, a burin or engraving tool on copper sheet, small copper or bronze bell and singing-bowl strikes, thick chocolate or caramel pour and stir foley, room tone of a quiet wood-panelled room, and a short commissioned string or piano-and-strings cue (around 40 s, stems) in D, licensed for web use.
+
+### Other review (item 7)
+
+Reviewed the closing shot's lighting, motion continuity, typography and interaction feedback. Kept only what beat V2.16: the gentler, object-shaped sighting light, the drawn leader and ring, the centred shot on wide windows with feathered sides, and the jump guard for late cues. Nothing else was found that was clearly stronger without adding decoration, so the rest of the film is unchanged.
+
+### Impact
+
+Accessibility: the leaders and ring are `aria-hidden`; the credits' text, `dl` terms and reading order are unchanged; no new controls; the sound control is unchanged (one `aria-pressed` button, keyboard and touch, off by default; WCAG 1.4.2). Performance: JavaScript 307,858 → 324,507 bytes (+5.3 KB gzip); no new requests or media; the leaders re-measure only while the shot is near the screen. With sound on, direction C runs about 17 oscillators and two noise sources for the bed, and short-lived voices per cue (up to about 30 oscillators at the resolution, all scheduled to stop). Page height is unchanged at 16:9 and taller screens.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full suite (`--workers=3`) 194/195 then 195/195 on a rerun (the one failure, `immersive.spec.ts` "arrows travel their own way", is a hover timing flake that passed 3/3 alone and 53/53 with its neighbours repeated). GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 191/195 on a run slowed to 12 minutes by load (two timing tests, one tracking test and one cue test), then 195/195 on a rerun. The final `pnpm check` caught a type error in the new test file, fixed in the documentation commit. `pnpm verify:assets` matched all seven originals and the five supplied photographs. Not run: Safari, Firefox, physical phones, screen readers.
+
+### Is V2.17 better?
+
+The annotation: yes, measurably. Each line is one continuous leader from its credit to the exact detail it names, at every tested size, and the offset of up to 552 px on wide windows is gone. The sound: on every objective measure it is better suited to laptops and phones (8 to 9 LU louder at a safe peak, energy moved out of the sub-bass into the midrange, a crisp snap instead of a knock, consistent cue levels) and it now scores the philosophy and geometry chapters. Whether it reads as a luxury advertisement is a listening judgement I cannot make; it is integrated provisionally and can be switched to A, B, V2.16 or off in one line.
+
+Commits: `b04d9c7` (annotation), `624d7e6` (sound); documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4217/` (`pnpm preview --host 127.0.0.1 --port 4217`).
+
 ## KAI V2.16 — The Sound of Midnight
 
 Branch `feat/kai-v2-16-multisensory-finishing` starts from V2.15 at `d45e395` (implementation `38de507`); the tree was clean. V2.15 is untouched as the baseline; its build is `artifacts/v216-review/v215-build/`.

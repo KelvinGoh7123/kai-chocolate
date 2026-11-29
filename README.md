@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+KAI V2.17 is on `feat/kai-v2-17-cinematic-sound-mastering` (from V2.16 `a7602c7`). The Midnight Caramel Edition's copper lines are now one continuous leader per credit, from its register mark to the exact detail it names (the wrapper's peaks, the KAI emboss, the caramel), and the shot and its credits stay aligned on any window width. The sound is redesigned and mastered (directions A, B and C rendered for review; C plays provisionally); `src/lib/sound/config.ts` switches back to V2.16's sound or turns sound off in one line. See PROJECT_STATUS.md for evidence.
+
 KAI V2.16 is on `feat/kai-v2-16-multisensory-finishing` (from V2.15 `d45e395`). It adds the Sound of Midnight: an original score synthesised in the browser with the Web Audio API (a low midnight room, the snap of the break, felted Tasting notes, the Liquid pour and a warm resolution as the KAI foil fills), off by default and started only from the copper-horizon Sound control in the header. No audio files, no new media; visuals otherwise unchanged. See PROJECT_STATUS.md for evidence.
 
 KAI V2.15 is on `feat/kai-v2-15-art-of-indulgence` (from V2.14 `0e9b861`). The closing credits now read as an editorial composition: each object leads with one headline (Midnight Caramel, Eight sculptural panels, Golden caramel) under a small kicker. The copper KAI signature is first cut in the bar's fine parallel engraving and fills to solid foil as it lands, and the last visible seam, between the liquid wave and the Midnight Ritual, is gone. Same facts, media and film; page length within 0.7%. See PROJECT_STATUS.md for evidence.
