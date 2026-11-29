@@ -87,6 +87,7 @@
   @media (max-width: 600px) {
     .site-header {
       padding-block: 1rem 0.25rem;
+      column-gap: 0.75rem;
     }
     nav {
       order: 1;

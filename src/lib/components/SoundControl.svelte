@@ -285,4 +285,15 @@
       padding-top: 0;
     }
   }
+  /* The narrowest phones keep the header on two lines: in the header the words alone carry
+     the control (the horizon returns once it docks). */
+  @media (max-width: 360px) {
+    .sound:not([data-docked='true']) .horizon {
+      display: none;
+    }
+    .sound:not([data-docked='true']) {
+      gap: 0.4rem;
+      padding-inline: 0;
+    }
+  }
 </style>
