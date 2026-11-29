@@ -2,6 +2,43 @@
 
 Updated: 2026-11-29 (Asia/Kuala_Lumpur).
 
+## KAI V2.16 — The Sound of Midnight
+
+Branch `feat/kai-v2-16-multisensory-finishing` starts from V2.15 at `d45e395` (implementation `38de507`); the tree was clean. V2.15 is untouched as the baseline; its build is `artifacts/v216-review/v215-build/`.
+
+Assessment of V2.15 (wheel-scrolled journeys at 1440×900 and 390×844, Tasting states; `artifacts/v216-review/review/`). The visual film is complete: the title-card hero, signature, kinetic philosophy, Geometry → macro → break, the Tasting viewfinder, Contrast, Liquid, the Ritual and the engraved edition are one directed piece, and the photography is already the strongest element. The remaining weakness is not visual: a campaign whose copy promises "a delicate snap", "a slow ribbon" and "the crunch" is entirely silent, so the multisensory claim is made only in words. Smaller notes, measured and left alone: the Ritual → Moment boundary has a hue step of at most 3 RGB units (invisible); on phones the Liquid title waits in a dark field for its once-only entrance (by design since V2.6).
+
+Creative direction: one key and one room. Every sound is synthesised in the browser and shares an open fifth on D (D, A, E) and one generated dark reverb, so the cues read as one score rather than effects. The fifth stays unresolved through the story and resolves to D major only as the KAI foil fills.
+
+What changed (implementation `7fcd8d5`, phone-header fix `f8d94c3`):
+
+- `src/lib/sound/voices.ts`: the midnight room (a breathing low fifth with an octave for small speakers, and banded pink-noise air); the snap (rendered sample by sample: one main crack and a second failure within 2 ms, five seeded micro-fractures over 34 ms, a damped 1.26 kHz "tock" and faint weight; about 60 ms); felted mallet notes for Depth, Softness and Texture (D3, A3, E4, almond crumbs after Texture); the Liquid pour (a resonant, viscous low-pass swell of pink noise; the room warms with it); the resolution (D major bloom, a burin's breath of high noise, one struck copper note D6 with inharmonic bar partials); a soft confirmation on enable. Master: high-pass 32 Hz, gentle glue compression, generated frequency-damped room.
+- `src/lib/sound/engine.ts`: one AudioContext created inside the visitor's press; scroll cues only on the way down, cool-downs (snap 4 s, Liquid 9 s, resolution 12 s), never within 1.4 s of another, silent while the page is flung (over 5,200 px/s or a jump of 1.5 screens); a new Tasting note releases the last; a hidden tab fades and suspends; off fades and suspends; `close()` on leaving.
+- `src/lib/sound/cues.ts` and three cue points: the runtime sounds the snap as the macro's crack opens (held sequence) and the resolution at 80% of the lockup's foil (wide) or when the foil sweep starts (phones); the Tasting Ritual sounds a choice; other screens and reduced motion use intersection fallbacks in the control.
+- `SoundControl.svelte`: the wrapper's copper horizon as the control. Off, its peaks lie almost flat on the label's baseline ("Sound OFF"); on, they rise and move with the real output level ("Sound ON"; still under reduced motion). One `aria-pressed` button named "Sound" (Enter, Space, touch, 44 px). It sits in the header, docks at the lower left once the header and the film are gone (tone-aware, no box), on phones only while sound is on (it stays under the finger after turning off until the visitor scrolls on), and rests on the footer's top edge so the footer links are never covered. Without scripts or Web Audio it never appears; its slot keeps the header layout.
+
+Sound levels (offline render through the site's own chain, `artifacts/v216-review/sound/levels.json`; peak / loudest 400 ms, dBFS): room −27.5 / −34.2; snap −5.4 / −32.6 (transient); Tasting notes −13.8 / −24.8; pour −13.3 / −27.2; resolution −16.9 / −26.2; enable −22.5 / −30.3. No clipping.
+
+Prototyped or considered and rejected: a copper glint along the crack at the snap (paints light on the photograph, breaking the subtractive-light rule, and repeats the existing seam); audio-reactive photographs or a visualiser (flicker, gimmick); hover, scroll-tick or edition-sighting sounds (game-like); a melody or music bed (competes with reading, and is where procedural synthesis stops sounding professional); remembering "on" for the next visit (unexpected playback, and blocked by autoplay policy anyway); docking on phones while off (it sat over the Tasting caption in the review captures); a fix for the Ritual → Moment hue step (at most 3 RGB units). No other visual or motion change was found that beat V2.15 without repeating a vocabulary it already uses, so V2.15's visuals are kept unchanged.
+
+Evidence (ignored `artifacts/v216-review/`): `review/` (V2.15 journeys and Tasting states), `sound/` (24-bit WAVs and spectrograms: `journey.wav` is the whole score in 40 s; `snap`, `snap-in-room`, `taste`, `pour`, `resolve`, `room`, `welcome`), `control/` (header off and on, docked at 1440×900 and 390×844, 320 header, cue reports), `compare/header-{1440,390}-before-after.jpg`, silent recordings `rec/sound-{1440x900,390x844}.webm` (Playwright records picture only). Tools: `render-sound.mjs`, `spectro.py`, `sound-check.mjs`, `rec-sound.mjs`, `heights.mjs`.
+
+Page height, V2.15 → V2.16: 320×700 10,157 → 10,164 and 390×844 9,974 → 9,981 (the phone header gains 7 px for the control); 768, 1440 and 1920 unchanged. No horizontal overflow.
+
+Performance: JavaScript 294,911 → 307,858 bytes (+5.1 KB gzip); no new requests and no audio files. With sound off nothing is created and nothing runs (verified by instrumenting AudioContext across a full scroll). With sound on: one context, about 15 oscillators for the room and short-lived voices per cue; the meter reads one 512-sample analyser per frame only while on.
+
+Accessibility: one new button with a constant name and `aria-pressed`, visible ON/OFF text and the site's focus ring; keyboard and touch tested; off by default, no autoplay, no sound from scrolling alone; a visitor can stop all sound from the header at any time and from the docked control while it plays (WCAG 1.4.2). Reduced motion keeps the meter still; cues still follow the visitor's own choices.
+
+Verification (this laptop, Chrome channel): `pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 51/51. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full suite (`--workers=3`) 188/188. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 188/188 (both re-run after the phone-header fix). `pnpm verify:assets` matched all seven originals and the five supplied photographs. `tests/sound.spec.ts` adds seven tests; the one changed assertion is the page's button count in `tests/smoke.spec.ts` (3 → 4, now also asserting the sound control is off). Not run: Safari, Firefox, physical phones, screen readers.
+
+Remaining limitations: I could not listen to the sound; quality was judged from offline renders, spectrograms and levels, so the WAVs need a human ear (headphones and a laptop speaker) before this is called finished. iOS plays Web Audio silent when the ring/silent switch is on. The low fifth is felt more than heard on phone speakers. Safari and Firefox are untested. The photographs' publication rights remain unreviewed; the film's star-mould bar still differs from the canonical mould.
+
+Is V2.16 stronger than V2.15? Visually it is V2.15 plus one control, so nothing regresses. It is stronger only if the sound passes a listening test: it adds the one dimension V2.15 lacked, in a form that can never surprise a visitor. If any cue sounds cheap, each is independent and can be removed in one line, or the control can be dropped to restore V2.15 exactly.
+
+Commits: `7fcd8d5` (implementation), `f8d94c3` (phone header); documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4216/` (`pnpm preview --host 127.0.0.1 --port 4216`).
+
 ## KAI V2.15 — The art of indulgence
 
 Branch `feat/kai-v2-15-art-of-indulgence` starts from V2.14 at `0e9b861`; the branch, its three commits and a clean tree were verified first. V2.14 is untouched as the baseline; its build is `artifacts/v215-review/v214-build/`.

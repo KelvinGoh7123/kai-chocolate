@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.16
+
+No media file was added, changed, regenerated or uploaded. Sound is synthesised at runtime by code (`src/lib/sound/`), so no audio file exists in the source or the build and none is requested; `Refined Moments.mp3` stays private and unused. Review renders (`artifacts/v216-review/sound/*.wav`) are ignored local evidence, not site assets. `pnpm verify:static` (both bases) and `pnpm verify:assets` pass.
+
 ## KAI V2.15
 
 No media file was added, changed, regenerated or uploaded, and no audio enters the site. The engraving is a CSS mask (repeating linear gradient) on the existing text lockup; the edition uses only the V2.14 approved facts. `pnpm verify:static` (both bases) and `pnpm verify:assets` pass.

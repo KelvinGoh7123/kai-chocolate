@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.16 — The Sound of Midnight
+
+- Sound palette: one key, one room. An open fifth on D (D2, A2, D3, E3 with an A3 octave) breathes beneath the story; Tasting notes climb D3, A3, E4; the fifth resolves to D major (D3 A3 D4 F#4 A4) only at the KAI lockup, with one struck copper D6 (partials 1, 2.76, 5.40, 8.93). Every voice shares one generated, frequency-damped room (3.4 s, 21 ms pre-delay). Textures are material: the snap is a dry fracture with a short wooden 1.26 kHz tock; the almonds are three dry crumbs; the engraving is a narrow breath of 5.6–7.8 kHz noise; the pour is a resonant low-pass swell kept under 1.1 kHz so it reads viscous, not windy.
+- Restraint: no melody, no music bed, no hover or tick sounds, nothing from scrolling until the visitor turns sound on; scroll cues only going down, with cool-downs and silence during fast travel.
+- The control is the wrapper's horizon: two nested copper peaks and a line on the label's baseline. Off, the peaks lie almost flat (scale 0.08); on, they rise with the output level (0.6 to 1.0, smoothed; still at 0.85 under reduced motion). Type is the navigation's (0.9375rem Manrope, cream; the state in 0.6875rem tracked copper capitals). Docked at the lower left on the gutter (0.8125rem), tone-aware like the chapter index (cocoa and espresso on cream), legible over photographs by a soft halo, never a box; it rests on the footer's top edge. At 360px and below the header shows the words only.
+
 ## KAI V2.15 — The art of indulgence
 
 - The edition reads as editorial credits, not a ledger. Its name, "The Midnight Caramel Edition", is a quiet kicker (0.75rem tracked capitals in cream behind a 2.2rem copper rule), so "Midnight Caramel" is set large only once. Each entry leads with one headline value, the object's name in the photograph (wrapper: Midnight Caramel; bar: Eight sculptural panels; inside: Golden caramel), in the display serif at `clamp(1.9rem, 0.9rem + 1.7vw, 3rem)` on wide screens with its term kept for assistive technology only; the two remaining facts follow as labelled credits at `clamp(1.15rem, 0.8rem + 0.5vw, 1.45rem)`. Phones: the headline on its own line, then its two credits on one quieter line (cream at 0.86, copper middot). The note now says what it covers: "Read from the wrapper and the bar of a fictional design. *Imagined, not a tasting claim." Positions, sighting and phone camera are V2.14's.

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.16 — The Sound of Midnight
+
+On `feat/kai-v2-16-multisensory-finishing` from V2.15 `d45e395`: assess V2.15; explore an original procedural sound identity (Web Audio only, off by default); design a bespoke sound control; explore visual finishing and keep only what beats V2.15; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: the procedural score (room, snap, Tasting notes, pour, resolution) and the copper-horizon control. Rejected: snap glint, audio-reactive visuals, hover and tick sounds, music bed, remembered preference, phone docking while off. Next: the user's listening review of `artifacts/v216-review/sound/*.wav` and the live site, then Phase 4 (Safari, Firefox, physical devices, screen readers).
+
 ## KAI V2.15 — The art of indulgence
 
 On `feat/kai-v2-15-art-of-indulgence` from V2.14 `0e9b861`: review V2.14 as a first-time visitor; find the highest-impact creative opportunities; prototype, compare with V2.14 and keep only what improves it; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: the edition's headline hierarchy, the engraved-to-foil KAI signature and the seamless Liquid → Ritual boundary. Rejected: vertical and coarse engraving; not built: slate over the last shot, shader effects, more phone holds. Recommendation: stop creative iteration here; next steps are Phase 4 (physical devices, Safari, Firefox, screen readers), the publication-rights review, and licensed sound if wanted.
