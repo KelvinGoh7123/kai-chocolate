@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProductImage from '../ProductImage.svelte';
+  import { cue } from '../../sound/cues';
 
   // Each photographed detail pairs with one approved, imagined sensory note. x/y find it on the
   // broken bar (KAI-IMG-06); mx/my find it inside the piece (KAI-IMG-08), where the camera goes.
@@ -104,6 +105,8 @@
     focusIndex = index;
     visited[index] = true;
     if (selectedIndex !== null) pullFocus();
+    // V2.16: a felted note for the chosen detail (heard only if sound is on).
+    cue('taste', { index, open: selectedIndex !== null });
   }
 
   // V2.12 keyboard: the three controls are one instrument. Up and down move between them,
@@ -121,6 +124,7 @@
     } else if (event.key === 'Escape' && selectedIndex !== null) {
       event.preventDefault();
       direction = 'prev';
+      cue('taste', { index: selectedIndex, open: false });
       selectedIndex = null;
     }
   }

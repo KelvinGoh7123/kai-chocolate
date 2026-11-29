@@ -96,7 +96,12 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath(`campaign-${width}.png`), fullPage: true });
     await expect(page.locator('video, audio')).toHaveCount(0);
-    await expect(page.getByRole('button')).toHaveCount(3);
+    // The three Tasting controls and (V2.16) the sound control, off by default.
+    await expect(page.getByRole('button')).toHaveCount(4);
+    await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     await expect(page.locator('#break').getByRole('button')).toHaveCount(3);
     expect(requests.filter((url) => /\.(?:png|mp3|mp4)(?:\?|$)/i.test(url))).toEqual([]);
     expect(errors).toEqual([]);

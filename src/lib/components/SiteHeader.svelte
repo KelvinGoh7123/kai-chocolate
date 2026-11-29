@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import SoundControl from './SoundControl.svelte';
 </script>
 
 <header id="page-top" class="site-header frame" tabindex="-1">
@@ -12,6 +13,8 @@
     <a class="kai-line" href="#geometry">Geometry</a>
     <a class="kai-line" href="#break">The break</a>
   </nav>
+  <!-- V2.16 The Sound of Midnight: off until the visitor turns it on. -->
+  <SoundControl />
 </header>
 
 <style>
@@ -51,6 +54,7 @@
     display: flex;
     flex-wrap: wrap;
     min-width: 0;
+    margin-inline-start: auto;
     gap: 0 clamp(1.25rem, 3.5vw, 3.5rem);
   }
   nav a {
@@ -85,6 +89,7 @@
       padding-block: 1rem 0.25rem;
     }
     nav {
+      order: 1;
       width: 100%;
       justify-content: space-between;
       gap: 0 0.75rem;

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { cue } from '../sound/cues';
 
 type Pose = {
   x?: number;
@@ -939,9 +940,14 @@ export function mountMotion(root: HTMLElement): () => void {
             let crack: [Point, Point] | null = null;
             // The broken bar arrives a little close and settles back as the gap opens (depth).
             let depth = 1;
+            // V2.16: where the snap last was, so the crack is heard once as it opens going
+            // down (only if the visitor has turned sound on; see SoundControl).
+            let heard = 0;
             const frameTheSnap = () => {
               if (!detailFrame || !lens || !otherHalf) return;
               const c = snap.c;
+              if (c >= SNAP.crack && heard < SNAP.crack) cue('snap');
+              heard = c;
               if (c <= 0) {
                 gsap.set(otherHalf, { clearProps: 'all' });
                 gsap.set(lens, { clearProps: 'clipPath,x,y,rotation,scale,transformOrigin' });
@@ -2023,6 +2029,7 @@ export function mountMotion(root: HTMLElement): () => void {
             gsap.set('.reveal-kai', { clearProps: '--ink' });
           });
           if (reveal && wide) {
+            let foiled = 0;
             presented('.reveal-image', '.reveal-image img', '.reveal-kai');
             gsap
               .timeline({
@@ -2102,7 +2109,11 @@ export function mountMotion(root: HTMLElement): () => void {
               )
               .eventCallback('onUpdate', function (this: gsap.core.Timeline) {
                 // V2.15 engraved to foil: the lines exist only while the lockup is forming.
-                engrave(this.progress() < 1);
+                const progress = this.progress();
+                engrave(progress < 1);
+                // V2.16: the chord resolves as the foil fills the engraving, going down.
+                if (progress >= 0.8 && foiled < 0.8) cue('resolve');
+                foiled = progress;
               });
           } else if (reveal) {
             sequence(
@@ -2148,7 +2159,10 @@ export function mountMotion(root: HTMLElement): () => void {
                   ease: 'power2.inOut',
                   paused: true,
                   // V2.15 engraved to foil, once: the lines fill as the foil catches the light.
-                  onStart: () => engrave(true),
+                  onStart: () => {
+                    engrave(true);
+                    cue('resolve');
+                  },
                   onComplete: () => engrave(false),
                 },
               );
