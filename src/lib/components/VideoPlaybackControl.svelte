@@ -3,9 +3,14 @@
     $props();
 </script>
 
-<button type="button" {onclick} aria-controls="kai-film">
+<button
+  type="button"
+  {onclick}
+  aria-controls="kai-film"
+  data-state={playing ? 'playing' : ended ? 'ended' : 'paused'}
+>
   <span aria-hidden="true">{playing ? 'Ⅱ' : '▷'}</span>
-  {playing ? 'Pause film' : ended ? 'Replay film' : 'Play film'}
+  <span class="label">{playing ? 'Pause film' : ended ? 'Replay film' : 'Play film'}</span>
 </button>
 
 <style>
@@ -26,7 +31,7 @@
     text-decoration: underline;
     text-underline-offset: 0.35em;
   }
-  span {
+  span[aria-hidden='true'] {
     color: var(--color-copper);
     font-size: 1.15rem;
   }

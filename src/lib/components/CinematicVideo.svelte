@@ -288,10 +288,57 @@
       width: var(--film-rect-w, 100%);
     }
   }
+  /* Phones: the frame is too small to share a corner with the product, so the control steps
+     out of the picture to the end of the title line above it. Only its mark shows there; the
+     words stay its accessible name. */
   @media (max-width: 700px) {
     .playback {
-      top: 0.5rem;
-      right: 0.5rem;
+      top: auto;
+      bottom: 100%;
+      right: var(--gutter, 1.25rem);
+      padding-inline: 0;
+      background: transparent;
+    }
+    .playback :global(button) {
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgb(198 124 72 / 0.55);
+      border-radius: 50%;
+    }
+    .playback :global(.label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .playback :global(button:hover) {
+      text-decoration: none;
+    }
+    /* Beside the title a typed glyph would read as a numeral ("Midnight II"), so the mark is
+       drawn: two bars while the film plays, a triangle when it waits. */
+    .playback :global(button > span[aria-hidden='true']) {
+      display: block;
+      width: 0.8rem;
+      height: 0.95rem;
+      margin-left: 0.15rem;
+      font-size: 0;
+      background: var(--color-copper);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+    .playback :global(button[data-state='playing'] > span[aria-hidden='true']) {
+      width: 0.7rem;
+      margin-left: 0;
+      clip-path: none;
+      background: linear-gradient(
+        to right,
+        var(--color-copper) 0 32%,
+        transparent 32% 68%,
+        var(--color-copper) 68%
+      );
     }
   }
   @media (prefers-reduced-motion: reduce) {

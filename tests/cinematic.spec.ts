@@ -247,3 +247,34 @@ test('plays the complete film once and holds its final still', async ({ page }) 
   ).toBe(true);
   await expect(page.locator('.final-frame')).toBeVisible();
 });
+
+// KAI V2.21: on phones the frame is too small to share a corner with the product, so the
+// control stands outside the picture, clear of the title, and keeps its spoken name.
+for (const width of [320, 390, 700, 1024]) {
+  test(`film control leaves the picture clear at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    await expect(page.locator('.film')).toHaveAttribute('data-playback', 'playing');
+    const button = page.getByRole('button', { name: 'Pause film' });
+    await expect(button).toBeVisible();
+    const control = (await button.boundingBox())!;
+    const film = (await page.locator('.film-rectangle').boundingBox())!;
+    const word = (await page.locator('.title-midnight .hero-word').boundingBox())!;
+    const overlap = (a: typeof film, b: typeof film) =>
+      Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    expect(control.width).toBeGreaterThanOrEqual(44);
+    expect(control.height).toBeGreaterThanOrEqual(44);
+    expect(control.x + control.width).toBeLessThanOrEqual(width);
+    if (width <= 700) {
+      expect(overlap(control, film)).toBe(0);
+      expect(overlap(control, word)).toBe(0);
+    } else {
+      expect(overlap(control, film)).toBeGreaterThan(0);
+      await expect(button).toContainText('Pause film');
+    }
+    await button.click();
+    await expect(page.locator('.film')).toHaveAttribute('data-playback', 'paused');
+    await expect(page.getByRole('button', { name: 'Play film', exact: true })).toBeVisible();
+  });
+}
