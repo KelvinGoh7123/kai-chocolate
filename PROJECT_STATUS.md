@@ -2,6 +2,55 @@
 
 Updated: 2026-11-29 (Asia/Kuala_Lumpur).
 
+## KAI V2.19 — The engraver's plate
+
+Branch `feat/kai-v2-19-cinematic-audiovisual-masterpiece` starts from V2.18 at `8013b37`; the tree was clean. V2.18 recommended stopping creative iteration; the owner chose to continue and asked for visible, substantial creative changes rather than micro-polish, without modifying the film or the photographs and without any audio file. The owner has not said whether sound direction C or D is preferred, so the sound design is unchanged (D plays; `v217-c` is one line away in `src/lib/sound/config.ts`).
+
+### Direction
+
+The close was the part of the film with the most room: after the Edition credits the lights go down and the page went straight to "Crafted for the Moment." on black. Every other chapter is photographic. The one thing the site had never shown is the object as it was made to be: the canonical mould itself, the geometry every photograph is judged against. V2.19 draws it. Between the credits and the closing line, the Midnight Caramel bar is engraved in copper by the scroll, so "Crafted for the Moment." now follows the bar being crafted on screen.
+
+### Assessment of V2.18, chapter by chapter
+
+- Opening, Signature, Philosophy, Geometry, the Perfect Break, Tasting, Contrast, Liquid, Ritual: each has its own composition and camera after eighteen versions, and the photography is the strongest element. I kept them. The places the brief names for deeper work (a more physical break, a more immersive Liquid, 2.5D depth on photographs) were prototyped in V2.8 (WebGL bar), V2.11 to V2.12 (break timing, pointer tilt, parallax, pointer lamps) and rejected each time because they made the photographs look less real; the honest limit there is the source material (one break photograph, one liquid still, a film with the wrong mould), not choreography.
+- The film: from 5 to 14 s it shows a radial star mould, and from 0 to 4 s a wrapper with gold cocoa pods, both contradicting the canonical product. This is the largest remaining inconsistency on the site and cannot be fixed with code. The Claude doc "KAI V2.19: film continuity storyboard and missing assets" (https://claude.ai/artifact/1aLHXEHWHiGX7SiGCtbQVP) gives the shot audit, a revised storyboard, continuity checks, image-to-video prompts and a film sound direction. The film is unchanged.
+- The close was the most ordinary passage: after the credits the page went straight to the closing line on black, and nothing on the site showed the product's own geometry, which is its design signature.
+- Sound: no licensed recording exists (the files found are the Suno track, two MP3s in Downloads with no licence record, and a voice clip), so the synthesised score stays and the missing assets are listed in the doc above and in the existing recording specification.
+
+### Rejected in this phase
+
+- The bar lying along the plate (turned 64 degrees): the KAI emboss read downward at 60 degrees; turned 38 degrees it reads as on the photographs (`proto/a.png`, `proto/turn28.png`, `proto/turn38.png`).
+- A plain line drawing without lit facets: it read as a technical diagram, not a sculpted object; the lamp-lit facets fixed that.
+- Non-scaling strokes: Chrome then measures dashes in screen pixels, so the line-by-line draw broke (long edges never appeared); widths are now held in screen pixels by a measured scale instead.
+- Not re-prototyped: pointer tilt, parallax, pointer lamps, WebGL on the photographs (already rejected in V2.8 and V2.12 for making the photography look artificial).
+
+### What changed (implementation commit)
+
+1. `src/lib/engraving/mould.ts`: the canonical mould (DESIGN_SYSTEM.md) as geometry: 2 × 4 panels, each a low four-sided pyramid; in every panel one diagonal half carries 15 fine lines parallel to its dividing diagonal, bending over the ridge at the pyramid's height; V-grooves, a flat rim, a slab with its two near sides shaded in lines; KAI laid on the lower triangle of the second panel from the top on the right by an affine map onto its facet. An axonometric camera projects it; each facet's fill comes from a fixed lamp (so the light moves over the facets as the camera turns).
+2. `EngravedPlate.svelte` (in `FinalReveal.svelte`, after the credits): the plate and its caption ("The plate / Eight sculptural panels. One KAI emboss. / Drawn in copper, line by line."). It draws itself from one number, the drawing's progress: rim, sides, grooves, ridges panel after panel from the top of the bar, then the fine lines (each panel in turn, each line after the last, alternating direction as a burin works), the facets taking the lamp, KAI cut from its first letter, while the camera turns from 27 to 38 degrees and rises from 60 to 52; last, a pale foil light crosses the finished strokes once. Line widths are held in screen pixels at every size. The SVG is `aria-hidden`; the caption carries the meaning.
+3. Motion (`runtime.ts`): on screens of at least 1024 × 640 with motion the plate holds (CSS sticky, `data-plate='hold'`, a 90vh runway, nothing interactive) while the scroll draws it, scrubbed and position-locked both ways. Below that it draws as it passes, with no hold. Reduced motion, no scripts or a failed start: the plate is printed fully drawn at its resting pose (the prerendered HTML is the resting drawing).
+4. Sound: a new scroll cue, `engrave`, sounds the existing burin and copper glints (the geometry voice) as the first fine lines are cut, going down, under the same rules (off by default, cool-down 12 s, never within 1.4 s of another scroll cue, silent when flung).
+
+Kept from V2.18 and earlier: the film, every photograph and its crop, the Edition, the dusk, the closing line and the engraved-to-foil lockup, the footer.
+
+### Impact
+
+Page height at 1440 × 900: 13,363 → 15,169 px (the plate's hold is 1,710 px of it); at 390 × 844: 9,981 → 10,502 px. JavaScript 328,234 → 334,670 bytes. No new requests, media or dependencies. Frame cost while the plate is drawn (1440 × 900, wheel through the hold, Chrome): 399 frames, median 6.1 ms between frames, 95th percentile 12.3 ms, one frame over 34 ms (the drawing recomputes about 230 path strings per frame; no layout work). Accessibility: one `figure` with a `figcaption`; the drawing is decorative to assistive technology; no new controls or focus stops; text contrast unchanged (cream and foil on espresso).
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53; `pnpm verify:assets` matched all seven originals and the five supplied photographs. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full Chrome suite (`--workers=3`) 202/202. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 202/202. The first root run was 200/202: the V2.11 page-length budget (now measured without the plate's deliberate hold, and the hold itself capped at 1.9 screens) and a new plate test that read the drawing before the scrub had caught up (now waits for it to settle). New: `tests/plate.spec.ts` (7 tests: the mould's structure and caption, the static and reduced-motion drawing, the wide hold drawing both ways, the camera's turn and resting pose matching the static page, phones with no hold and no overflow, the burin cue silent until sound is on). Not run: Safari, Firefox, physical phones, screen readers; nobody has listened to the burin cue in place.
+
+### Honest assessment
+
+This is the most visible change since the supplied photographs arrived in V2.10: a new picture, in a register the film did not have (an engraver's proof of the bar rather than another photograph), built from the brand's own vocabulary (copper hairlines, the 113-degree facet lines, the foil light) and from the canonical mould the photographs are checked against. It gives the closing line something to answer: the bar is crafted on screen, then "Crafted for the Moment." The risks are real and are the owner's call: the plate shows the bar again right after the last shot (I judged that the change of register, photograph to drawing, makes it a new moment rather than a repeat), and on desktop it adds about two screens of scroll to the close (1,806 px at 1440 × 900, +14%), most of it the hold itself. Phones lose almost nothing (+5%). If it does not land, it is one component and one runtime block to remove. Sound: unchanged apart from the burin cue; C or D is still the owner's listening decision.
+
+Evidence (ignored, local, `artifacts/v219-review/`): `compare/close-before-after-1440.jpg` and `compare/close-before-after-390.jpg` (the close in V2.18 and V2.19 at the same scroll distances), recordings `plate-desktop-1440x900.webm`, `plate-phone-390x844.webm` and `close-before-v218-1440x900.webm`, `v219-build/`, `proto/` (the geometry alone, the turn studies, the resting plate and a foil-light frame), `frames/` (passages through the plate at 1024 × 640, 1440 × 900, 1920 × 1080 and 390 × 844, with contact sheets), logs. Tools: `proto.mjs`, `bounds.mjs`, `plate.mjs`, `still.mjs`, `perf.mjs`, `montage.py`, `serve.mjs`.
+
+Commits: `db2f9b0` (implementation); documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4219/` (`pnpm preview --host 127.0.0.1 --port 4219`).
+
 ## KAI V2.18 — Final creative direction and sensory mastering
 
 Branch `feat/kai-v2-18-final-creative-direction` starts from V2.17 at `0d2e5ea`; the tree was clean. V2.17 is untouched as the baseline; its build is `artifacts/v217-review/v217-build/`, and V2.17's sound plays again by setting `SOUND_DESIGN = 'v217-c'` in `src/lib/sound/config.ts`.

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.19 — The engraver's plate
+
+On `feat/kai-v2-19-cinematic-audiovisual-masterpiece` from V2.18 `8013b37`: the owner asked to continue with visible, substantial creative changes (not micro-polish), without touching the film or the photographs, with no audio files, and without choosing between sound directions C and D. Built one new signature moment at the close: the canonical bar drawn in copper line by line, held on wide screens, with the burin cue. Status: implemented and verified (see PROJECT_STATUS.md). Sound direction: unchanged (D plays; C one line away), still the owner's listening decision.
+
 ## KAI V2.18 — Final creative direction and sensory mastering
 
 On `feat/kai-v2-18-final-creative-direction` from V2.17 `0d2e5ea`: review the whole site in a real browser; make the sound warmer and less electronic or specify recordings instead; review the Edition; prototype up to three opportunities and keep only what is materially stronger; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: organic instruments for the score (provisional, pending listening) and the sighted credit's copper headline. Rejected: feathering the Ritual photograph. Recommendation: stop creative iteration; next are the owner's listening review, recorded and licensed sound per the specification, and Phase 4 QA.
