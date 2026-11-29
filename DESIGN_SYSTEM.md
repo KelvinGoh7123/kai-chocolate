@@ -2,6 +2,11 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.18 — Final creative direction
+
+- Sound direction D (`v218`): direction C's score, cues, balance, hall and mastering, on organic instruments. Bowed section: three players per note, a bowed-string waveform (harmonics 1/n with a notch near every seventh, 48 harmonics) through seven body modes (282 Hz +4 dB, 455 Hz −3, 610 Hz +3, 1.03 kHz +3.5, 1.52 kHz −4, 2.45 kHz +4, 3.35 kHz −3), per-player vibrato 4.7 to 5.8 Hz, 8 to 15 cents, starting 0.35 to 0.75 s in, a shared drift of a few cents and rosin noise near 3 kHz. Copper bell: modes 0.5, 1, 2.98, 4.21, 5.42, 6.83, 8.27 of the note, each a pair beating 0.6 to 2.4 Hz, with a bright strike. Plucked string: Karplus-Strong, plucked a fifth along, loss 0.9965.
+- Edition: while a credit is sighted (wide screens, fine pointers) its headline turns `--color-copper` and the other credits' contents go to 0.8 opacity over 420 ms (cubic-bezier 0.22, 0.8, 0.2, 1); none under reduced motion.
+
 ## KAI V2.17 — Precision annotation and cinematic sound mastering
 
 - Annotation: one copper leader per credit, 1 px `--color-copper`, square caps, mitred knee. It rises straight from the credit's register mark (the entry's left edge, 0.35rem below its top), then makes one angled run onto its detail at the bar's engraving angle, 23 degrees off the vertical (steeper, about 30 at most, only where a credit stands close beneath its object). It ends 4.5 px short of a 4.5 px copper ring centred on the detail. Anchors are in the photograph's pixels (KAI-IMG-01, 1672 x 941): the wrapper's copper peaks (616, 548), just under the KAI emboss (998, 488), the golden caramel (1252, 630). At rest only the register mark (the first 36 to 56 px of the path) is drawn. Sighting: the line draws in 640 ms (cubic-bezier 0.22, 0.8, 0.2, 1), the ring closes at 520 ms; leaving retracts in 380 ms. The room dims at most 0.36 around an elliptical pool fitted to the object, transparent to 62% of its radius.

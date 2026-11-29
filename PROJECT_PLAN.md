@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.18 — Final creative direction and sensory mastering
+
+On `feat/kai-v2-18-final-creative-direction` from V2.17 `0d2e5ea`: review the whole site in a real browser; make the sound warmer and less electronic or specify recordings instead; review the Edition; prototype up to three opportunities and keep only what is materially stronger; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: organic instruments for the score (provisional, pending listening) and the sighted credit's copper headline. Rejected: feathering the Ritual photograph. Recommendation: stop creative iteration; next are the owner's listening review, recorded and licensed sound per the specification, and Phase 4 QA.
+
 ## KAI V2.17 — Precision annotation and cinematic sound mastering
 
 On `feat/kai-v2-17-cinematic-sound-mastering` from V2.16 `a7602c7`: redesign the Final Edition copper annotation as one precise system; assess the V2.16 sound and its review render; design, render and measure three original procedural directions (A Cinematic Atmosphere, B Organic Material, C Hybrid Luxury) with mastering; integrate one provisionally with a one-line way back to V2.16 or to no sound; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Audio acceptance waits on the owner's listening review of the three WAVs.

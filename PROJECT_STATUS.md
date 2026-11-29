@@ -2,6 +2,61 @@
 
 Updated: 2026-11-29 (Asia/Kuala_Lumpur).
 
+## KAI V2.18 — Final creative direction and sensory mastering
+
+Branch `feat/kai-v2-18-final-creative-direction` starts from V2.17 at `0d2e5ea`; the tree was clean. V2.17 is untouched as the baseline; its build is `artifacts/v217-review/v217-build/`, and V2.17's sound plays again by setting `SOUND_DESIGN = 'v217-c'` in `src/lib/sound/config.ts`.
+
+### Creative review of V2.17
+
+Method: the whole page was toured in a real Chrome by mouse wheel at 1440×900 and 390×844 (half a screen per step, a screenshot after each settle; `artifacts/v218-review/review/tour/`, contact sheets `review/sheet-*.jpg`), and the Edition was read in all its sighted states. Findings, by the brief's eight areas:
+
+- Storytelling, motion, depth, typography and mobile: the film is one directed piece from the title card to the engraved KAI. Every chapter has its own composition and camera, the photography is the strongest element, and phones have their own holds and crops. I found no gap that a new section, effect or camera move would close without repeating something the site already does; every candidate I could name is a variation on a technique already used (holds, apertures, leaders, sticky crops) or one already rejected (pointer tilt, parallax, 3D, facet apertures, extra seals).
+- Interaction feedback, the Edition: the leader and the room's light answered a sighted credit, but the credit itself did not change, so the line, the object and the words did not quite read as one. The illumination (0.36, shaped to the object) and the timing (640 ms draw, 520 ms ring) read well and are kept.
+- Sound: direction C's music was built from five detuned sawtooth copies per note through one filter (the "supersaw"), whose static, regularly beating timbre is the most recognisable electronic construction there is; the bell was a set of fixed sine partials and the plucked note a triangle with two sines.
+- Final brand impression: the close (credits, "Crafted for the Moment.", the copper lockup, the cocoa footer) is complete.
+
+### What changed (implementation commit)
+
+1. Sound, direction D (`v218`, provisional default): C's score, cue timing, balance and mastering chain unchanged, played on organic instruments. In `src/lib/sound/cinema.ts`:
+   - `bowed()`: a section of three players per note in place of the ensemble. Each plays a bowed-string waveform (Helmholtz motion bowed about a seventh from the bridge: harmonics falling as 1/n with a notch near every seventh) through a body of seven narrow, irregular resonances and dips (282 Hz to 3.35 kHz, the air, wood and bridge modes of a viola or cello). Each player has their own vibrato (4.7 to 5.8 Hz, 8 to 15 cents) that starts 0.35 to 0.75 s into the note, the section drifts a few cents together, and the bow adds a little rosin noise near 3 kHz. Vibrato sweeping harmonics across the body resonances is what makes a string sound alive.
+   - `modalBell()`: the copper bell as a struck object: seven modes (hum, prime, twelfth and inharmonic upper modes), each a pair of frequencies 0.6 to 2.4 Hz apart so it beats as a real bell does, the higher modes dying first, and a short bright strike.
+   - `plucked()`: the Texture note as a Karplus-Strong string (a soft, low-passed burst plucked a fifth of the way along, circulating in a one-period delay line that loses its highs on every pass).
+   - The snap, crunch, burin, foil, pour, breath tones, hall and mastering are C's, unchanged. Direction D is level-matched to C.
+2. The Edition credit answers its leader (`FinalReveal.svelte`, wide screens): while an object is sighted its headline takes the leader's copper and the other two credits step back to 80% (their smallest text stays above 4.5:1; tested), over 420 ms; no transition under reduced motion. Nothing changes at rest, on touch screens or on phones.
+
+Rejected: feathering the Midnight Ritual photograph into the cocoa ground (`proto/ritual-compare.jpg`): the photograph's dark table met the cocoa as a muddy band and the plate lost the wrapper at its left edge; the hard editorial edge is stronger. No other visual opportunity met the bar of being materially stronger than V2.17.
+
+### Sound measurements
+
+Journey renders (40 s, same chain as the site, 24-bit 48 kHz; `artifacts/v218-review/sound/measurements.json`, sheet `sound/compare-C-D.png`):
+
+| Render            | Integrated | True peak | LRA     | < 250 Hz | 2–5 kHz | Centroid |
+| ----------------- | ---------- | --------- | ------- | -------- | ------- | -------- |
+| C (V2.17)         | −23.9 LUFS | −2.5 dBTP | 14.5 LU | 27.5%    | 5.7%    | 762 Hz   |
+| D (V2.18 organic) | −23.4 LUFS | −2.4 dBTP | 14.9 LU | 19.4%    | 9.2%    | 917 Hz   |
+
+Loudest 400 ms per moment, C → D: opening −18.9 → −18.1, philosophy −25.2 → −24.3, geometry −21.5 → −21.8, snap −23.5 → −23.3, Depth −22.8 → −21.0, Softness −21.2 → −20.7, Texture −23.4 → −23.9, Liquid −21.5 → −22.1, resolution −18.9 → −18.6 LUFS. The spectrogram shows D's upper harmonics moving (vibrato through the body) where C's are flat lines. I also tried to measure "aliveness" as the variation of each harmonic's level over time (`tools/alive.py`); it did not separate the two designs (median 2.45 dB for C, 2.3 dB for D, because the supersaw's beating also moves levels), so I make no measured claim that D sounds more organic: that is the owner's listening decision. The cue timing is unchanged (`sync/cues-1440x900.json`), and live in Chrome every cue plays with sound on and no page error (`tools/live-errors.mjs`).
+
+Where synthesis stops: D removes the most electronic construction, but no model makes a listener believe a real chocolate snapped or a real almond cracked. I recommend not refining synthetic sound further. The precise recording and asset specification (formats, loudness, 10 recorded assets with how to record each, a commissioned 40 s string or piano-and-strings cue in D with stems, licensing and the acceptance listening test) is in the Claude doc "KAI Midnight Caramel: sound recording and audio asset specification". Using recordings would need the owner's approval as a new phase, because no audio file may be requested today.
+
+### Impact
+
+Accessibility: the credits' text, `dl` structure and reading order are unchanged; the receding credits stay above 4.5:1; the sound control is unchanged (off by default, one `aria-pressed` button). Performance: JavaScript 324,507 → 328,234 bytes; no new requests or media. With sound on, the bed runs 9 oscillators and 9 vibrato oscillators (C ran 15 oscillators) plus 7 peaking filters per section; the plucked note renders a 2.6 s buffer once, on first use. Page height is unchanged.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full Chrome suite (`--workers=3`) 196/196. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 196/196. `pnpm verify:assets` matched all seven originals and the five supplied photographs. Test changes: `tests/precision.spec.ts` checks the sighted credit (copper headline, others at 0.8, their terms at or above 4.5:1, rest restored); `tests/sound.spec.ts` counts at least one new source for the snap (the organic room answer brings its own noise source); the unit test knows `v218`. Not run: Safari, Firefox, physical phones, screen readers, and no one has listened to direction D yet.
+
+### Recommendation
+
+Stop creative iteration here. Eighteen versions have taken every chapter through composition, motion, light, interaction and sound; my review found one small visible refinement (the Edition credit) and one sound change whose value only listening can confirm. With the existing photographs, film and procedural audio, the remaining gains are marginal and would start to repeat the site's own techniques. The next work that would raise the perceived quality is not creative: recorded and licensed sound (specified), and Phase 4 quality assurance (Safari, Firefox, physical phones, screen readers, network), followed by the outstanding publication-rights review.
+
+Evidence (ignored, local, `artifacts/v218-review/`): `review/tour/` and contact sheets (V2.17 at 1440×900 and 390×844), `edition/` (V2.17 and V2.18 rest and sighted states, `compare-1440x900-before-after.jpg`), `proto/` (rejected Ritual feather), `sound/wav/` (C and D journeys and per-cue renders, `KAI-C-journey.wav`, `KAI-D-journey.wav`), `sound/compare-C-D.png`, `sound/measurements.json`, `sync/`. Tools: `tour.mjs`, `montage.py`, `proto.mjs`, `edition.mjs`, `render.mjs`, `analyse.py`, `compare.py`, `alive.py`, `sync.mjs`, `live-errors.mjs`.
+
+Commits: `26d5cd0` (implementation); documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4218/` (`pnpm preview --host 127.0.0.1 --port 4218`).
+
 ## KAI V2.17 — Precision annotation and cinematic sound mastering
 
 Branch `feat/kai-v2-17-cinematic-sound-mastering` starts from V2.16 at `a7602c7`; the tree was clean. V2.16 is untouched as the baseline; its build is `artifacts/v217-review/v216-build/`, and its sound plays again by setting `SOUND_DESIGN = 'v216'` in `src/lib/sound/config.ts`.
