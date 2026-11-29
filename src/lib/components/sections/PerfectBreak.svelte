@@ -73,16 +73,37 @@
   });
   const ringX = $derived(selected === null ? focusPoint.x : camera.x);
   const ringY = $derived(selected === null ? focusPoint.y : camera.y);
+  // V2.13 the viewfinder sights what the reader is about to choose: before a selection its
+  // hairlines go to the approached detail's mark on the broken bar; inside, to the camera.
+  const sighted = $derived(
+    selected === null && nearIndex !== null ? sensoryNotes[nearIndex]! : null,
+  );
+  const finderX = $derived(sighted ? sighted.x : ringX);
+  const finderY = $derived(sighted ? sighted.y : ringY);
 
   onMount(() => {
     enhanced = true;
   });
+
+  let macro = $state<HTMLDivElement>();
+  // V2.13 a rack focus: on each new detail the inside of the piece comes into focus as the
+  // camera arrives, the way a lens finds its plane. It only ever resolves to the photograph.
+  function pullFocus() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    macro
+      ?.querySelector('img')
+      ?.animate([{ filter: 'blur(7px) brightness(0.92)' }, { filter: 'blur(0px) brightness(1)' }], {
+        duration: 640,
+        easing: 'cubic-bezier(0.22, 0.8, 0.2, 1)',
+      });
+  }
 
   function inspect(index: number) {
     direction = index >= focusIndex ? 'next' : 'prev';
     selectedIndex = selectedIndex === index ? null : index;
     focusIndex = index;
     visited[index] = true;
+    if (selectedIndex !== null) pullFocus();
   }
 
   // V2.12 keyboard: the three controls are one instrument. Up and down move between them,
@@ -132,6 +153,7 @@
                opening from the detail's place on the broken bar and framing it. -->
           <div
             class="tasting-macro"
+            bind:this={macro}
             class:open={selected !== null}
             style:--from-x={focusPoint.x + '%'}
             style:--from-y={focusPoint.y + '%'}
@@ -158,6 +180,16 @@
               aria-hidden="true"
             ></span>
           {/each}
+          <!-- V2.13 the viewfinder: the plate's own corners and two hairlines that cross at
+               the detail and travel with the camera, like the finder of an inspection lens. -->
+          <div
+            class="tasting-finder"
+            class:active={selected !== null}
+            class:sighting={sighted !== null}
+            style:--finder-x={finderX + '%'}
+            style:--finder-y={finderY + '%'}
+            aria-hidden="true"
+          ></div>
           <div
             class="tasting-focus"
             class:active={selected !== null}
@@ -167,7 +199,6 @@
           >
             <!-- V2.11 an optical reticle, re-cut on every selection so it focuses on arrival. -->
             {#key selectedIndex}<span class="tasting-ring"><i></i></span>{/key}
-            <span class="tasting-tag">{pad(focusIndex)}</span>
           </div>
         {/if}
       </div>
@@ -386,6 +417,69 @@
   .tasting-macro.open :global(img) {
     transform: scale(var(--lens)) translate(var(--tx), var(--ty));
   }
+  /* V2.13 the viewfinder. Corners at the plate's own edges and two hairlines that cross at the
+     detail, leaving it clear; they travel with the camera, so the eye is led across the plate
+     to what is being examined. Drawn copper lines only: nothing is painted on the food. */
+  .tasting-finder {
+    --finder-ink: rgb(232 160 106 / 0.5);
+    --finder-gap: clamp(2.4rem, 4.8cqi, 3.9rem);
+    --corner: rgb(245 230 211 / 0.78);
+    --arm: clamp(1rem, 2.2cqi, 1.6rem);
+    --edge: clamp(0.75rem, 1.6cqi, 1.25rem);
+    position: absolute;
+    inset: 0;
+    background:
+      /* Hairlines, stopping short of the detail on every side. */
+      linear-gradient(var(--finder-ink), var(--finder-ink)) 0 var(--finder-y) /
+        max(0px, calc(var(--finder-x) - var(--finder-gap))) 1px,
+      linear-gradient(var(--finder-ink), var(--finder-ink)) 100% var(--finder-y) /
+        max(0px, calc(100% - var(--finder-x) - var(--finder-gap))) 1px,
+      linear-gradient(var(--finder-ink), var(--finder-ink)) var(--finder-x) 0 / 1px
+        max(0px, calc(var(--finder-y) - var(--finder-gap))),
+      linear-gradient(var(--finder-ink), var(--finder-ink)) var(--finder-x) 100% / 1px
+        max(0px, calc(100% - var(--finder-y) - var(--finder-gap))),
+      /* Where each hairline meets the frame, a brighter index tick. */
+      linear-gradient(var(--corner), var(--corner)) 0 var(--finder-y) / var(--edge) 1px,
+      linear-gradient(var(--corner), var(--corner)) 100% var(--finder-y) / var(--edge) 1px,
+      linear-gradient(var(--corner), var(--corner)) var(--finder-x) 0 / 1px var(--edge),
+      linear-gradient(var(--corner), var(--corner)) var(--finder-x) 100% / 1px var(--edge);
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      --finder-x 620ms cubic-bezier(0.22, 0.8, 0.2, 1),
+      --finder-y 620ms cubic-bezier(0.22, 0.8, 0.2, 1),
+      opacity 360ms ease-out;
+  }
+  /* The plate's corners, set in from its edges. */
+  .tasting-finder::before {
+    content: '';
+    position: absolute;
+    inset: clamp(0.85rem, 2cqi, 1.5rem);
+    background:
+      linear-gradient(var(--corner), var(--corner)) 0 0 / var(--arm) 1px,
+      linear-gradient(var(--corner), var(--corner)) 0 0 / 1px var(--arm),
+      linear-gradient(var(--corner), var(--corner)) 100% 0 / var(--arm) 1px,
+      linear-gradient(var(--corner), var(--corner)) 100% 0 / 1px var(--arm),
+      linear-gradient(var(--corner), var(--corner)) 0 100% / var(--arm) 1px,
+      linear-gradient(var(--corner), var(--corner)) 0 100% / 1px var(--arm),
+      linear-gradient(var(--corner), var(--corner)) 100% 100% / var(--arm) 1px,
+      linear-gradient(var(--corner), var(--corner)) 100% 100% / 1px var(--arm);
+    background-repeat: no-repeat;
+    scale: 1.04;
+    transition: scale 640ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  /* Approached from the list, the finder sights the detail's mark on the broken bar, faintly:
+     the list and the photograph answer each other before anything is chosen. */
+  .tasting-finder.sighting {
+    opacity: 0.6;
+  }
+  .tasting-finder.active {
+    opacity: 1;
+  }
+  .tasting-finder.active::before {
+    scale: 1;
+  }
   .tasting-focus {
     position: absolute;
     inset: 0;
@@ -454,17 +548,6 @@
     width: 3px;
     height: 3px;
     background: var(--color-cream);
-  }
-  .tasting-tag {
-    position: absolute;
-    inset: 0 auto auto 0;
-    transform: translate(calc(clamp(1.625rem, 3.25cqi, 2.625rem) + 0.35rem), -150%);
-    padding: 0.1rem 0.4rem;
-    background: var(--color-espresso);
-    color: var(--color-copper);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.2;
   }
 
   /* Selected-state typography beneath the plate. */
@@ -765,11 +848,34 @@
       padding-top: 1.1rem;
       border-top: 1px solid var(--color-copper);
     }
-    .tasting-tag {
-      display: none;
-    }
     .note-trigger {
       min-height: 3rem;
+    }
+  }
+  /* V2.13 phones: the plate is the instrument's eyepiece. On a tall phone the photograph and
+     its caption stay at the top of the screen (native CSS sticky, nothing held, nothing
+     scrolled for the reader) while the three controls pass beneath them, so every choice is
+     seen happening; they let go with the list. Only where plate and caption fit in half the
+     screen; short phones, landscape and wider screens keep the V2.12 flow. */
+  @media (max-width: 40rem) and (max-aspect-ratio: 1 / 2) {
+    .break-image {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--color-espresso);
+    }
+    /* The list passes under a soft edge rather than a cut. */
+    .break-image::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 1.5rem;
+      background: linear-gradient(var(--color-espresso), rgb(22 10 7 / 0));
+      pointer-events: none;
+    }
+    /* Keyboard focus never lands beneath the plate. */
+    .sensory-note {
+      scroll-margin-top: calc(56.3vw + 10rem);
     }
   }
   /* The narrowest phones wrap the longest detail name, so reserve room for it up front. */
@@ -824,6 +930,8 @@
   @media (prefers-reduced-motion: reduce) {
     .tasting-macro,
     .tasting-macro :global(img),
+    .tasting-finder,
+    .tasting-finder::before,
     .tasting-light,
     .tasting-mark,
     .tasting-focus,

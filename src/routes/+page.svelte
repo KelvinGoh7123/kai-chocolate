@@ -95,6 +95,7 @@
     position: relative;
     z-index: 1;
   }
+  :global(.campaign[data-cut='on'] .tasting-photo[data-staging] .tasting-finder),
   :global(.campaign[data-cut='on'] .tasting-photo[data-staging] .tasting-mark) {
     opacity: 0;
   }

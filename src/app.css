@@ -114,6 +114,17 @@ main {
   inherits: false;
   initial-value: 50%;
 }
+/* V2.13: the Tasting Ritual viewfinder's hairlines travel with the camera. */
+@property --finder-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --finder-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
 /* Chapter slate (V2.11): the five chapters are numbered 01 to 05; the intertitles between
    them carry no number. The numerals are decorative (aria-hidden); the descriptor beside them
    is read aloud. The copper rule is drawn in once, from the left, as the chapter arrives. */
