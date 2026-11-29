@@ -1,6 +1,40 @@
 # Project status
 
-Updated: 2026-11-27 (Asia/Kuala_Lumpur).
+Updated: 2026-11-29 (Asia/Kuala_Lumpur).
+
+## KAI V2.13 — The multisensory luxury experience
+
+Branch `feat/kai-v2-13-multisensory-experience` starts from V2.12 at `e016ea1`; the branch, HEAD and a clean tree were verified first. V2.12 is untouched as the baseline and its build is kept in `artifacts/v213-review/v212-build/`.
+
+Assessment of V2.12 (wheel-scrolled journeys at 1440×900 and 390×844, the Tasting Ritual frame by frame after each selection at four sizes, and the closing passage at exact scroll positions; `artifacts/v213-review/before/`). The campaign is already strong where it is cinematic: the film, the Geometry → macro → break camera, the contrast pan and the closing dusk. What still separated it from an exceptional agency site was the one place the visitor acts on the product. The Tasting Ritual read as a photograph beside a list: the reticle was small and carried a numbered tag like a hotspot, and the camera inside the piece moved without any optical event, so the inspection felt like switching slides. On phones narrower than about 360px the third control sits a screen below the photograph, so the visitor chooses a detail without seeing it happen. The closing (Ritual → Reveal → end slate → footer) has no dark gap and hands the photograph's dusk directly to the line and the copper KAI; I judged it already strong. Sound: no licensed audio exists locally. The motion language (`.kai-line`, `.kai-arrow`, the folio's facet) is consistent; adding to it would have been decoration.
+
+What changed:
+
+- The Tasting plate is a viewfinder. Approaching a control (hover or focus) sights its detail on the broken bar: two copper hairlines cross at the detail's mark, stopping short of it, with brighter index ticks at the frame and the plate's corners set in from its edges, at 0.6. Choosing the detail goes inside the piece through the V2.11 diamond aperture; the finder is fully drawn, its corners close in and the hairlines travel with the camera to the reticle. The reticle's numbered tag is gone; the caption's folio carries the number.
+- A rack focus: each new detail brings the interior photograph into focus as the camera arrives (blur 7px to none over 640ms), once per selection, always ending on the unfiltered photograph; absent under reduced motion.
+- Phones, the eyepiece: on tall phones (`max-width: 40rem`, aspect ratio at most 1:2) the photograph and caption stay at the top of the screen with CSS sticky while the three controls pass beneath them, and let go with the list (about one screen). Nothing is held or scrolled for the reader; keyboard focus has a scroll margin so it never lands beneath the plate. Short phones (375×667), landscape, tablets and desktop keep the V2.12 flow.
+
+Sound (designed, deferred). The only audio file in the project folder is `Refined Moments.mp3` (469,719 bytes, SHA-256 `EFDDD8D2…2FC16`, unchanged): a Suno free-plan output with no licence document, recorded since Phase 0 as private and excluded. It is not suitable; nothing was downloaded, generated or purchased, and no audio element, control or dependency was added. The control concept is in DESIGN_SYSTEM.md: a text "Sound" toggle after the header navigation, off by default, `aria-pressed`, a quiet atmosphere bed and one recorded snap on an explicit Tasting selection only, never on scroll, the film always muted. It needs licensed recordings approved by the user.
+
+Prototyped and rejected (`artifacts/v213-review/proto/`): (A) a focus plane, a masked backdrop blur away from the detail (`proto/focusplane-off-vs-on.jpg`); it softened the almonds and caramel the visitor came to see and read as a low-quality photograph. (B) a copper peak seal beneath the end slate (`proto/rejected-peak-seal-1440.jpg`); it repeated the Midnight Ritual's horizon two screens earlier, sat off the lockup's axis and competed with KAI, so the V2.12 ending is kept. The intermediate builds `protoA-build` (finder, rack focus and focus plane), `protoB-build` (without the plane and tag), `protoC-build` (sighting added) and `protoD-build` (eyepiece) are kept beside the final build.
+
+Evidence (ignored `artifacts/v213-review/`): before and after Tasting states at 1440×900, `compare/tasting-{rest,near0,0-900,1-900,2-900,2-090}-1440.jpg` (V2.12 above, V2.13 below); phones `compare/tasting-390-v212-vs-v213.jpg` and the 320×700 eyepiece `proto/eyepiece-320-390.jpg`; every frame in `before/inspect/` and `after/inspect/` (0, 90, 200, 360 and 900ms after each press, and Escape) at 1440×900, 1024×768, 390×844 and 320×700, with reduced motion in `reduced/inspect/`; recordings `rec/tasting-{1440x900,390x844}.webm` with `rec/v212-tasting-{1440x900,390x844}.webm`, `rec/ritual-to-reveal-1440x900.webm`, `rec/journey-{1440x900,390x844}.webm` and `rec/reduced-journey-1440x900.webm`, with frame sheets `compare/tasting-rec-*.jpg` and `compare/journey-rec-v213-390.jpg`; journeys `before/j1440-sheet.jpg`, `before/j390-sheet.jpg` and `after/`; the V2.12 closing `before/close-v212.jpg`; full-page captures `compare/v212-full-*.jpg` and `compare/v213-full-*.jpg`. Scripts are in `tools/` (`inspect.mjs`, `proto-seal.mjs` and `vidtail.py` are new).
+
+Page height: unchanged at every size (1440×900 13,146px, 1920×1080 15,882, 1366×768 11,880, 1024×768 10,523, 768×1024 10,639, 390×844 9,454, 320×700 9,620). No horizontal overflow.
+
+Performance (headless Chrome on this laptop, one full wheel scroll): 1440×900 nine image requests and 1,405,202 bytes in both builds; 390×844 nine and 454,972 bytes in both; no new request (the finder is CSS gradients, the focus pull a filter on the existing image). Frame intervals median 6.1 ms and p95 6.3 ms in both builds at both sizes. Built JS 291,394 bytes against 290,879; CSS 71,115 against 68,545; HTML 31,015 in both.
+
+Accessibility: the finder is decorative (`aria-hidden`) and adds no target; controls, announcements, arrow keys and Escape are unchanged; the eyepiece keeps native touch scrolling and adds a focus scroll margin. Reduced motion removes the glide, the corners' close and the rack focus. Without JavaScript the plate is the plain photograph (the finder renders only once enhanced).
+
+Verification (this laptop, Chrome channel): `pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 51/51. Root base: `pnpm build` succeeded, `pnpm verify:static` verified 75 files and 66 asset references, and the full Playwright suite (`--workers=3`) passed 168/168. GitHub Pages base: `pnpm build:pages` succeeded, `pnpm verify:static /kai-chocolate` verified 75 files and 66 asset references, and the full suite with `BASE_PATH=/kai-chocolate` passed 168/168. `pnpm verify:assets` matched all seven originals and the five supplied photographs. `tests/multisensory.spec.ts` adds five tests (sighting and crossing, a single focus pull that ends unfiltered, nothing over the full-screen cut, the phone eyepiece at 320×700, and the flow kept at 375×667, 768×1024 and 1440×900). No existing assertion was changed. During development, one focused run at three workers had two load-timing failures in `tests/immersive.spec.ts` that passed on rerun and in both full suites (the known parallelism flake). Not run: physical phones, Safari, Firefox, screen readers.
+
+Remaining limitations: sound needs licensed recordings; the interior photograph is 1672 pixels, so the inspection still frames rather than magnifies; the eyepiece is absent on short phones such as 375×667, where the third control still sits below the photograph; the five supplied photographs' publication rights are unreviewed; the film's star-mould bar differs from the canonical mould.
+
+Is V2.13 stronger than V2.12? Yes, in the one place that matters most and nowhere else: the product examination now behaves like an optical instrument on desktop and works on tall phones. Everything else is deliberately V2.12.
+
+Commits: optical exploration and tests `0b709900554dc029d6c7a1e5ea47543879cf8a51`; documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4213/` (`pnpm preview --host 127.0.0.1 --port 4213`).
 
 ## KAI V2.12 — Immersive interaction and cinematic finishing
 

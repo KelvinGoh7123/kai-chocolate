@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.13
+
+No media file was added, changed, regenerated or uploaded, and no audio enters the site. The viewfinder is CSS gradients and the rack focus is a short CSS filter on the existing interior photograph; it ends on the unfiltered image. Audio review: the only audio file on this machine inside the project is `Refined Moments.mp3` (SHA-256 unchanged, `EFDDD8D2…2FC16`), a Suno free-plan output with no licence document; it stays private and excluded, so the sound concept is deferred.
+
 ## KAI V2.12
 
 No media file was added, changed, regenerated or uploaded. The published WebP derivatives, fonts and film delivery copies are byte-identical to V2.11 (`pnpm verify:static` and `pnpm verify:assets` pass). The halves' shade, the lens feather and the closing dusk are CSS gradients and masks over the existing photographs; they only take light away.
