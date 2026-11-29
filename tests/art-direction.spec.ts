@@ -75,7 +75,7 @@ test('wide Signature sets its copy beneath the wrapper, between the words of the
   await expect(page.locator('#signature img')).toHaveCount(1);
 });
 
-test('the closing shot runs full width, then the end slate centers line and lockup', async ({
+test('the closing shot runs full width, then the end slate centers lockup and line', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -87,8 +87,9 @@ test('the closing shot runs full width, then the end slate centers line and lock
   const identity = (await page.locator('#reveal .reveal-copy').boundingBox())!;
   const center = (box: { x: number; width: number }) => box.x + box.width / 2;
   expect(mark.y + mark.height).toBeLessThan(image.y);
-  expect(image.y + image.height).toBeLessThan(title.y);
-  expect(title.y + title.height).toBeLessThan(identity.y);
+  // V2.20: the end card reads brand first, then the line that completes it.
+  expect(image.y + image.height).toBeLessThan(identity.y);
+  expect(identity.y + identity.height).toBeLessThan(title.y);
   // The photograph, not a mount, carries the final frame: unframed, at full screen width.
   expect(image.x).toBeCloseTo(0, 0);
   expect(image.width).toBeCloseTo(1440, 0);

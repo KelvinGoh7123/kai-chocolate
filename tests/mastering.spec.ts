@@ -143,10 +143,11 @@ test('the campaign is about a fifth shorter on a desktop screen', async ({ page 
   await expect(page.locator('.campaign')).toHaveAttribute('data-cut', 'on');
   await page.evaluate(() => document.fonts.ready);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  // V2.19 adds one deliberate held moment, the engraver's plate (one screen and its 90vh
-  // runway); the rest of the film keeps the V2.11 length.
-  const plate = await page.locator('.engraving').evaluate((el) => (el as HTMLElement).offsetHeight);
-  expect(plate).toBeLessThanOrEqual(900 * 1.9 + 1);
+  // V2.19 added one deliberate held moment, the engraver's plate; V2.20 folds the end card into
+  // it (one screen and an 80vh runway hold the plate, its transformation and the end card); the
+  // rest of the film keeps the V2.11 length.
+  const plate = await page.locator('.closing').evaluate((el) => (el as HTMLElement).offsetHeight);
+  expect(plate).toBeLessThanOrEqual(900 * 1.8 + 1);
   // V2.10 measured 16,144px at 1440x900.
   expect(height - plate).toBeLessThan(16144 * 0.85);
   expect(height - plate).toBeGreaterThan(16144 * 0.7);

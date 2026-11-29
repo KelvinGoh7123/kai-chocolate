@@ -39,27 +39,44 @@ test('each credit leads with one headline set larger than its credits', async ({
   }
 });
 
+// V2.20: the lockup forms by leaving the bar's emboss, so it is engraved during that flight.
+const closingAt = (page: Page, share: number) =>
+  page.locator('.closing').evaluate((el, f) => {
+    const top = el.getBoundingClientRect().top + scrollY;
+    const start = top - innerHeight * 0.7;
+    const end = top + (el as HTMLElement).offsetHeight - innerHeight;
+    scrollTo(0, start + f * (end - start));
+  }, share);
+
 test('the copper KAI is engraved while it forms and solid foil at rest', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
-  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-  // At rest at the top of the page the lockup waits below the screen.
+  await expect(page.locator('.campaign')).toHaveAttribute('data-plate', 'hold');
+  // Still on the bar: not yet the lockup, not engraved.
   await page.locator('#reveal .edition').scrollIntoViewIfNeeded();
-  await lockupAt(page, 0.97);
-  await expect.poll(async () => (await engraving(page)).on).toBe(true);
+  await expect.poll(async () => (await engraving(page)).on).toBe(false);
+  // Leaving the emboss: cut in lines at the bar's facet angle.
+  await closingAt(page, 0.66);
+  await expect.poll(async () => (await engraving(page)).on, { timeout: 6000 }).toBe(true);
   expect((await engraving(page)).mask).toContain('repeating-linear-gradient(113deg');
   // Landed: the lines are gone and the foil is whole.
-  await lockupAt(page, 0.4);
-  await expect.poll(async () => (await engraving(page)).on).toBe(false);
+  await closingAt(page, 1);
+  await expect.poll(async () => (await engraving(page)).on, { timeout: 6000 }).toBe(false);
   expect((await engraving(page)).mask).toBe('none');
 });
 
-test('phones engrave the lockup once, then leave it solid', async ({ page }) => {
+test('phones engrave the lockup while it lifts from the plate, then leave it solid', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
-  await expect.poll(async () => (await engraving(page)).on).toBe(true);
-  await lockupAt(page, 0.5);
+  await page.locator('.engraving').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight * 0.35);
+  });
+  await expect.poll(async () => (await engraving(page)).on, { timeout: 6000 }).toBe(true);
+  await lockupAt(page, 0.3);
   await expect.poll(async () => (await engraving(page)).on, { timeout: 6000 }).toBe(false);
   expect((await engraving(page)).mask).toBe('none');
 });

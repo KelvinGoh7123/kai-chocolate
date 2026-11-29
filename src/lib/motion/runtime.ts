@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cue } from '../sound/cues';
+import { REST, engraveMould } from '../engraving/mould';
 
 type Pose = {
   x?: number;
@@ -2031,7 +2032,6 @@ export function mountMotion(root: HTMLElement): () => void {
             gsap.set('.reveal-kai', { clearProps: '--ink' });
           });
           if (reveal && wide) {
-            let foiled = 0;
             presented('.reveal-image', '.reveal-image img', '.reveal-kai');
             gsap
               .timeline({
@@ -2084,39 +2084,6 @@ export function mountMotion(root: HTMLElement): () => void {
             cleanups.push(() => {
               gsap.set('.reveal-image', { clearProps: '--dusk' });
             });
-            gsap
-              .timeline({
-                defaults: { ease: 'none' },
-                scrollTrigger: {
-                  id: 'kai-final-lockup',
-                  trigger: '.reveal-copy',
-                  start: 'top bottom',
-                  end: 'center 62%',
-                  scrub: 0.6,
-                  invalidateOnRefresh: true,
-                },
-              })
-              .fromTo(
-                '.reveal-kai',
-                { y: () => Math.round(innerHeight * 0.04), '--foil-x': '100%' },
-                { y: 0, '--foil-x': '55%', duration: 1, ease: 'power2.out' },
-                0,
-              )
-              // The engraving is read on the way in; the foil fills it as the lockup lands.
-              .fromTo(
-                '.reveal-kai',
-                { '--ink': 0.16 },
-                { '--ink': 1, duration: 1, ease: 'power1.in' },
-                0,
-              )
-              .eventCallback('onUpdate', function (this: gsap.core.Timeline) {
-                // V2.15 engraved to foil: the lines exist only while the lockup is forming.
-                const progress = this.progress();
-                engrave(progress < 1);
-                // V2.16: the chord resolves as the foil fills the engraving, going down.
-                if (progress >= 0.8 && foiled < 0.8) cue('resolve');
-                foiled = progress;
-              });
           } else if (reveal) {
             sequence(
               'kai-final-image',
@@ -2149,81 +2116,254 @@ export function mountMotion(root: HTMLElement): () => void {
                   },
                 },
               );
-            // The end card's copper foil catches the light once; the lockup never shifts.
-            for (const node of select('.reveal-kai')) {
-              const sweep = gsap.fromTo(
-                node,
-                { '--foil-x': '96%', '--ink': 0.16 },
-                {
-                  '--foil-x': '55%',
-                  '--ink': 1,
-                  duration: 2.2,
-                  ease: 'power2.inOut',
-                  paused: true,
-                  // V2.15 engraved to foil, once: the lines fill as the foil catches the light.
-                  onStart: () => {
-                    engrave(true);
-                    cue('resolve');
-                  },
-                  onComplete: () => engrave(false),
-                },
-              );
-              ScrollTrigger.create({
-                id: 'kai-foil-sweep',
-                trigger: node,
-                start: 'top 92%',
-                once: true,
-                onEnter: () => sweep.play(0),
-              });
-              // Still below the screen: wait engraved, so the lines never flash on.
-              if (node.getBoundingClientRect().top > innerHeight) engrave(true);
-            }
           }
-          // V2.19 The engraver's plate: the bar drawn in copper line by line. The drawing's
-          // progress is position-locked to the scroll and handed to the plate, which draws
-          // itself; at rest (and without this runtime) it is fully drawn. On wide, tall screens
-          // the plate holds (CSS sticky, no controls) while it is cut; elsewhere it draws as it
-          // passes. The burin sounds as the first fine lines are cut, going down.
+          // V2.20 The closing transformation. The lights are down on the last shot; the bar is
+          // drawn in copper as the canonical mould, face-on as it stood in the photograph
+          // (EngravedPlate.svelte), then its KAI emboss becomes the end card's lockup: the same
+          // word, in the same face and tracking, engraved to foil as it lands, and "Crafted for
+          // the Moment." completes the card. Everything is position-locked to the scroll.
+          //   Wide, tall screens (cinema): one screen holds (CSS sticky, no controls) while the
+          //   plate is cut and the camera pushes into the emboss until it is the lockup; the
+          //   plate falls away into the dark past the screen's edges.
+          //   Elsewhere: the plate is drawn as it passes and the lockup lifts from the emboss
+          //   into the end card beneath it while the plate dims. No hold.
+          // Without this runtime (no scripts, reduced motion, a failed start) the drawn plate
+          // and the end card simply stand. The burin sounds as the fine lines are cut and the
+          // chord resolves as the foil fills the lockup, going down only.
           const engraving = first('.engraving');
-          if (engraving) {
+          const stage = first('.closing-stage');
+          const lockup = first('.reveal-kai');
+          const holdClose = cinema && Boolean(engraving && stage && lockup);
+          if (engraving && stage && lockup) {
             const send = (value: number | null) =>
               engraving.dispatchEvent(new CustomEvent('kai:plate', { detail: value }));
-            if (cinema) root.dataset.plate = 'hold';
+            const words = select('#reveal-title .word');
+            const line = first('.reveal-line');
+            const title = first('#reveal-title');
+            if (holdClose) root.dataset.plate = 'hold';
+            const clear = () => {
+              engraving.style.removeProperty('transform');
+              for (const name of ['--lines', '--handover', 'visibility', 'opacity'])
+                engraving.style.removeProperty(name);
+              lockup.style.removeProperty('transform');
+              lockup.style.removeProperty('transform-origin');
+              lockup.style.removeProperty('opacity');
+              lockup.style.removeProperty('--ink');
+            };
             cleanups.push(() => {
               delete root.dataset.plate;
               send(null);
+              clear();
+              engrave(false);
+              gsap.set([...words, line, title].filter(Boolean), { clearProps: 'all' });
             });
-            const drawing = { progress: 0 };
-            let cut = 0;
-            gsap.to(drawing, {
-              progress: 1,
-              ease: 'none',
-              scrollTrigger: {
-                id: 'kai-plate',
-                trigger: '.engraving',
-                start: cinema ? 'top 30%' : 'top 80%',
-                end: cinema ? 'bottom bottom' : 'bottom 45%',
-                scrub: 0.6,
-                invalidateOnRefresh: true,
-              },
-              onUpdate() {
-                const value = drawing.progress;
-                send(value);
-                if (value >= PLATE_CUT && cut < PLATE_CUT) cue('engrave');
-                cut = value;
-              },
+            // Where the emboss and the lockup are, in the stage's own pixels with every motion
+            // transform removed, so the scroll position never matters. The emboss is read from
+            // the plate's resting (face-on) geometry: there the emboss is square to the screen
+            // and the lockup can cover it exactly.
+            const rest = engraveMould(REST).emboss;
+            const [ma = 1, mb = 0, mc = 0, md = 1, me = 0, mf = 0] = rest.matrix
+              .slice(7, -1)
+              .split(' ')
+              .map(Number);
+            type Geometry = {
+              emboss: [number, number];
+              home: [number, number];
+              from: number;
+              origin: [number, number];
+              lockupBox: [number, number];
+            };
+            let geometry: Geometry | null = null;
+            const measure = (): Geometry | null => {
+              const svg = engraving.querySelector('svg');
+              const text = engraving.querySelector<SVGTextElement>('.emboss');
+              if (!svg || !text) return null;
+              const saved = [engraving.style.transform, lockup.style.transform];
+              engraving.style.transform = '';
+              lockup.style.transform = '';
+              const base = stage.getBoundingClientRect();
+              const box = svg.getBoundingClientRect();
+              const view = svg.viewBox.baseVal;
+              const unit = Math.min(box.width / view.width, box.height / view.height);
+              const left = box.left + (box.width - view.width * unit) / 2 - base.left;
+              const top = box.top + (box.height - view.height * unit) / 2 - base.top;
+              const glyphs = text.getBBox();
+              const bx = glyphs.x + glyphs.width / 2;
+              const by = glyphs.y + glyphs.height / 2;
+              const emboss: [number, number] = [
+                left + (ma * bx + mc * by + me) * unit,
+                top + (mb * bx + md * by + mf) * unit,
+              ];
+              const frame = engraving.getBoundingClientRect();
+              const word = lockup.getBoundingClientRect();
+              const style = getComputedStyle(lockup);
+              const pad = parseFloat(style.paddingInlineStart) || 0;
+              const size = parseFloat(style.fontSize) || 1;
+              // The lockup's advance (its glyphs and their tracking), as the emboss is set.
+              const home: [number, number] = [
+                word.left + pad + (word.width - pad) / 2 - base.left,
+                word.top + word.height / 2 - base.top,
+              ];
+              engraving.style.transform = saved[0]!;
+              lockup.style.transform = saved[1]!;
+              return {
+                emboss,
+                home,
+                from: (rest.size * ma * unit) / size,
+                origin: [frame.left - base.left, frame.top - base.top],
+                lockupBox: [home[0] - (word.left - base.left), home[1] - (word.top - base.top)],
+              };
+            };
+            const span = (value: number, from: number, to: number) =>
+              Math.min(1, Math.max(0, (value - from) / (to - from)));
+            const inOut = gsap.parseEase('power2.inOut');
+            // The lockup's flight from the emboss (0) to its place in the end card (1); with
+            // `push` the plate travels with it, as a camera moving in on the emboss.
+            const fly = (u: number, push: boolean) => {
+              const g = (geometry ??= measure());
+              if (!g) return;
+              const e = inOut(u);
+              const k = g.from ** (1 - e);
+              const cx = g.emboss[0] + (g.home[0] - g.emboss[0]) * e;
+              const cy = g.emboss[1] + (g.home[1] - g.emboss[1]) * e;
+              const visible = span(u, 0, 0.05);
+              engraving.style.setProperty('--handover', String(visible));
+              lockup.style.opacity = String(visible);
+              lockup.style.transformOrigin = `${g.lockupBox[0]}px ${g.lockupBox[1]}px`;
+              lockup.style.transform =
+                u >= 1
+                  ? ''
+                  : `translate(${(cx - g.home[0]).toFixed(2)}px, ${(cy - g.home[1]).toFixed(2)}px) scale(${k.toFixed(4)})`;
+              // Engraved on the bar, foil in the end card.
+              // (Starts half cut, so the word keeps the emboss's weight as it lifts off.)
+              const ink = 0.5 + 0.5 * span(u, 0.45, 1);
+              lockup.style.setProperty('--ink', ink.toFixed(3));
+              engrave(u > 0 && u < 1);
+              if (push) {
+                const s = k / g.from;
+                const tx = cx - g.origin[0] - s * (g.emboss[0] - g.origin[0]);
+                const ty = cy - g.origin[1] - s * (g.emboss[1] - g.origin[1]);
+                engraving.style.transform =
+                  u <= 0
+                    ? ''
+                    : `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+                // The plate falls into the dark as the camera passes it. Its own opacity and
+                // transform, so the push is composited rather than repainted every frame (the
+                // drawing is finished by now); hidden once there is nothing left to see.
+                const lines = 1 - span(u, 0.25, 0.85);
+                engraving.style.opacity = u > 0 ? lines.toFixed(3) : '';
+                engraving.style.visibility = lines > 0 ? '' : 'hidden';
+              } else {
+                engraving.style.setProperty('--lines', (1 - 0.45 * span(u, 0, 0.7)).toFixed(3));
+              }
+            };
+            ScrollTrigger.addEventListener('refreshInit', () => {
+              geometry = null;
             });
-            send(drawing.progress);
+            let drawn = 0;
+            let foiled = 0;
+            const draw = (value: number) => {
+              send(value);
+              if (value >= PLATE_CUT && drawn < PLATE_CUT) cue('engrave');
+              drawn = value;
+            };
+            const land = (u: number) => {
+              if (u >= 0.85 && foiled < 0.85) cue('resolve');
+              foiled = u;
+            };
+            if (holdClose) {
+              // The words of the end card wait in the dark until the lockup has landed.
+              gsap.set(words, { yPercent: 40, opacity: 0, clipPath: 'inset(-10% -5% 100% -5%)' });
+              if (line) gsap.set(line, { opacity: 0, y: 8 });
+              const state = { t: 0 };
+              gsap.to(state, {
+                t: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  id: 'kai-closing',
+                  trigger: '.closing',
+                  // The first lines are cut as the stage rises into the dark the photograph
+                  // left; it holds from the moment it reaches the top.
+                  start: 'top 70%',
+                  end: 'bottom bottom',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+                onUpdate() {
+                  const t = state.t;
+                  draw(span(t, 0, 0.5));
+                  const u = span(t, 0.53, 0.84);
+                  fly(u, true);
+                  land(u);
+                  if (line)
+                    gsap.set(line, {
+                      opacity: span(t, 0.78, 0.88),
+                      y: 8 * (1 - span(t, 0.78, 0.88)),
+                    });
+                  words.forEach((word, i) => {
+                    const w = span(t, 0.82 + i * 0.025, 0.9 + i * 0.025);
+                    gsap.set(word, {
+                      yPercent: 40 * (1 - w),
+                      opacity: w,
+                      clipPath: `inset(-10% -5% ${(100 * (1 - w)).toFixed(1)}% -5%)`,
+                    });
+                  });
+                },
+              });
+              fly(0, true);
+              send(0);
+            } else {
+              const drawing = { t: 0 };
+              gsap.to(drawing, {
+                t: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  id: 'kai-plate',
+                  trigger: '.engraving',
+                  // Cut as it rises into view, finished as it reaches the middle of the screen.
+                  start: 'top 92%',
+                  end: 'center 60%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+                onUpdate() {
+                  draw(drawing.t);
+                },
+              });
+              const flight = { u: 0 };
+              gsap.to(flight, {
+                u: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  id: 'kai-lift',
+                  // Only once the plate is finished does the mark leave it, landing in the end
+                  // card beneath as the card reaches the screen's lower middle.
+                  trigger: '.engraving',
+                  start: 'center 56%',
+                  // (The end card's line, not the lockup: the lockup is moved by this flight.)
+                  endTrigger: '.reveal-copy',
+                  end: 'top 46%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+                onUpdate() {
+                  fly(flight.u, false);
+                  land(flight.u);
+                },
+              });
+              send(0);
+              fly(0, false);
+              sequence('kai-final-title', '#reveal-title', [
+                {
+                  selector: '#reveal-title .word',
+                  from: { clipPath: 'inset(-10% -5% 100% -5%)', y: mobile ? 12 : 26 },
+                  duration: mobile ? 0.9 : 1.1,
+                  ease: 'power3.out',
+                  stagger: mobile ? 0.1 : 0.16,
+                },
+              ]);
+            }
           }
-          sequence('kai-final-title', '#reveal-title', [
-            {
-              selector: '#reveal-title .word',
-              from: { clipPath: 'inset(-10% -5% 100% -5%)', y: mobile ? 12 : 26 },
-              duration: mobile ? 0.9 : 1.1,
-              ease: 'power3.out',
-              stagger: mobile ? 0.1 : 0.16,
-            },
-          ]);
           // V2.14 The Midnight Caramel Edition: the credits rise beneath the last shot, the
           // title first, then each entry under its object, left to right.
           sequence('kai-edition-head', '.edition-head', [
@@ -2288,15 +2428,16 @@ export function mountMotion(root: HTMLElement): () => void {
             );
             for (const { at, ...pose } of shots) camera.to(plate, pose, at);
           }
-          sequence('kai-final-identity', '.reveal-line', [
-            {
-              selector: '.reveal-line',
-              from: { y: mobile ? 4 : 8, opacity: 0.7 },
-              duration: 0.9,
-              at: 0.35,
-              ease: 'power2.out',
-            },
-          ]);
+          if (!holdClose)
+            sequence('kai-final-identity', '.reveal-line', [
+              {
+                selector: '.reveal-line',
+                from: { y: mobile ? 4 : 8, opacity: 0.7 },
+                duration: 0.9,
+                at: 0.35,
+                ease: 'power2.out',
+              },
+            ]);
           return () => {
             for (const cleanup of cleanups.splice(0)) cleanup();
             restore();

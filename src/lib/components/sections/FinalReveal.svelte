@@ -264,17 +264,27 @@
       {/each}
     </div>
   </div>
-  <!-- V2.19: the lights are down; the bar is drawn in copper before the closing line. -->
-  <EngravedPlate />
-  <div class="reveal-slate frame">
-    <h2 id="reveal-title">
-      <span class="word">Crafted</span> <span class="word">for</span>
-      <span class="word">the</span> <span class="word">Moment.</span>
-    </h2>
-    <p class="reveal-copy">
-      <span class="reveal-kai">KAI</span>
-      <span class="reveal-line">Chocolate &#8212; Midnight Caramel</span>
-    </p>
+  <!-- V2.20 the closing transformation: the lights are down; the bar is drawn in copper, face-on
+       as it stood in the photograph, and the camera pushes into its KAI emboss until it is the
+       end card's lockup. One stage: on wide, tall screens with motion it holds (CSS sticky, no
+       controls) while this happens; elsewhere the plate is drawn as it passes and the lockup
+       lifts from it into the end card. Without scripts both simply stand, drawn. -->
+  <div class="closing">
+    <div class="closing-stage">
+      <EngravedPlate />
+      <div class="reveal-slate frame">
+        <!-- The end card: the brand first, the mark the bar carries, then the line that
+             completes it. -->
+        <p class="reveal-copy">
+          <span class="reveal-kai">KAI</span>
+          <span class="reveal-line">Chocolate &#8212; Midnight Caramel</span>
+        </p>
+        <h2 id="reveal-title">
+          <span class="word">Crafted</span> <span class="word">for</span>
+          <span class="word">the</span> <span class="word">Moment.</span>
+        </h2>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -665,16 +675,51 @@
     }
   }
 
+  .closing {
+    position: relative;
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
   .reveal-slate {
     display: grid;
     justify-items: center;
-    margin-top: clamp(3.5rem, 7vw, 6.5rem);
+    margin-top: clamp(2.5rem, 6vw, 5rem);
     text-align: center;
   }
+  /* The hold, set by the motion runtime on wide, tall screens with motion: one screen holds
+     (CSS sticky) through a runway in which the plate is cut and the camera pushes into its
+     emboss, which lands as the lockup. The plate and the end card share the screen's one cell.
+     Nothing in it is a control, and every moment of the runway changes the picture. */
+  :global(.campaign[data-plate='hold']) .closing {
+    --plate-runway: 80vh;
+    height: calc(100vh + var(--plate-runway));
+    margin-top: clamp(1.5rem, 3vw, 3rem);
+  }
+  :global(.campaign[data-plate='hold']) .closing-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template: 'stage' 100vh / minmax(0, 1fr);
+    align-items: center;
+    /* The push carries the plate far past the screen's edges. */
+    overflow: clip;
+  }
+  :global(.campaign[data-plate='hold']) .closing-stage > :global(*) {
+    grid-area: stage;
+  }
+  :global(.campaign[data-plate='hold']) .reveal-slate {
+    margin-top: 0;
+  }
+  /* The camera's push is a transform of the finished drawing: one composited layer. */
+  :global(.campaign[data-plate='hold']) .closing-stage > :global(.engraving) {
+    will-change: transform, opacity;
+  }
+  /* V2.20: the line completes the card beneath the lockup, as a signature, so the copper KAI
+     carries the card and the line no longer competes with it. */
   h2 {
-    max-width: 14ch;
-    font-size: clamp(2.85rem, 1.25rem + 5.2vw, 8rem);
-    line-height: 0.95;
+    max-width: 22ch;
+    margin-top: clamp(2rem, 4.5vw, 3.75rem);
+    font-size: clamp(2.35rem, 1.1rem + 3.4vw, 4.75rem);
+    line-height: 1;
     text-wrap: balance;
   }
   /* Words are atoms so the closing line can rise word by word; wrapping is unchanged. */
@@ -686,7 +731,6 @@
     justify-items: center;
     gap: 0.6rem;
     max-width: 100%;
-    margin-top: clamp(2.5rem, 5vw, 4.5rem);
     min-width: 0;
   }
   /* The end card borrows the wrapper's lockup: copper-foil KAI in a light, tracked sans. The

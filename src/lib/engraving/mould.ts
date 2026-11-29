@@ -9,6 +9,9 @@
  * table, seen from above at an angle), so the drawing reads as an object rather than a
  * diagram. The camera may turn a few degrees while the plate is drawn; every pose shares one
  * frame (`PLATE`), so the drawing never jumps inside its box.
+ *
+ * V2.20: the plate rests face-on and upright (`REST`), as the bar stands in the photograph, so
+ * its KAI emboss is square to the screen and the closing camera can hand it to the KAI lockup.
  */
 
 type P3 = readonly [number, number, number];
@@ -54,13 +57,39 @@ const LINED: readonly (readonly [Corner, Corner])[] = [
 const W = 2 * PANEL + GROOVE + 2 * RIM;
 const H = 4 * PANEL + 3 * GROOVE + 2 * RIM;
 
-// The camera's travel while the plate is drawn: from a steeper, turned view to the resting one.
-export const FROM: Pose = { turn: 27, elevation: 60 };
-export const REST: Pose = { turn: 38, elevation: 52 };
+// The camera's travel while the plate is drawn (V2.20): from a raking view that shows the
+// pyramids' relief, a few degrees off square, to the bar face-on and upright, as it stands in
+// the closing photograph. Face-on, the KAI emboss reads square to the screen, so the closing
+// lockup can take it over exactly.
+export const FROM: Pose = { turn: -11, elevation: 58 };
+export const REST: Pose = { turn: 0, elevation: 90 };
 
-// One frame for every pose between FROM and REST (the bar's centre at the frame's centre).
-const HALF_W = 262;
-const HALF_H = 232;
+// One frame for every pose between FROM and REST, centred on the bar, so the drawing never
+// jumps inside its box: the largest extent of the slab over the whole travel.
+const extent = (() => {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i <= 24; i++) {
+    const { turn, elevation } = pose(i / 24);
+    const tr = (turn * Math.PI) / 180;
+    const el = (elevation * Math.PI) / 180;
+    const mid = (THICK + RISE / 2) * Math.cos(el);
+    for (const [u, v] of [
+      [-W / 2, -H / 2],
+      [W / 2, -H / 2],
+      [W / 2, H / 2],
+      [-W / 2, H / 2],
+    ] as const) {
+      const px = u * Math.cos(tr) - v * Math.sin(tr);
+      const py = (u * Math.sin(tr) + v * Math.cos(tr)) * Math.sin(el);
+      x = Math.max(x, Math.abs(px));
+      for (const z of [0, THICK + RISE]) y = Math.max(y, Math.abs(py - z * Math.cos(el) + mid));
+    }
+  }
+  return { x: Math.ceil(x + 6), y: Math.ceil(y + 6) };
+})();
+const HALF_W = extent.x;
+const HALF_H = extent.y;
 export const PLATE = { width: HALF_W * 2, height: HALF_H * 2 } as const;
 
 export function pose(t: number): Pose {
