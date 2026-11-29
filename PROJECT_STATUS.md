@@ -1,6 +1,21 @@
 # Project status
 
-Updated: 2026-11-29 (Asia/Kuala_Lumpur).
+Updated: 2026-11-30 (Asia/Kuala_Lumpur).
+
+## KAI V2.20 — Final film spec
+
+Branch `feat/kai-v2-20-final-film-spec` starts from V2.19 at `2752ea6`; the tree was clean. This phase is a specification only: no site code, media, film, photograph or sound changed, nothing was generated, uploaded, bought or encoded.
+
+The final film spec is a new first tab, "Final film spec", on the V2.19 film continuity document (https://claude.ai/artifact/1aLHXEHWHiGX7SiGCtbQVP); the V2.19 storyboard and audit stay as its second tab.
+
+- Frame-accurate re-read of `kai-midnight-desktop.mp4` (frames read to private scratch, nothing written beside the media): the wrapper morphs into the star-mould bar at frames 97 to 99; the star-mould halves sink in the liquid at frames 336 to 357; frames 358 to 371 are liquid only; from frame 372 (15.5 s) the rising bar is already the canonical mould. This corrects the V2.19 audit, which placed the sinking piece at 16 s.
+- Final cut: same 485 frames at 24 fps (20.208 s). Replace frames 0 to 357 with four new shots from the canonical masters (Presence 0–95, Reveal 96–191, Break 192–339, Flood 340–357, which lands on source frame 358); keep source frames 358 to 484 unchanged.
+- Site constraints carried into the spec: 1248 × 704 frame (generate ≥ 1920 × 1080, scale to 1252 × 704, crop 2 px a side); no product detail in the hero's type zones (top-left 32% × 30%, below 88%); frame 0 becomes the poster; the kept tail still carries the Dreamina mark, so the masking overlay stays.
+- Replacement procedure: new lossless master under a new name with its own hash, new delivery file names, the existing encode settings, then the media allowlist, inventory and full verification.
+- Sound: the film stays silent; the site score (direction D default, C one line away) is independent of the cut; sync points for any future commissioned film score are listed by frame.
+- Open owner decisions: whether and with which generator to make the cut (recommended: Dreamina image-to-video, which made the kept tail), a paid tier for unmarked output, a licence record, and C or D.
+
+Preview of the unchanged V2.19 build served on port 4220.
 
 ## KAI V2.19 — The engraver's plate
 
