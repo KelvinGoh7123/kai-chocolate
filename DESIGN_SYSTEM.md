@@ -2,6 +2,11 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.21 — Film control and the definitive film
+
+- Film control at 700 px and narrower: outside the picture, `bottom: 100%` of the frame at `right: var(--gutter)`, so it sits at the end of the "Midnight" line above the frame's top-right corner. A 44 × 44 px ring, 1 px `rgb(198 124 72 / 0.55)`; the mark is drawn, not typed (a typed Ⅱ beside the title reads as a numeral): a copper triangle 0.8 × 0.95rem, or two bars (0.7rem wide, each 32%) while playing. The words stay as the accessible name, visually hidden. Wider screens keep the labelled control on its dark plate in the frame's top-right corner.
+- The definitive film (specification only): six shots, 485 frames at 24 fps, each anchored on an approved photograph; nothing morphs from one object into another; every change of object is a cut; grade to KAI-IMG-01 (espresso blacks, copper highlights, warm key from upper left, no blue, no flare). The poster becomes the canonical wrapper and the final still the master photograph. Full sheets in the film continuity doc, tab "V2.21 definitive film".
+
 ## KAI V2.20 — The closing stage
 
 - One stage (`.closing`) holds the plate and the end card. The plate rests face-on and upright (`REST`: turn 0, seen from 90 degrees) and is drawn from an 11-degree turn seen from 58 degrees; its frame is sized from every pose it passes. It has no caption. Plate width at most 26rem, height at most min(78svh, 46rem), 58svh below 64rem.

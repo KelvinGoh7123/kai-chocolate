@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.21
+
+No media file was added, changed, regenerated or uploaded, and the film is unchanged. Contact sheets of the film and the references for the continuity audit (`artifacts/v221-review/frames/`) are ignored local evidence read from the existing delivery copy and WebP derivatives. The definitive film is specified, not made: it would be a new original with its own name, size, SHA-256 and licence record, entered here before use. KAI-IMG-02 (cocoa-pod wrapper) and KAI-IMG-04 (star-mould break) are not references for it. `pnpm verify:assets` passes.
+
 ## KAI V2.20
 
 No media file was added, changed, regenerated or uploaded, and the film is unchanged. The closing plate is still SVG drawn from code. Sound is unchanged (procedural, no audio file); `Refined Moments.mp3` stays private and unused. The minimum recorded-asset plan (recording specification, tab "V2.20 minimum asset plan") lists recordings that do not exist yet; each must be entered here with source, licence and SHA-256 before use. `pnpm verify:assets` passes.

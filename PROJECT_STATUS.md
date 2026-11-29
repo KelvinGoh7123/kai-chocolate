@@ -2,6 +2,40 @@
 
 Updated: 2026-11-30 (Asia/Kuala_Lumpur).
 
+## KAI V2.21 — Cinematic film continuity
+
+Branch `feat/kai-v2-21-cinematic-film-continuity` starts from V2.20 at `53d8209` (implementation `3c77642`); the tree was clean. The owner asked for a frame-by-frame film audit, options A (replace only inconsistent shots) and B (a completely new film) with a recommendation, a production-ready 20-second storyboard, and only website changes that demonstrably improve V2.20. No film, photograph, media byte, font, colour, sound voice or dependency changed. Nothing was generated, uploaded, bought, pushed, merged or deployed.
+
+### Assessment of V2.20
+
+- Every chapter now stands on canonical photography, and the close resolves into the KAI identity. The film is the one place the radial star mould and the cocoa-pod wrapper remain, and it is the first thing every visitor sees: its poster, which is also the only picture under reduced motion and without scripts, is the wrong wrapper.
+- On phones the film control (a 118 × 46 px opaque plate) sat inside the 390 × 220 px frame and covered the wrapper's corner on the poster and part of the product later (about 5,400 px², 7 to 9% of the frame).
+- No other chapter has a weakness a change would clearly fix (tour at 1440 × 900 in `artifacts/v221-review/tour/`).
+
+### Film audit and direction
+
+The full audit, the A against B comparison, the timeline, six shot sheets with copy-ready prompts and negatives, frame and phone rules, hero integration, the sound synchronisation plan, rejected alternatives and the owner's list are the new first tab, "V2.21 definitive film", of the film continuity doc (https://claude.ai/artifact/1aLHXEHWHiGX7SiGCtbQVP); the V2.20 "Final film spec" tab is marked superseded.
+
+- New finding: the frames option A would keep (source 358 to 484) also fail the product checklist. Until about frame 445 (18.5 s) the wrapper and bar are formed out of liquid: rounded melting corners, print written in letter by letter (frame 404 shows no KAI, 412 half a KAI), domed top panels. To the last frame the small print is garbled and the Dreamina mark is burned in.
+- Recommendation: B. Six shots, 485 frames at 24 fps (the current length): Anticipation (REF-B as frame 0, so the poster becomes the canonical wrapper), Sculpture (REF-A first and last), The art of detail (KAI-IMG-07), The perfect break (generated backwards from KAI-IMG-06 so it ends on it), From form to flow (ends on KAI-IMG-05), The moment (generated backwards from KAI-IMG-01 so the final still is the master photograph). Nothing morphs; every change of object is a cut.
+- No video generator is available on this machine, so the deliverable is the production package, not a film.
+
+### Website change
+
+On screens 700 px and narrower the film control stands outside the picture, at the end of the "Midnight" line above the frame's top-right corner: a 44 px copper ring with a drawn mark (two bars while playing, a triangle otherwise), its words kept as the accessible name. A typed Ⅱ was tried first and rejected: beside the title it read as "Midnight II". Measured overlap with the frame and with the title word is 0 at 320, 360, 390, 430, 600 and 700 px (V2.20: 5,428 to 5,546 px² of frame). Wider screens are unchanged. Evidence: `artifacts/v221-review/compare-control.png`, `states/`, `control-before/`, `control-after/`. Test: `tests/cinematic.spec.ts`, "film control leaves the picture clear" at 320, 390, 700 and 1024 px (fails on V2.20 at 320, 390 and 700).
+
+### Sound
+
+Unchanged: off by default, D plays, C is one line away, no audio file is requested, the Suno track is never used, and no new synthetic version was made. The film stays silent; the shot sheets carry a frame-accurate synchronisation map for a future soundtrack built from the minimum recorded set.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53; `pnpm verify:assets` matched all seven originals and the five supplied photographs. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full Chrome suite (`--workers=3`) 206 tests: 203 passed in the full run, and the three that failed under load (smoke at 1920 px timed out, a sound-cue timing check, the Ritual drift check) passed when rerun, the drift check alone; none touches the changed control. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 206/206. Page length is unchanged (14,509 px at 1440 × 900, 10,445 px at 390 × 844). Accessibility: the phone control keeps a 44 × 44 px target, its spoken name and a visible focus ring (`states/390-focus.png`); its copper mark is full-strength copper on espresso. Not run: Safari, Firefox, physical phones, screen readers.
+
+### Outstanding
+
+Approve option B; choose a generator with first- and last-frame image-to-video, unmarked 1080p output and a commercial licence, and approve each reference upload; pick takes against the acceptance lines; keep the licence record; approve the integration phase; record the minimum sound set and approve a phase that may request audio files; choose C or D.
+
 ## KAI V2.20 — Signature brand transformation
 
 Branch `feat/kai-v2-20-signature-brand-transformation` continues from the V2.20 film spec commit `974fdfc` (V2.19 baseline: `db2f9b0` implementation, `2752ea6` docs); the tree was clean. The owner asked for the engraver's plate to become part of the close rather than a separate demonstration, for the close to resolve into the KAI identity, for the pacing V2.19 added to be won back, and for the final film spec and a minimum recorded-sound plan. No film, photograph, media byte, font, colour or dependency changed. Nothing was generated, uploaded, bought, pushed, merged or deployed.

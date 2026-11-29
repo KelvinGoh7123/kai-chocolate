@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.21 — Cinematic film continuity
+
+On `feat/kai-v2-21-cinematic-film-continuity` from V2.20 `53d8209`: audit the 20-second film frame by frame against the eight approved references; compare a partial replacement (A) with a completely new film (B) and recommend one; a production-ready 20-second storyboard with references, compositions, camera, light, depth of field, transitions, prompts, negatives and acceptance per shot; review the hero, sound and every chapter; implement only website changes that demonstrably improve V2.20; local commits only. Status: done (see PROJECT_STATUS.md). Recommended: B. Implemented: the phone film control leaves the picture. Waiting on the owner: approval of B, a generator and each reference upload, recordings, and the C or D choice.
+
 ## KAI V2.20 — Signature brand transformation
 
 On `feat/kai-v2-20-signature-brand-transformation` from the V2.20 film spec `974fdfc` (V2.19 baseline `db2f9b0`, `2752ea6`): assess V2.19; make the engraver's plate part of the close so it resolves into the KAI identity and "Crafted for the Moment."; win back V2.19's added length; refine other chapters only where clearly stronger; the final film production spec; a sound assessment and minimum recorded-asset plan; a dedicated phone close without a long hold; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: one closing stage in which the camera pushes into the plate's KAI emboss until it is the lockup (desktop) or the lockup lifts out of it (phones). Other chapters unchanged. Film replacement, recorded sound and the C or D choice wait on the owner.
