@@ -1,5 +1,7 @@
 /*
- * KAI V2.16 — The Sound of Midnight: the live engine.
+ * KAI V2.16 — The Sound of Midnight: the live engine. V2.17: it plays whichever design
+ * config.ts names (V2.17's cinematic score by default, or V2.16's exactly as it shipped)
+ * through score.ts, under the same rules.
  *
  * Created only when the visitor turns sound on, inside that click or tap (so every browser,
  * Safari included, lets it start), so a visitor who never does creates and plays nothing. One
@@ -7,29 +9,23 @@
  * own cool-downs.
  *
  * Restraint rules, enforced here rather than at each call site:
- *   - scroll cues (snap, liquid, resolve) play only on the way down into a moment, at most once
+ *   - scroll cues (philosophy, geometry, snap, liquid, resolve) play only on the way down into a moment, at most once
  *     per cool-down, never within 1.4 s of another scroll cue, and never while the page is being
  *     flung (a jump or a very fast scroll passes moments without sounding them);
  *   - a new Tasting note releases the previous one, so taps never stack;
  *   - hidden tab: the master fades and the context suspends; turning off does the same.
  */
 import type { CueDetail } from './cues';
-import {
-  TASTE_NOTES,
-  crumbs,
-  mallet,
-  master,
-  pour,
-  resolve,
-  room,
-  snap,
-  snapBuffer,
-  welcome,
-  type Master,
-  type Room,
-} from './voices';
+import type { SoundDesign } from './config';
+import { score as compose } from './score';
 
-const COOLDOWN: Record<string, number> = { snap: 4, liquid: 9, resolve: 12 };
+const COOLDOWN: Record<string, number> = {
+  philosophy: 20,
+  geometry: 12,
+  snap: 4,
+  liquid: 9,
+  resolve: 12,
+};
 const SCROLL_GAP = 1.4;
 // Faster than this (px/s) the reader is travelling, not reading: moments pass in silence.
 const FLING = 5200;
@@ -43,14 +39,12 @@ export type Engine = {
   close(): void;
 };
 
-export function createEngine(): Engine {
+export function createEngine(design: Exclude<SoundDesign, 'off'>): Engine {
   const Context =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   const ctx = new Context({ latencyHint: 'playback' });
-  const bus: Master = master(ctx, ctx.destination);
-  const snapSound = snapBuffer(ctx);
-  let ambience: Room | undefined;
+  const bus = compose(ctx, design);
   let enabled = false;
   let hidden = false;
   const last: Record<string, number> = {};
@@ -72,7 +66,10 @@ export function createEngine(): Engine {
     lastY = scrollY;
     lastT = now;
   };
-  const travelling = () => speed > FLING && performance.now() - lastT < 300;
+  // V2.17: after a jump the scrubbed timelines keep easing for up to a second and can cross a
+  // moment late, so a jump keeps the moments it passed silent for 1.5 s, not 0.3 s.
+  const travelling = () =>
+    speed > FLING && performance.now() - lastT < (speed === Infinity ? 1500 : 300);
   addEventListener('scroll', track, { passive: true });
 
   const fade = (to: number, over: number) => {
@@ -101,14 +98,9 @@ export function createEngine(): Engine {
     async on() {
       await ctx.resume();
       const now = ctx.currentTime;
-      if (!ambience) {
-        ambience = room(bus, now);
-        ambience.warm(0, now, 0.1);
-      }
-      ambience.level(1, now + 0.2, 4.5);
       enabled = true;
       fade(1, 0.6);
-      welcome(bus, now + 0.15);
+      bus.begin(now);
     },
     async off() {
       enabled = false;
@@ -124,14 +116,8 @@ export function createEngine(): Engine {
       if (detail.name === 'taste') {
         taste?.release(now);
         taste = undefined;
-        const note = TASTE_NOTES[detail.index ?? 0] ?? TASTE_NOTES[0];
-        if (detail.open === false) {
-          // Back to the whole break: the same note, an octave down, barely there.
-          taste = mallet(bus, at, note / 2, { level: 0.035, decay: 1.6, bright: 0.7 });
-          return;
-        }
-        taste = mallet(bus, at, note, { level: 0.085 });
-        if (detail.index === 2) crumbs(bus, at + 0.09);
+        // Back to the whole break (open false): a quieter answer in the room's key.
+        taste = bus.taste(at, detail.index ?? 0, detail.open !== false);
         return;
       }
       // Scroll cues.
@@ -140,16 +126,18 @@ export function createEngine(): Engine {
       if (now - lastScroll < SCROLL_GAP) return;
       last[detail.name] = now;
       lastScroll = now;
-      if (detail.name === 'snap') snap(bus, at, snapSound);
+      if (detail.name === 'snap') bus.snap(at);
+      else if (detail.name === 'philosophy') bus.philosophy?.(at);
+      else if (detail.name === 'geometry') bus.geometry?.(at);
       else if (detail.name === 'liquid') {
-        pour(bus, at);
-        ambience?.warm(1, at, 3);
-        ambience?.warm(0, at + 6.5, 4);
+        bus.liquid(at);
+        bus.warm(1, at, 3);
+        bus.warm(0, at + 6.5, 4);
       } else if (detail.name === 'resolve') {
-        // The fifth gives way to the chord, and comes back softly afterwards.
-        ambience?.level(0.3, at, 1.5);
-        resolve(bus, at);
-        ambience?.level(1, at + 8, 5);
+        // The bed gives way to the resolution, and comes back softly afterwards.
+        bus.bed(0.3, at, 1.5);
+        bus.resolve(at);
+        bus.bed(1, at + 8, 5);
       }
     },
     level() {

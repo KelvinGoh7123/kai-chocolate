@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { CUE_EVENT, cue, type CueDetail } from '../sound/cues';
+  import { SOUND_DESIGN } from '../sound/config';
   import { createEngine, type Engine } from '../sound/engine';
 
   // KAI V2.16 The Sound of Midnight. Sound is off until the visitor turns it on here; nothing
@@ -38,7 +39,7 @@
         await engine?.off();
       } else {
         // Created inside the click, so every browser lets it start.
-        engine ??= createEngine();
+        engine ??= createEngine(SOUND_DESIGN === 'off' ? 'v217-c' : SOUND_DESIGN);
         playing = true;
         await engine.on();
         meter();
@@ -63,9 +64,11 @@
   }
 
   onMount(() => {
+    // V2.17: SOUND_DESIGN 'off' removes sound from the site entirely.
     supported =
-      'AudioContext' in window ||
-      'webkitAudioContext' in (window as unknown as Record<string, unknown>);
+      SOUND_DESIGN !== 'off' &&
+      ('AudioContext' in window ||
+        'webkitAudioContext' in (window as unknown as Record<string, unknown>));
     if (!supported) return;
     const header = document.getElementById('page-top');
     const hero = document.getElementById('hero');
@@ -84,7 +87,10 @@
         for (const entry of entries) {
           if (!entry.isIntersecting || entry.boundingClientRect.top <= 0) continue;
           const node = entry.target as HTMLElement;
-          if (node.matches('.liquid-image')) cue('liquid');
+          // V2.17: the manifesto and the geometry survey, as their titles arrive.
+          if (node.matches('#philosophy-title')) cue('philosophy');
+          else if (node.matches('#geometry-title')) cue('geometry');
+          else if (node.matches('.liquid-image')) cue('liquid');
           // In the held sequence the runtime sounds the snap exactly as the macro breaks.
           else if (node.matches('.break-image') && campaign?.dataset.cut !== 'on') cue('snap');
           // With motion, the runtime sounds the resolution as the foil fills.
@@ -94,7 +100,13 @@
       },
       { threshold: 0.5 },
     );
-    for (const selector of ['.liquid-image', '#break .break-image', '.reveal-kai'])
+    for (const selector of [
+      '#philosophy-title',
+      '#geometry-title',
+      '.liquid-image',
+      '#break .break-image',
+      '.reveal-kai',
+    ])
       for (const node of document.querySelectorAll(selector)) watch.observe(node);
 
     // Where the control is: in the header, or docked once the header and the film are gone.

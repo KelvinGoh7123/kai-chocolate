@@ -139,8 +139,10 @@ test('tasting notes answer a choice, and a new choice replaces the last', async 
   await page.waitForTimeout(300);
   const before = (await audio(page)).oscillators;
   await triggers.nth(1).click();
-  // One felted note: three partials.
-  expect((await audio(page)).oscillators).toBe(before + 3);
+  // V2.17: one swell (an ensemble of detuned voices) answers the choice.
+  const after = (await audio(page)).oscillators;
+  expect(after).toBeGreaterThan(before);
+  expect(after - before).toBeLessThanOrEqual(20);
 });
 
 test('the control docks after the film; on phones only while sound is on', async ({ page }) => {
@@ -198,4 +200,39 @@ test('without scripts there is no sound control and the header keeps its layout'
   await expect(page.locator('.sound')).toHaveCount(0);
   await expect(page.locator('.sound-slot')).toHaveCount(1);
   await context.close();
+});
+
+// KAI V2.17: two more story moments are scored, under the same rules as the others.
+test('the manifesto and the geometry survey are scored only once sound is on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __oscillators: number };
+    w.__oscillators = 0;
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      createOscillator() {
+        w.__oscillators++;
+        return super.createOscillator();
+      }
+    } as typeof AudioContext;
+  });
+  const count = () =>
+    page.evaluate(() => (window as unknown as { __oscillators: number }).__oscillators);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  const fire = (name: string) =>
+    page.evaluate((n) => dispatchEvent(new CustomEvent('kai:cue', { detail: { name: n } })), name);
+  await fire('philosophy');
+  expect(await count()).toBe(0);
+  await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  await page.waitForTimeout(400);
+  const before = await count();
+  await fire('philosophy');
+  const after = await count();
+  expect(after).toBeGreaterThan(before);
+  // Within the scroll gap a second moment stays silent.
+  await fire('geometry');
+  expect(await count()).toBe(after);
+  await page.waitForTimeout(2400);
+  await fire('geometry');
+  expect(await count()).toBeGreaterThan(after);
 });
