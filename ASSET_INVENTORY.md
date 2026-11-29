@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.15
+
+No media file was added, changed, regenerated or uploaded, and no audio enters the site. The engraving is a CSS mask (repeating linear gradient) on the existing text lockup; the edition uses only the V2.14 approved facts. `pnpm verify:static` (both bases) and `pnpm verify:assets` pass.
+
 ## KAI V2.14
 
 No media file was added, changed, regenerated or uploaded, and no audio enters the site. The Midnight Caramel Edition is text beneath the existing master photograph (KAI-IMG-01's WebP derivatives); the sighting is a CSS mask and a 1px gradient that only take light away; the phone camera slides `object-position` within the existing crop and pushes in at most 1.14x the frame. The Liquid photograph's cocoa foot is a CSS gradient. The only product facts shown are those printed on the approved wrapper (KAI Chocolate, Midnight Caramel, dark chocolate with caramel and roasted almonds, 70 g) or visible on the bar (eight panels, one KAI emboss); "Depth, softness, texture" is marked as imagined. `pnpm verify:static` (both bases) and `pnpm verify:assets` pass.

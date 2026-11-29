@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.15 — The art of indulgence
+
+On `feat/kai-v2-15-art-of-indulgence` from V2.14 `0e9b861`: review V2.14 as a first-time visitor; find the highest-impact creative opportunities; prototype, compare with V2.14 and keep only what improves it; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: the edition's headline hierarchy, the engraved-to-foil KAI signature and the seamless Liquid → Ritual boundary. Rejected: vertical and coarse engraving; not built: slate over the last shot, shader effects, more phone holds. Recommendation: stop creative iteration here; next steps are Phase 4 (physical devices, Safari, Firefox, screen readers), the publication-rights review, and licensed sound if wanted.
+
 ## KAI V2.14 — Flagship luxury experience
 
 On `feat/kai-v2-14-flagship-luxury-experience` from V2.13 `99e8648`: assess V2.13 at every size as a creative director; present the established product information as a luxury editorial composition inside an existing chapter; study the chapter boundaries after the break; treat the phone as its own experience; reconsider the ending as one composition; prototype, compare with V2.13 and keep only what visibly improves it; full regression at both bases; local commits only. Status: implemented and verified (see PROJECT_STATUS.md). Accepted: the Midnight Caramel Edition as the closing shot's credits (pointer sighting on wide screens, a held shot with a camera that finds each object on tall phones), the later closing dusk, the wave dissolving into the Ritual's cocoa and a shorter Ritual tail. Rejected: a facet aperture into Liquid. Next step, not started: Phase 4 physical-device, Safari, Firefox and screen-reader verification, and the publication-rights review.

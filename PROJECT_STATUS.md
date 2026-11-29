@@ -2,6 +2,38 @@
 
 Updated: 2026-11-29 (Asia/Kuala_Lumpur).
 
+## KAI V2.15 — The art of indulgence
+
+Branch `feat/kai-v2-15-art-of-indulgence` starts from V2.14 at `0e9b861`; the branch, its three commits and a clean tree were verified first. V2.14 is untouched as the baseline; its build is `artifacts/v215-review/v214-build/`.
+
+Assessment of V2.14 (wheel-scrolled journeys at 1440×900 and 390×844 and exact closing frames, `artifacts/v215-review/before/`). The experience is mature: the title-card film, signature, kinetic philosophy, the Geometry → macro → break camera, the Tasting viewfinder, Contrast and Liquid form one directed piece, and none of them was judged improvable by another effect without repeating a vocabulary already used. The remaining weaknesses were all in the last two minutes. (1) The edition read as a nine-row ledger: every value was set at the same size, so nothing led, and "Midnight Caramel" was set large in the title and again as a value. (2) The note said "as printed on the wrapper" although half the facts are read off the bar. (3) The closing KAI lockup simply rose into place; the ending used none of the product's own material language. (4) A visible horizontal line remained where the Liquid wave's cocoa met the Midnight Ritual, because the Ritual's room shade started at full strength on its top edge. Phones shared (1) and (3).
+
+What changed (one implementation commit):
+
+- Edition hierarchy: a small kicker names "The Midnight Caramel Edition"; each entry leads with one headline value in the display serif (Midnight Caramel, Eight sculptural panels, Golden caramel), followed by its two quieter credits. Phones: headline line plus one credit line. The note now reads "Read from the wrapper and the bar of a fictional design. *Imagined, not a tasting claim." Same nine approved facts; only the wrapper's order changed (edition first). The pieces' column ends at 94 instead of 98 so the larger headline clears the chapter index at 1024.
+- Engraved to foil: the copper KAI is cut in fine parallel lines at 113° (the bar's facet engraving) and fills to solid foil as it lands, scrubbed on wide screens and played once on phones and tablets. The mask exists only while forming; at rest, without scripts and under reduced motion the lockup is V2.14's plain foil.
+- The Ritual's room shade starts below its top edge, so the seam is gone.
+
+Prototyped and rejected (`artifacts/v215-review/proto/`, `proto/engrave-angles.jpg`: accepted, vertical, coarse): vertical engraving (parallel to the stems, so the I and the K's stem vanish) and a 0.11em period (reads as a broken, striped logo). Considered and not built: overlapping the end slate onto the darkened last shot (it would cover the credits V2.14 placed there), a WebGL or canvas shader pass on the photographs (V2.8 and V2.12 already showed synthetic depth and pointer effects read as less real than the photography), and new phone-only interactions (the V2.13 eyepiece and V2.14 held shot already use the phone's vertical space; more sticky regions would start to hold the page).
+
+Evidence (ignored `artifacts/v215-review/`): `before/` (V2.14 journeys `j1440/`, `j390/`, sheets, closing sequence `seq/`, `sizes/`, `hover/`), `after/` (`seq/`, `phone/`, `engrave/`, `sizes/` at all seven sizes, `hover/`), `compare/` (`edition-1440-before-after.jpg`, `edition-wide-after.jpg`, full-page captures of both builds at 1440×900 and 390×844), recordings `rec/closing-{1440x900,390x844}.webm` against `rec/v214-closing-*.webm` and `rec/reduced-closing-1440x900.webm`, measurements `sizes/` and `perf/`. Scripts in `tools/` (`engrave.mjs` is new; `evidence.sh` reruns everything).
+
+Page height, V2.14 → V2.15: 320×700 10,138 → 10,157; 390×844 9,947 → 9,974; 768×1024 11,105 → 11,184 (+0.7%); 1024×768 10,693 → 10,714; 1366×768 12,079 → 12,106; 1440×900 13,335 → 13,363 (+0.2%); 1920×1080 16,094 → 16,085.
+
+Performance (headless Chrome on this laptop, one full wheel scroll): image requests and bytes identical (1440×900 nine and 1,405,202; 390×844 nine and 454,972). Frame interval median 6.1 ms in both builds; p95 12.1 → 12.0 ms at 1440 and 6.3 ms at 390. The mask is one CSS gradient on one element, present only while the lockup forms.
+
+Accessibility: no new targets or tab stops; the headline values keep their `dt` terms for assistive technology; the kicker still names the group "The Midnight Caramel Edition". The engraved state lowers the lockup's coverage only while it moves; at rest the lockup is solid foil (at least 4.6:1 on espresso as before). Reduced motion and no-JavaScript never engrave. 320px at 200% text failed once during this phase (the kicker's rule was a fixed flex item) and was fixed before commit.
+
+Verification (this laptop, Chrome channel): `pnpm check` 0 errors and 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 51/51. Root base: `pnpm build`, `pnpm verify:static` 75 files and 66 asset references, full Playwright suite (`--workers=3`) 181/181. GitHub Pages base: `pnpm build:pages`, `pnpm verify:static /kai-chocolate` 75 files and 66 asset references, full suite with `BASE_PATH=/kai-chocolate` 181/181. After the last CSS fix (the pieces' column) the affected specs (flagship, indulgence, art-direction, smoke: 45 tests) passed again at both bases and static output was re-verified. `pnpm verify:assets` matched all seven originals and the five supplied photographs. `tests/indulgence.spec.ts` adds five tests; the only changed assertion is the wrapper's fact order in `tests/flagship.spec.ts`. Not run: physical phones, Safari, Firefox, screen readers (Phase 4).
+
+Remaining limitations: the engraving is most visible during the approach and is gone at rest by design, so a visitor who jumps to the end sees V2.14's lockup; the Contrast → Liquid cut stays a hard cut by choice; sound stays deferred; the supplied photographs' publication rights are unreviewed; the film's star-mould bar differs from the canonical mould.
+
+Is V2.15 materially stronger than V2.14? Moderately, and only in the ending: the credits now read as an editorial composition with a clear lead, the signature finally uses KAI's own material (engraving becoming foil), and the last visible seam is gone. The rest of the site is unchanged because it was already the stronger design. Further creative iteration on this codebase has reached diminishing returns: the next real gains need new inputs (licensed sound, a photograph matching the film's mould, real-device review), not another effects pass.
+
+Commits: implementation `38de507b721bd43142b71cd992f2a26f4a33c5af`; documentation is the commit that adds this section.
+
+Preview: `http://127.0.0.1:4215/` (`pnpm preview --host 127.0.0.1 --port 4215`).
+
 ## KAI V2.14 — Flagship luxury experience
 
 Branch `feat/kai-v2-14-flagship-luxury-experience` starts from V2.13 at `99e8648` (implementation `0b70990`); the branch, both commits and a clean tree were verified first. V2.13 is untouched as the baseline; its build is `artifacts/v213-review/v213-build/`.
