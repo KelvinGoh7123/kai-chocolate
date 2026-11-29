@@ -46,14 +46,16 @@
   .liquid-image :global(img) {
     object-fit: cover;
   }
-  /* A scrim from the top keeps the cream title legible over the warm upper glow. */
+  /* A scrim from the top keeps the cream title legible over the warm upper glow. V2.14: at
+     its foot the wave runs into the cocoa of the evening that follows, so Liquid hands over to
+     the Midnight Ritual in one continuous light instead of on a hard horizontal edge. */
   .liquid-image::after {
     content: '';
     position: absolute;
     inset: 0;
     background:
       linear-gradient(to bottom, rgb(22 10 7 / 0.82), rgb(22 10 7 / 0.45) 30%, transparent 50%),
-      linear-gradient(to top, rgb(22 10 7 / 0.45), transparent 22%);
+      linear-gradient(to top, var(--color-cocoa), rgb(97 54 33 / 0.55) 12%, transparent 34%);
     pointer-events: none;
   }
   .liquid-copy {
@@ -112,7 +114,9 @@
       max-height: 80svh;
     }
     .liquid-image::after {
-      background: linear-gradient(to bottom, var(--color-espresso), transparent 18%);
+      background:
+        linear-gradient(to bottom, var(--color-espresso), transparent 18%),
+        linear-gradient(to top, var(--color-cocoa), rgb(97 54 33 / 0.55) 10%, transparent 28%);
     }
   }
   @media (min-width: 40rem) and (max-width: 63.99rem) {

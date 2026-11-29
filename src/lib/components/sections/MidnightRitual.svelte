@@ -309,6 +309,11 @@
       column-gap: clamp(1rem, 2cqi, 2rem);
       min-height: 42svh;
     }
+    /* V2.14: the last occasion leads straight on to the closing shot; the evening's dark
+       tail is shorter, and the lost length pays for the Edition's credits. */
+    .occasion:last-child {
+      min-height: 30svh;
+    }
     .occasion-numeral {
       grid-area: numeral;
     }
