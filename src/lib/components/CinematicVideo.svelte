@@ -299,13 +299,20 @@
       padding-inline: 0;
       background: transparent;
     }
+    /* A restrained copper outline that is always there: opaque copper (about 6:1 on the
+       espresso ground, where the 55% ring of V2.21 measured about 2.5:1), hairline-thin. */
     .playback :global(button) {
       justify-content: center;
       width: 44px;
       height: 44px;
       padding: 0;
-      border: 1px solid rgb(198 124 72 / 0.55);
+      border: 1.5px solid var(--color-copper);
       border-radius: 50%;
+      transition: background-color 160ms ease;
+    }
+    .playback :global(button:hover),
+    .playback :global(button:active) {
+      background: rgb(198 124 72 / 0.14);
     }
     .playback :global(.label) {
       position: absolute;

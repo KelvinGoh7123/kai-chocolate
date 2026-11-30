@@ -278,3 +278,53 @@ for (const width of [320, 390, 700, 1024]) {
     await expect(page.getByRole('button', { name: 'Play film', exact: true })).toBeVisible();
   });
 }
+
+// KAI V2.22: on phones the ring is a permanently visible copper outline that reads against the
+// page as a control (WCAG 1.4.11, at least 3:1), in every playback state.
+test('phone film control keeps a visible copper outline', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const film = page.locator('.film');
+  await expect(film).toHaveAttribute('data-playback', 'playing');
+  const ring = page.locator('.playback button');
+  const measure = () =>
+    ring.evaluate((el) => {
+      const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = ([r = 0, g = 0, b = 0]: number[]) => {
+        const f = (v: number) => {
+          const s = v / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const style = getComputedStyle(el);
+      let ground: number[] = [0, 0, 0, 0];
+      for (let n: Element | null = el.parentElement; n; n = n.parentElement) {
+        const c = parse(getComputedStyle(n).backgroundColor);
+        if (c.length >= 3 && (c.length === 3 || (c[3] ?? 0) > 0.9)) {
+          ground = c;
+          break;
+        }
+      }
+      const border = parse(style.borderTopColor);
+      const hi = Math.max(lum(border), lum(ground));
+      const lo = Math.min(lum(border), lum(ground));
+      return {
+        width: parseFloat(style.borderTopWidth),
+        styleName: style.borderTopStyle,
+        alpha: border.length === 4 ? border[3] : 1,
+        opacity: parseFloat(style.opacity),
+        contrast: (hi + 0.05) / (lo + 0.05),
+      };
+    });
+  for (const state of ['playing', 'paused']) {
+    if (state === 'paused') await ring.click();
+    await expect(film).toHaveAttribute('data-playback', state);
+    const m = await measure();
+    expect(m.styleName).toBe('solid');
+    expect(m.width).toBeGreaterThanOrEqual(1); // 1.5px in CSS; Chrome snaps it to whole device pixels
+    expect(m.alpha).toBe(1);
+    expect(m.opacity).toBe(1);
+    expect(m.contrast).toBeGreaterThanOrEqual(3);
+  }
+});
