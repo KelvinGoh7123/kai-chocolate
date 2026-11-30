@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.22 — Definitive cinematic commercial (local production)
+
+On `feat/kai-v2-22-definitive-cinematic-commercial` from V2.21 `d348d5c` (implementation `df3168c`): before any external generator, find out whether the approved photographs can carry a professional 20-second commercial locally; inventory local tools; prototype three concepts (photographic cinematography, 2.5D layers, hybrid brand graphics); render the strongest candidate at 1920 × 1080, 30 fps, H.264, silent; compare it with the current film; an isolated site preview; a phone control with a permanently visible copper outline; a sound synchronisation specification; documentation; local commits only, no media replacement. Status: done (see PROJECT_STATUS.md). Selected: A's photography with C's copper hairline. Verdict: product-exact but not stronger than the current film as a whole; recommended to keep its 13.3 s of wrapper, bar, macro and close and generate only the break, pour and wave (about 6.7 s).
+
 ## KAI V2.21 — Cinematic film continuity
 
 On `feat/kai-v2-21-cinematic-film-continuity` from V2.20 `53d8209`: audit the 20-second film frame by frame against the eight approved references; compare a partial replacement (A) with a completely new film (B) and recommend one; a production-ready 20-second storyboard with references, compositions, camera, light, depth of field, transitions, prompts, negatives and acceptance per shot; review the hero, sound and every chapter; implement only website changes that demonstrably improve V2.20; local commits only. Status: done (see PROJECT_STATUS.md). Recommended: B. Implemented: the phone film control leaves the picture. Waiting on the owner: approval of B, a generator and each reference upload, recordings, and the C or D choice.

@@ -2,6 +2,11 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.22 — Film grammar and the phone control
+
+- Phone film control (700 px and narrower): the 44 × 44 px ring is `1.5px solid var(--color-copper)` (opaque; about 6:1 on espresso), permanently visible in every playback state; hover and press add `rgb(198 124 72 / 0.14)` inside. Mark, position and accessible name as V2.21.
+- Film grammar for any film made from the photographs: camera within 6% of the frame (1.06× over the cover fit); light only taken away, in linear light; focus pulls from blurred copies of the same photograph; changes of object only on a cut, a cut on light, a defocus match cut, a crest wipe that follows the liquid, or a dip to near-black; one brand graphic, a 1 px copper hairline (#c67c48, faint 5 px halo) crossing at the wrapper's 113° engraving angle. Rejected: the foil engraving mask as a full-frame transition, 2.5D layer parallax, added highlights, grain, particles.
+
 ## KAI V2.21 — Film control and the definitive film
 
 - Film control at 700 px and narrower: outside the picture, `bottom: 100%` of the frame at `right: var(--gutter)`, so it sits at the end of the "Midnight" line above the frame's top-right corner. A 44 × 44 px ring, 1 px `rgb(198 124 72 / 0.55)`; the mark is drawn, not typed (a typed Ⅱ beside the title reads as a numeral): a copper triangle 0.8 × 0.95rem, or two bars (0.7rem wide, each 32%) while playing. The words stay as the accessible name, visually hidden. Wider screens keep the labelled control on its dark plate in the frame's top-right corner.

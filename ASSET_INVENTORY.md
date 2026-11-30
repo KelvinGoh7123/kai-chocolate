@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.22
+
+No media file in the repository was added, changed or uploaded, and the site's film and its four delivery files are unchanged. The local commercial was rendered from the root originals KAI-IMG-01, 05, 06, 07, 08 and 10 (their SHA-256 match the table below) and the two canonical masters read in place (`149A338C…D13A2`, `ED30433D…D394`), all opened read-only. KAI-IMG-02, 03, 04 and 09 and every frame of the current film were not used. The `REF-A`/`REF-B` PNGs in `artifacts/v30-asset-generation/` are lossy WebP round-trips (up to 55 levels off the masters) and were not used. All renders (1920 × 1080 masters, site-size copies, previews, frames) are ignored local files in `artifacts/v222-film/`. A film that replaces the current one would be entered here with its name, size, SHA-256 and licence record before use. `pnpm verify:assets` passes.
+
 ## KAI V2.21
 
 No media file was added, changed, regenerated or uploaded, and the film is unchanged. Contact sheets of the film and the references for the continuity audit (`artifacts/v221-review/frames/`) are ignored local evidence read from the existing delivery copy and WebP derivatives. The definitive film is specified, not made: it would be a new original with its own name, size, SHA-256 and licence record, entered here before use. KAI-IMG-02 (cocoa-pod wrapper) and KAI-IMG-04 (star-mould break) are not references for it. `pnpm verify:assets` passes.

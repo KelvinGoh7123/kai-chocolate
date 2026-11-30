@@ -2,6 +2,44 @@
 
 Updated: 2026-11-30 (Asia/Kuala_Lumpur).
 
+## KAI V2.22 — Definitive cinematic commercial (local production)
+
+Branch `feat/kai-v2-22-definitive-cinematic-commercial` starts from V2.21 at `d348d5c` (implementation `df3168c`); the tree was clean. The owner approved V2.21's option B (a completely new film) but asked first for an independent attempt to make an outstanding commercial locally from the approved photographs, with three concepts prototyped, the strongest rendered and compared honestly with the current film, and the current film kept until they approve a replacement.
+
+### Result
+
+A 20.000 s, 1920 × 1080, 30 fps, silent H.264 commercial was made on this laptop from the approved photographs alone, and every frame of it is the real product. It does not replace the current film. Its image content travels about half as far per second as the current film's (4.2 against 8.1 px/s at 640 px wide, dense optical flow, cuts excluded), and in the climax (the break, the caramel, the liquid; about 6.7 s) the product holds still, which is what makes it read as an animated slideshow there. The wrapper, bar, macro and closing shots (13.3 s) are stronger than the current film. Recommendation: keep the current film live, keep those shots as the production cut, and generate only the break, the pour and the wave as real video (two shots, about 6 takes instead of V2.21's 18), or shoot them.
+
+The full report (capability assessment, concepts, shot breakdown, identity verification, export report, current-against-candidate measures and assessment, website preview, sound synchronisation specification, rejected techniques, open decisions) is the new first tab, "V2.22 local commercial", of the film continuity doc (https://claude.ai/artifact/1aLHXEHWHiGX7SiGCtbQVP).
+
+### What was made
+
+- Tools on the laptop: FFmpeg 9.0.2 (project copy), Python 3.11 with OpenCV, NumPy and Pillow, Chrome through Playwright, an i9-14900HX. No Blender, matting or depth model, interpolation or video generator; nothing was installed, downloaded, uploaded or bought.
+- Sources, read-only: the two canonical masters (`149A338C…D13A2`, `ED30433D…D394`) and KAI-IMG-01, 05, 06, 07, 08, 10 (hashes match the inventory). All are 1672 × 941, so 1080p is an upscale: 1.15× at rest, 1.22× at the tightest framing; never native 1080p detail.
+- `scripts/commercial/`: `engine.py` (camera at most 1.06× over the cover fit, never sampling outside the photograph; exposure in linear light, at most 1; focus from blurred copies), `film.py` (concepts A, C and the selected F), `parallax.py` (concept B test), `deliver.py` (site copies at the site's settings and 30 fps), `identity.py`, `motion.py`, `sheet.py`, `pick.py`.
+- Concept A (photographic) and C (A plus a copper hairline at 113° and the foil engraving mask as a transition) were rendered in full; concept B (GrabCut product layer over an inpainted plate, with parallax) as two 4 s tests. B was rejected (a ghost strip along the wrapper's edge, smeared invented background, objects sliding on their stone); C's engraving fill was rejected (striped double exposure, moiré-like); its hairline was kept.
+- The candidate (F): wrapper rising out of the dark with a glint over the copper peaks; copper hairline to the bar; a raking beam down the bar row by row; a defocus match cut into the KAI macro and a rack focus to the emboss; a hard cut on the snap into the break; the caramel interior; the caramel pour; a crest wipe into the wave; a dip; the master composition settling, held for 1 s.
+- Identity: one mid-shot frame per shot fits its photograph as a pure similarity transform (median error 0.07 to 0.30 px, 91 to 99% inliers, roll at most 0.22°). The star mould, cocoa-pod wrapper and Dreamina mark appear nowhere.
+- Evidence (ignored): `artifacts/v222-film/` with A, B, C, F renders and frames, `compare_before_after.jpg`, `compare-1440x900.jpg`, `compare-390x844.jpg`, `motion.txt`, `F/identity.json`, `F/site/report.json`, `views/` (seven sizes), `verify/`.
+
+### Website
+
+- Isolated previews from one V2.22 build, neither touching `static/`: port 4222 carries the candidate's site copies (3.54 MB desktop, 1.95 MB mobile, against today's 7.62 and 3.80 MB) and a side-by-side page at `/compare/`; port 4223 carries today's film. (The older server on 4221 now shows the static fallback, so it was not used.) At 320 × 640, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768, 1440 × 900 and 1920 × 1080 the frame, title zones and control are as today, with no overflow. The poster for reduced motion and no JavaScript would be the wrapper in low key; a lit poster frame and the overlay's future are integration decisions.
+- Implemented: the phone film control (700 px and narrower) is a permanently visible copper outline, `1.5px solid` opaque copper (about 6:1 on espresso; V2.21's 55% ring was about 2.5:1, below the 3:1 a control outline needs), with a faint copper fill on hover and press; 44 × 44 px, its spoken name and its place outside the picture unchanged. `tests/cinematic.spec.ts` gains a test that fails on V2.21's ring (alpha 0.55) and passes now, in the playing and paused states.
+- No other chapter was changed: nothing found in this phase would clearly improve them, and the owner asked for no extra sections, holds or effects.
+
+### Sound
+
+Unchanged: off by default, D plays, C one line away, no audio file requested, no new synthetic version, and nothing synthetic is described as recorded. The doc tab carries a frame-accurate (30 fps) synchronisation map for a future soundtrack from the minimum recorded set: opening atmosphere, copper foil, the cut, the four engraving strokes, the emboss, the snap on frame 310, caramel, almond, pour, liquid, the bell at 18.0 s and its tail.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors and 0 warnings (after typing the new test's colour parsing); `pnpm lint` passed; `pnpm format:check` passed; unit tests 53/53; `pnpm verify:assets` matched all seven originals and the five supplied photographs. Root: `pnpm build`, `pnpm verify:static` 76 files and 67 asset references, full suite (`--workers=3`) 207/207. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 asset references, full suite 206 passed and 1 failed under load (the known immersive "arrows travel" hover check), which passed when rerun alone; the cinematic spec passed 26/26 again after the type fix. Not run: Safari, Firefox, physical phones, screen readers; nobody has watched the candidate on a large screen or listened to anything new (nothing new to hear).
+
+### Outstanding decisions
+
+Accept the recommendation (current film stays; candidate's 13.3 s kept as the production cut); choose how the break, pour and wave get real motion (generator with first- and last-frame control, each upload approved, or a tabletop shoot); or instead approve the candidate as an interim film (an integration phase: delivery files and hashes, a lit poster, an overlay review); approve the phone outline; still open: sound C or D, the recorded set, rights for KAI-IMG-06 to 10.
+
 ## KAI V2.21 — Cinematic film continuity
 
 Branch `feat/kai-v2-21-cinematic-film-continuity` starts from V2.20 at `53d8209` (implementation `3c77642`); the tree was clean. The owner asked for a frame-by-frame film audit, options A (replace only inconsistent shots) and B (a completely new film) with a recommendation, a production-ready 20-second storyboard, and only website changes that demonstrably improve V2.20. No film, photograph, media byte, font, colour, sound voice or dependency changed. Nothing was generated, uploaded, bought, pushed, merged or deployed.

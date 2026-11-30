@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+KAI V2.22 is on `feat/kai-v2-22-definitive-cinematic-commercial`. It makes the 20-second commercial locally from the approved photographs (`scripts/commercial/`), compares it with the current film and keeps the current film, because the local version cannot move the break, the caramel or the liquid; the recommendation is to generate only those shots. On phones the film control's copper ring is now always clearly visible. See PROJECT_STATUS.md.
+
 KAI V2.21 is on `feat/kai-v2-21-cinematic-film-continuity`. It audits the film frame by frame and specifies a completely new six-shot film built on the approved photographs, which waits on the owner's approval; the current film plays until then. On phones the film control now stands outside the picture, so nothing covers the product. See PROJECT_STATUS.md.
 
 KAI V2.20 is on `feat/kai-v2-20-signature-brand-transformation`. The close is now one stage: the Midnight Caramel bar is drawn in copper face-on, then the camera pushes into its KAI emboss until it becomes the KAI lockup, engraved to foil as it lands, before "Crafted for the Moment.". On phones the lockup lifts out of the drawing instead, with no hold. The page is shorter than V2.19. The film, photographs and sound voices are unchanged. See PROJECT_STATUS.md for evidence.
