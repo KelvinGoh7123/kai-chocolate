@@ -1,4 +1,4 @@
-# KAI commercial tools (V2.22)
+# KAI commercial tools (V2.22, archived)
 
 Local production of the 20-second commercial from the approved photographs only. Nothing here is part of
 the site build. Renders go to the ignored `artifacts/` folder, never into `static/`.
@@ -20,8 +20,8 @@ recorded in ASSET_INVENTORY.md. Every source is opened read-only.
 
 ```powershell
 $env:KAI_ROOT = (Get-Location).Path
-python -I scripts/commercial/film.py --concept F --out artifacts/v222-film/F --workers 14
-python -I scripts/commercial/deliver.py artifacts/v222-film/F/kai-commercial-v222-F-1920x1080.mp4 artifacts/v222-film/F/site
+python -I archive/v222-photographic-commercial/scripts/film.py --concept F --out artifacts/v222-film/F --workers 14
+python -I archive/v222-photographic-commercial/scripts/deliver.py artifacts/v222-film/F/kai-commercial-v222-F-1920x1080.mp4 artifacts/v222-film/F/site
 ```
 
 Replacing the site's film is a separate, owner-approved integration phase (new delivery files and hash

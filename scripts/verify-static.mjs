@@ -128,6 +128,18 @@ async function inspect(directory) {
 }
 await inspect(root);
 
+// The original cinematic commercial is the site's film (owner decision, V2.23): its four delivery
+// files must be published byte for byte, and no other video or experimental commercial may ship.
+for (const [role, film] of Object.entries(videoDerivatives)) {
+  const bytes = await readFile(join(root, film.src.slice(1))).catch(() => undefined);
+  assert(bytes, `Original commercial missing from the build: ${role} ${film.src}`);
+  assert.equal(
+    createHash('sha256').update(bytes).digest('hex').toUpperCase(),
+    film.sha256,
+    `Original commercial changed: ${role} ${film.src}`,
+  );
+}
+
 for (const tag of html.matchAll(/<([a-z]+)\b[^>]*>/gi)) {
   for (const attribute of tag[0].matchAll(/(?:href|src)="([^"]+)"/g))
     await verifyReference(attribute[1], 'index.html', tag[1] === 'a');
