@@ -293,6 +293,15 @@
   .sound[data-docked='true'][data-tone='light'] {
     text-shadow: 0 0 0.9rem rgb(245 230 211 / 0.9);
   }
+  /* Phase 4B: Windows High Contrast drops the halo, and the docked control's words then ran
+     into whatever text passed beneath it; there it stands on its own plate. */
+  @media (forced-colors: active) {
+    .sound[data-docked='true'] {
+      padding-inline: 0.5rem;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .sound[data-docked='true'] {
       animation: sound-dock 520ms cubic-bezier(0.22, 0.8, 0.2, 1);

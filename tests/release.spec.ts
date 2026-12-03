@@ -73,3 +73,22 @@ test('the art of contrast mark stays legible on its photograph’s copper glow',
   await expect(page.locator('.campaign')).not.toHaveAttribute('data-contrast', 'hold');
   await expect(mark).toHaveCSS('color', 'rgb(198, 124, 72)');
 });
+
+test('in forced colours the docked sound control stands on its own plate', async ({ browser }) => {
+  // Phase 4B: Windows High Contrast removes the halo that keeps the docked words apart from the
+  // text passing beneath them.
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    forcedColors: 'active',
+  });
+  const page = await context.newPage();
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await page.locator('#geometry').scrollIntoViewIfNeeded();
+  const sound = page.getByRole('button', { name: 'Sound', exact: true });
+  await expect(sound).toHaveAttribute('data-docked', 'true');
+  const plate = await sound.evaluate((b) => getComputedStyle(b).backgroundColor);
+  expect(plate).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(sound).toHaveCSS('border-top-style', 'solid');
+  await context.close();
+});
