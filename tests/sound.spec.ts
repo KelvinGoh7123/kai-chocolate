@@ -283,3 +283,32 @@ test('the manifesto and the geometry survey are scored only once sound is on', a
   await fire('geometry');
   expect(await count()).toBeGreaterThan(after);
 });
+
+test('a hidden tab falls silent, ignores cues, and resumes when shown', async ({ page }) => {
+  // Phase 4A: the hidden-tab rule, which was implemented but not tested.
+  await instrument(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await control(page).click();
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => (h ? 'hidden' : 'visible'),
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
+  await expect.poll(async () => (await audio(page)).state).toBe('suspended');
+  const before = await audio(page);
+  await page.evaluate(() =>
+    dispatchEvent(new CustomEvent('kai:cue', { detail: { name: 'liquid' } })),
+  );
+  expect((await audio(page)).buffers).toBe(before.buffers);
+  await setHidden(false);
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+  // Still on, from the visitor's point of view; one context for the whole visit.
+  await expect(control(page)).toHaveAttribute('aria-pressed', 'true');
+  expect((await audio(page)).contexts).toBe(1);
+});
