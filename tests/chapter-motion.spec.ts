@@ -285,30 +285,40 @@ test(
       .locator('.sensory-list')
       .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight - 80));
     await settleAfterJump(page);
+    // Phase 4A: the stagger is read from the notes' own positions, sampled together in each
+    // frame, rather than from the frame each was first seen moving: a 100 ms stall on a loaded
+    // machine could show two notes starting in the same frame (a difference of 0 ms) although
+    // they started 100 ms apart. A later note must never be ahead of an earlier one, and while
+    // they travel each must visibly trail the one before it.
     const recording = page.locator('.sensory-note').evaluateAll(
       (elements) =>
-        new Promise<number[]>((resolve) => {
+        new Promise<number[][]>((resolve) => {
           const start = performance.now();
-          const observed = elements.map(() => -1);
-          let initialTravel = 0;
+          const frames: number[][] = [];
           const sample = () => {
-            const travel = elements.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-            initialTravel = Math.max(initialTravel, ...travel);
-            travel.forEach((value, index) => {
-              if (observed[index] === -1 && value > 0.01 && value < initialTravel - 0.2)
-                observed[index] = performance.now() - start;
-            });
+            frames.push(elements.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42));
             if (performance.now() - start < 1400) requestAnimationFrame(sample);
-            else resolve(observed);
+            else resolve(frames);
           };
           requestAnimationFrame(sample);
         }),
     );
     await page.mouse.wheel(0, 600);
-    const starts = await recording;
-    expect(starts.every((time) => time >= 0)).toBe(true);
-    expect(starts[1]! - starts[0]!).toBeGreaterThan(20);
-    expect(starts[2]! - starts[1]!).toBeGreaterThan(20);
+    const frames = await recording;
+    const initial = Math.max(...frames.flat());
+    expect(initial).toBeGreaterThan(1);
+    // Every note travelled and came to rest.
+    for (let index = 0; index < 3; index++)
+      expect(frames.some((frame) => frame[index]! > 0.01 && frame[index]! < initial - 0.2)).toBe(
+        true,
+      );
+    // Never out of order, and each one clearly behind the one before at some moment.
+    for (const frame of frames) {
+      expect(frame[0]!).toBeLessThanOrEqual(frame[1]! + 0.01);
+      expect(frame[1]!).toBeLessThanOrEqual(frame[2]! + 0.01);
+    }
+    expect(frames.some((frame) => frame[1]! - frame[0]! > 0.5)).toBe(true);
+    expect(frames.some((frame) => frame[2]! - frame[1]! > 0.5)).toBe(true);
     for (const note of await page.locator('.sensory-note').all()) {
       await expect(note).toHaveAttribute('data-reveal', 'complete');
       const pair = await note.evaluate((el) => [

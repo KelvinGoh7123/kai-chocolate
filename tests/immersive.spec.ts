@@ -167,6 +167,9 @@ test('the tasting controls are one instrument: arrows, Escape and the mark that 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./#break');
+  // Phase 4A: approach the control once the runtime has laid out the deep-linked page; a hover
+  // sent earlier can land where the control no longer is, and the pointer never re-enters it.
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   const section = page.locator('#break');
   const shell = section.getByRole('button', { name: 'Dark chocolate shell' });
   const caramel = section.getByRole('button', { name: 'Golden caramel filling' });
@@ -201,7 +204,20 @@ test('arrows travel their own way as their links are approached', async ({ page 
   await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
   // At the top of the page, the call to action's arrow drops a step as it is approached.
   const explore = page.getByRole('link', { name: /Discover the details/ });
+  // Phase 4A: approach it once the opening credits have settled (the link rises into place for
+  // up to a second after load, and longer on a loaded machine), and from the top of the page:
+  // a hover that scrolls lets the Signature rise over the receding film and take the pointer.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getElementById('hero')!
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
+  expect(await page.evaluate(() => scrollY)).toBe(0);
   await explore.hover();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
   await expect
     .poll(() => explore.locator('.kai-arrow').evaluate((el) => getComputedStyle(el).translate))
     .toMatch(/^0px \d/);
