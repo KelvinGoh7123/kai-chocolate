@@ -13,6 +13,7 @@
     "build": "vite build",
     "build:pages": "node scripts/build-pages.mjs",
     "preview": "vite preview",
+    "preview:lan": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preview-lan.ps1",
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint .",
