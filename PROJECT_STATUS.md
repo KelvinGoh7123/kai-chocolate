@@ -1,6 +1,38 @@
 # Project status
 
-Updated: 2026-11-30 (Asia/Kuala_Lumpur).
+Updated: 2026-12-03 (Asia/Kuala_Lumpur).
+
+## KAI V2.23 — Flagship consolidation
+
+Branch `feat/kai-v2-23-flagship-consolidation` starts from V2.22 at `0de8b1d`; the tree was clean and every earlier branch is untouched. The owner kept the original cinematic commercial, accepted its differences from the canonical photographs for this fictional portfolio, and asked for an independent creative review of the whole site with only demonstrably stronger changes. Nothing was merged, pushed, deployed, generated, uploaded or bought.
+
+### Commercial
+
+- Retained unchanged: the four delivery files (hashes in ASSET_INVENTORY.md), playback behaviour, overlay, controls and V2.22's opaque copper phone control.
+- Archived: `scripts/commercial/` moved unchanged to `archive/v222-photographic-commercial/scripts/` with a README; renders, the site preview and comparison pages stay in ignored `artifacts/v222-film/` and were never in `static/`.
+- Guard: `pnpm verify:static` now requires the original film's four files byte for byte (a build without the mobile film fails; a build with the V2.22 candidate's copies fails as unapproved media). Unit tests cover each missing file.
+- Recorded differences, accepted: star mould (about 5 to 14 s), cocoa-pod wrapper (0 to 4 s), wrapper and bar formed from liquid with rewritten small print near the end, Dreamina mark in the tail under the overlay. Rights still open: the film, KAI-IMG-06 to 10; the Suno track stays private.
+
+### Creative review
+
+Walked the site at 1440 × 900 and 390 × 844 every half screen, and the end at six sizes. The arc from the film through Signature, Philosophy, Geometry-to-Break, Tasting, Contrast, Liquid, Ritual, the Edition and the plate is coherent; its weaknesses are at the joins. The concrete one was the last frame: on wide screens the hold ended and the page carried the end card up, so the site's final frame cut the KAI lockup at the top of the screen (−25 px at 1440 × 900, −89 px at 1280 × 720) above about 430 px of empty dark. Other notes, left as they are: the film's product differs from the photographs (accepted), the cream Geometry chapter is the most abrupt join but is deliberate and part of the identity, the tablet ends on ordinary scrolling, and sound remains synthesised and provisional. Full review: `artifacts/v223-review/KAI-V2.23-REVIEW.md`.
+
+### Implemented
+
+- The end card rests centred above the footer (wide screens with the closing hold). The footer overlaps the held stage's foot by half its height (`--close-tail`, measured and followed by the runtime), the closing has no bottom padding, and the footer paints above the stage. Last-frame offset of the card from the centre of the space above the footer: 1440 × 900 −229 → +1 px, 1280 × 720 −215 → +1 px, 1920 × 1080 −244 → 0 px; 1024 × 640 0 px. Phones and tablets unchanged. Page length at 1440 × 900 14,509 → 14,279 px. `tests/closing.spec.ts` adds the check at three sizes (fails on V2.22 with lockup tops −25, −89 and 26 px) and a hit test that every footer link stays on top.
+- Rejected: feathering or cross-fading photographs (V2.18), pointer depth and 2.5D layers (V2.12, V2.22), darkening the cream Geometry chapter, a sticky end card over the footer (would cover the links and the disclosure), a replay control (V2.11), more synthesised sound work (no defect found).
+
+### Evidence (ignored, `artifacts/v223-review/`)
+
+`sheet-desk-a.jpg`, `sheet-desk-b.jpg`, `sheet-phone.jpg`, `end/compare-last-frame.jpg`, `end/before-*.jpg` and `end/after-*.jpg`, `rec/closing-before-after-1440.mp4`, tools `tour.mjs`, `end.mjs`, `rec.mjs`, `perf.mjs`, `overflow.mjs`, `sheet.py`.
+
+### Verification (this laptop, Chrome channel)
+
+`pnpm check` 0 errors, 0 warnings; `pnpm lint` passed; `pnpm format:check` passed; unit tests 57/57; `pnpm verify:assets` matched the seven originals and five supplied photographs. Root: build, `pnpm verify:static` 76 files and 67 references; full suite (`--workers=3`) 207 passed and 3 failed under load (immersive "arrows travel" hover at the top of the page, sound "scroll cues", the @timing sensory stagger), all three passed when rerun (arrows 3/3 alone); closing spec 10/10 after the final test edit. GitHub Pages: `BASE_PATH=/kai-chocolate` build, `pnpm verify:static /kai-chocolate` 76 files and 67 references, full suite 209 passed and 1 failed under load (sound "scroll cues"), which passed on rerun with the closing spec (18/18). Responsive: no horizontal overflow at 320 × 640, 390 × 844, 430 × 932, 768 × 1024, 1024 × 640, 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080. Performance through the close to the end at 1440 × 900 (three runs each): frame time median 6.1 ms and 95th percentile 12.2 to 12.3 ms before and after, layout shift 0.0014 both. Not run: Safari, Firefox, physical phones, screen readers.
+
+### Recommendation
+
+Stop visual iteration here. The site is complete as a portfolio piece; the remaining gaps need new material, not code: real motion for the break, pour and wave if the film is ever replaced, recorded sound, and the rights review (film, KAI-IMG-06 to 10) before any public deployment. Next: Phase 4 QA and rights review.
 
 ## KAI V2.22 — Definitive cinematic commercial (local production)
 

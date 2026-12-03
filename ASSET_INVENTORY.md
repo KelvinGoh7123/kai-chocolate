@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI V2.23
+
+No media file was added, changed, regenerated or uploaded. The site's film is the original commercial: `kai-midnight-desktop.mp4` (`22C54A1A…C06CFB`), `kai-midnight-mobile.mp4` (`0DC94832…22F1A2F`), `kai-film-poster.webp` (`279EA648…85B2`) and `kai-film-final.webp` (`CD73A422…7FBE`), unchanged since Phase 2; `pnpm verify:static` now fails if any of them is missing or changed. The owner accepted the film's differences from the canonical product for this fictional portfolio; its publication rights (Dreamina, user-confirmed authorisation, not independently verified, mark concealed by the CSS overlay) still need review, as do KAI-IMG-06 to 10, and the Suno track stays private. The V2.22 candidate renders remain ignored local files in `artifacts/v222-film/`. `pnpm verify:assets` passes.
+
 ## KAI V2.22
 
 No media file in the repository was added, changed or uploaded, and the site's film and its four delivery files are unchanged. The local commercial was rendered from the root originals KAI-IMG-01, 05, 06, 07, 08 and 10 (their SHA-256 match the table below) and the two canonical masters read in place (`149A338C…D13A2`, `ED30433D…D394`), all opened read-only. KAI-IMG-02, 03, 04 and 09 and every frame of the current film were not used. The `REF-A`/`REF-B` PNGs in `artifacts/v30-asset-generation/` are lossy WebP round-trips (up to 55 levels off the masters) and were not used. All renders (1920 × 1080 masters, site-size copies, previews, frames) are ignored local files in `artifacts/v222-film/`. A film that replaces the current one would be entered here with its name, size, SHA-256 and licence record before use. `pnpm verify:assets` passes.

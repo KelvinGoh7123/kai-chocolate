@@ -2,6 +2,11 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI V2.23 — The last frame
+
+- Wide screens with the closing hold: the page ends on the end card. The footer overlaps the foot of the 100vh held stage by half its own height (`--close-tail`), `.reveal` has no bottom padding, and the footer is `position: relative; z-index: 1` above the stage. At the end of the page the KAI lockup, its line and "Crafted for the Moment." are centred (within 1 px) in the dark above the footer. Phones, tablets, reduced motion and no-JS keep their flow.
+- Film: the original commercial; the V2.22 film grammar below is archived with the experiment.
+
 ## KAI V2.22 — Film grammar and the phone control
 
 - Phone film control (700 px and narrower): the 44 × 44 px ring is `1.5px solid var(--color-copper)` (opaque; about 6:1 on espresso), permanently visible in every playback state; hover and press add `rgb(198 124 72 / 0.14)` inside. Mark, position and accessible name as V2.21.

@@ -6,7 +6,9 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
-KAI V2.22 is on `feat/kai-v2-22-definitive-cinematic-commercial`. It makes the 20-second commercial locally from the approved photographs (`scripts/commercial/`), compares it with the current film and keeps the current film, because the local version cannot move the break, the caramel or the liquid; the recommendation is to generate only those shots. On phones the film control's copper ring is now always clearly visible. See PROJECT_STATUS.md.
+KAI V2.23 is on `feat/kai-v2-23-flagship-consolidation`. The original 20-second commercial stays as the site's film; the V2.22 photographic experiment is archived in `archive/v222-photographic-commercial/` and never ships. On wide screens the page now ends on the KAI end card, whole and centred above the footer, instead of a cropped logo. See PROJECT_STATUS.md.
+
+KAI V2.22 is on `feat/kai-v2-22-definitive-cinematic-commercial`. It makes the 20-second commercial locally from the approved photographs (now archived in `archive/v222-photographic-commercial/`), compares it with the current film and keeps the current film, because the local version cannot move the break, the caramel or the liquid; the recommendation is to generate only those shots. On phones the film control's copper ring is now always clearly visible. See PROJECT_STATUS.md.
 
 KAI V2.21 is on `feat/kai-v2-21-cinematic-film-continuity`. It audits the film frame by frame and specifies a completely new six-shot film built on the approved photographs, which waits on the owner's approval; the current film plays until then. On phones the film control now stands outside the picture, so nothing covers the product. See PROJECT_STATUS.md.
 

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI V2.23 — Flagship consolidation
+
+On `feat/kai-v2-23-flagship-consolidation` from V2.22 `0de8b1d`: keep the original commercial and archive the V2.22 photographic experiment out of the build; an independent creative review of the whole site; implement only improvements that are demonstrably stronger, with before-and-after evidence; all checks at both base paths; documentation; local commits only; preview on port 4224. Status: done (see PROJECT_STATUS.md). Implemented: the film-retention guard and the closing's last frame.
+
 ## KAI V2.22 — Definitive cinematic commercial (local production)
 
 On `feat/kai-v2-22-definitive-cinematic-commercial` from V2.21 `d348d5c` (implementation `df3168c`): before any external generator, find out whether the approved photographs can carry a professional 20-second commercial locally; inventory local tools; prototype three concepts (photographic cinematography, 2.5D layers, hybrid brand graphics); render the strongest candidate at 1920 × 1080, 30 fps, H.264, silent; compare it with the current film; an isolated site preview; a phone control with a permanently visible copper outline; a sound synchronisation specification; documentation; local commits only, no media replacement. Status: done (see PROJECT_STATUS.md). Selected: A's photography with C's copper hairline. Verdict: product-exact but not stronger than the current film as a whole; recommended to keep its 13.3 s of wrapper, bar, macro and close and generate only the break, pour and wave (about 6.7 s).
