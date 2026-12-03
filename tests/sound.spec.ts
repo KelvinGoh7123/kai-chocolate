@@ -312,3 +312,68 @@ test('a hidden tab falls silent, ignores cues, and resumes when shown', async ({
   await expect(control(page)).toHaveAttribute('aria-pressed', 'true');
   expect((await audio(page)).contexts).toBe(1);
 });
+
+test('the chapter index jumps through the story in silence', async ({ page }) => {
+  // Phase 4B: the chapter index is the other way to travel; like a footer link it passes the
+  // moments it crosses without sounding them.
+  await instrument(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await control(page).click();
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    const w = window as unknown as { __cued: string[] };
+    w.__cued = [];
+    addEventListener('kai:cue', (e) => w.__cued.push((e as CustomEvent).detail.name));
+  });
+  const before = await audio(page);
+  await page.evaluate(() =>
+    document.querySelector<HTMLElement>('.chapter-index a[href$="#reveal"]')!.click(),
+  );
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __cued: string[] }).__cued))
+    .toContain('snap');
+  await page.waitForTimeout(600);
+  const after = await audio(page);
+  expect(after.buffers).toBe(before.buffers);
+  expect(after.oscillators).toBe(before.oscillators);
+  // And back up to the first chapter: going up never sounds a moment either.
+  await page.evaluate(() =>
+    document.querySelector<HTMLElement>('.chapter-index a[href$="#signature"]')!.click(),
+  );
+  await page.waitForTimeout(600);
+  expect((await audio(page)).buffers).toBe(before.buffers);
+  await expect(control(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('coming back from the back-forward cache starts silent, and sound can return', async ({
+  page,
+}) => {
+  // Phase 4B: leaving closes the context; a page restored from the back-forward cache shows the
+  // control off and, when pressed, makes a new context that runs. (Playwright's Chrome does not
+  // keep pages in the back-forward cache, so the two transition events are dispatched.)
+  await instrument(page);
+  await page.goto('./');
+  await control(page).click();
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+  await page.evaluate(() => {
+    dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(control(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(control(page)).toContainText('Off');
+  expect((await audio(page)).state).toBe('closed');
+  await control(page).click();
+  await expect(control(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { __audio: { contexts: AudioContext[] } }).__audio.contexts.map(
+          (c) => c.state,
+        ),
+      ),
+    )
+    .toEqual(['closed', 'running']);
+});
