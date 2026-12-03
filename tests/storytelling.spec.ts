@@ -292,3 +292,73 @@ for (const width of [320, 390, 768, 1024, 1366, 1920]) {
     }
   });
 }
+
+// Phase 4A, the cream threshold: below the copper horizon the philosophy card's foot is the
+// Geometry chapter's cream, so the two chapters meet on the copper line. In the held card the
+// cream rises to the horizon as the reading ends; everywhere else it simply stands.
+test('the cream rises to the copper horizon as the philosophy hands over to Geometry', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-philosophy', 'hold');
+  await page.evaluate(() => document.fonts.ready);
+  const beneath = () =>
+    page.evaluate(() => {
+      const horizon = document.querySelector('.ph-horizon')!.getBoundingClientRect();
+      const hit = document.elementFromPoint(innerWidth / 3, horizon.bottom + 6);
+      return {
+        cream: Boolean(hit?.closest('.ph-horizon')),
+        dawn: Number(
+          getComputedStyle(document.querySelector('.ph-horizon')!).getPropertyValue('--dawn') || 1,
+        ),
+      };
+    });
+  const runway = await page.evaluate(
+    () => document.querySelector('#philosophy')!.getBoundingClientRect().height - innerHeight,
+  );
+  // Held, reading: the night is unbroken beneath the horizon.
+  await placePhilosophy(page, -runway * 0.4);
+  expect(await beneath()).toEqual({ cream: false, dawn: 0 });
+  // Released: the cream stands on the horizon and runs on into Geometry without a gap.
+  await placePhilosophy(page, -runway);
+  expect(await beneath()).toEqual({ cream: true, dawn: 1 });
+  const seam = await page.evaluate(() => {
+    const stage = document.querySelector('.philosophy-stage')!.getBoundingClientRect();
+    const geometry = document.querySelector('#geometry')!.getBoundingClientRect();
+    return Math.abs(stage.bottom - geometry.top);
+  });
+  expect(seam).toBeLessThan(1);
+  // Reverse lands on the same frame.
+  await placePhilosophy(page, -runway * 0.4);
+  expect(await beneath()).toEqual({ cream: false, dawn: 0 });
+});
+
+test('the cream threshold stands on phones, under reduced motion and without scripts', async ({
+  browser,
+  baseURL,
+}) => {
+  for (const options of [
+    { viewport: { width: 390, height: 844 } },
+    { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' as const },
+    { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false },
+  ]) {
+    const context = await browser.newContext({ ...options, baseURL: baseURL! });
+    const page = await context.newPage();
+    await page.goto('./');
+    const stands = await page.locator('.ph-horizon').evaluate((el) => {
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      const after = getComputedStyle(el, '::after');
+      const hit = document.elementFromPoint(innerWidth / 3, r.bottom + 6);
+      return {
+        colour: after.backgroundColor,
+        clip: after.clipPath,
+        hit: Boolean(hit?.closest('.ph-horizon')),
+      };
+    });
+    expect(stands.colour).toBe('rgb(245, 230, 211)');
+    expect(stands.hit).toBe(true);
+    await context.close();
+  }
+});

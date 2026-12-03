@@ -54,6 +54,8 @@
     align-content: center;
     gap: clamp(1.75rem, 4vw, 3.5rem);
     padding-block: var(--chapter-space);
+    /* The cream threshold below the horizon ends exactly at the stage's foot. */
+    overflow: clip;
   }
   .interlude-mark {
     margin-bottom: calc(-1 * clamp(0.5rem, 1.5vw, 1.5rem));
@@ -93,6 +95,26 @@
     margin-inline: calc(-1 * var(--gutter));
     margin-top: clamp(-1rem, -1vw, 0rem);
     pointer-events: none;
+    position: relative;
+  }
+  /* Phase 4A, the cream threshold: below the copper horizon the card's foot is already the
+     Geometry chapter's cream, so the horizon is the edge of the daylight surface the bar is
+     studied on and the peaks stand on it. At rest (phones, tablets, reduced motion, no
+     JavaScript) it simply stands; in the held card the motion runtime raises it from the foot
+     to the horizon (--dawn 0 to 1) as the reading ends. It runs edge to edge below the line,
+     down to the stage's foot (where the stage clips it), however the card is centred. */
+  .ph-horizon::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 200vh;
+    background: var(--color-cream);
+    clip-path: inset(calc((1 - var(--dawn, 1)) * 100%) 0 0 0);
+    /* Hit-testable where it is visible (nothing beneath it is interactive), so the docked
+       sound control can tell it is over cream and take its dark tone. */
+    pointer-events: auto;
   }
   @media (max-width: 700px) {
     .ph-line-2 {

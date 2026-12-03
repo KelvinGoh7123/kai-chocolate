@@ -118,6 +118,9 @@
       const y = box ? box.top + box.height / 2 : innerHeight - 24;
       const hit = document.elementsFromPoint(x, y).find((node) => !button!.contains(node));
       for (let node: Element | null = hit ?? null; node; node = node.parentElement) {
+        // Phase 4A: the philosophy's cream threshold is the horizon's own ::after, hit only
+        // where it is raised.
+        if (node.matches('.ph-horizon')) return true;
         const rgb = getComputedStyle(node)
           .backgroundColor.match(/[\d.]+/g)
           ?.map(Number);

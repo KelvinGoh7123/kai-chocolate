@@ -60,12 +60,21 @@ export function mountMotion(root: HTMLElement): () => void {
   // A resize that changes the answer rebuilds the variant (see `refit` below), so the hold
   // follows the window instead of waiting for the next media-query change.
   let philosophyFit: boolean | undefined;
+  // The card's height: its content down to the horizon and the padding beneath it. Phase 4A:
+  // read from the horizon rather than scrollHeight, because the cream threshold below the
+  // horizon deliberately overflows the stage (which clips it at its foot).
+  const cardHeight = (stage: HTMLElement) => {
+    const horizon = stage.querySelector<HTMLElement>('.ph-horizon');
+    if (!horizon) return stage.scrollHeight;
+    const padding = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+    return horizon.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + padding;
+  };
   const fitsPhilosophy = () => {
     const stage = root.querySelector<HTMLElement>('.philosophy-stage');
     if (!stage) return false;
     const had = root.dataset.philosophy;
     root.dataset.philosophy = 'hold';
-    const fits = stage.scrollHeight <= innerHeight + 1;
+    const fits = cardHeight(stage) <= innerHeight + 1;
     if (had === undefined) delete root.dataset.philosophy;
     else root.dataset.philosophy = had;
     return fits;
@@ -233,7 +242,7 @@ export function mountMotion(root: HTMLElement): () => void {
           let philosophyHold = false;
           if (cinema && philosophy && philosophyStage) {
             root.dataset.philosophy = 'hold';
-            philosophyHold = philosophyStage.scrollHeight <= innerHeight + 1;
+            philosophyHold = cardHeight(philosophyStage) <= innerHeight + 1;
             philosophyFit = philosophyHold;
             if (!philosophyHold) delete root.dataset.philosophy;
             cleanups.push(() => {
@@ -531,6 +540,18 @@ export function mountMotion(root: HTMLElement): () => void {
                 drawFrom + (index ? 0.18 + index * 0.06 : 0),
               ),
             );
+            // Phase 4A, the cream threshold: as the reading ends, the daylight of the Geometry
+            // chapter rises from the card's foot to the copper horizon, so the card hands over
+            // on its own line instead of a hard edge arriving beneath it. Position-locked.
+            if (philosophyHold) {
+              presented('.ph-horizon');
+              reading.fromTo(
+                '.ph-horizon',
+                { '--dawn': 0 },
+                { '--dawn': 1, duration: 0.2, ease: 'power2.inOut' },
+                0.8,
+              );
+            }
             // The card lets go: the statement drifts up a little as Geometry approaches.
             if (philosophyHold)
               reading.fromTo(
