@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 4A is on `feat/kai-phase-4a-production-quality`: a production-quality, cross-browser, responsive, accessibility, performance and rights audit. Below the Philosophy card's copper horizon the Geometry chapter's cream now rises to meet it, portrait tablets end on the centred end card, and a jump through the story with sound on passes its moments in silence. Report: `artifacts/p4a-review/KAI-PHASE-4A-REVIEW.md` (local). See PROJECT_STATUS.md.
+
 KAI V2.23 is on `feat/kai-v2-23-flagship-consolidation`. The original 20-second commercial stays as the site's film; the V2.22 photographic experiment is archived in `archive/v222-photographic-commercial/` and never ships. On wide screens the page now ends on the KAI end card, whole and centred above the footer, instead of a cropped logo. See PROJECT_STATUS.md.
 
 KAI V2.22 is on `feat/kai-v2-22-definitive-cinematic-commercial`. It makes the 20-second commercial locally from the approved photographs (now archived in `archive/v222-photographic-commercial/`), compares it with the current film and keeps the current film, because the local version cannot move the break, the caramel or the liquid; the recommendation is to generate only those shots. On phones the film control's copper ring is now always clearly visible. See PROJECT_STATUS.md.

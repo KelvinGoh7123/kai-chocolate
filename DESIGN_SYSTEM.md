@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI Phase 4A — The cream threshold and the easel
+
+- Philosophy to Geometry: the copper horizon is the cream's edge. `.ph-horizon::after` paints `var(--color-cream)` from the horizon to below the card's foot, full width (`left: calc(50% - 50vw); width: 100vw`), clipped by `.philosophy-stage { overflow: clip }`; `clip-path: inset(calc((1 - var(--dawn, 1)) * 100%) 0 0 0)`. Held card: `--dawn` 0 → 1 over the last fifth of the reading, `power2.inOut`, scrubbed. Everywhere else it stands at 1. The seam with Geometry is under 1 px. Rejected: a diagonal facet-edge wipe, a static copper rule.
+- Closing hold condition: `cinema` or `easel` (`(min-width: 700px) and (min-height: 900px)`), so portrait tablets hold the closing like the cinema screens; the other holds stay cinema-only.
+- Docked sound control: chooses its ink from the ground beneath it on scroll and again 1 s after scrolling stops; the cream threshold counts as a light ground.
+
 ## KAI V2.23 — The last frame
 
 - Wide screens with the closing hold: the page ends on the end card. The footer overlaps the foot of the 100vh held stage by half its own height (`--close-tail`), `.reveal` has no bottom padding, and the footer is `position: relative; z-index: 1` above the stage. At the end of the page the KAI lockup, its line and "Crafted for the Moment." are centred (within 1 px) in the dark above the footer. Phones, tablets, reduced motion and no-JS keep their flow.

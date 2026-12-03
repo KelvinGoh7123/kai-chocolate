@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI Phase 4A
+
+No media file was added, changed, regenerated or uploaded; `pnpm verify:assets` and `pnpm verify:static` (both bases, the original film's four files byte for byte) pass. Publication-rights checklist (full table in `artifacts/p4a-review/KAI-PHASE-4A-REVIEW.md`, section 14): confirmed for Instrument Serif and Manrope (SIL OFL 1.1, notices shipped), the synthesised sound (project code, no samples) and GSAP 3.15.1 (standard no-charge licence, free commercial use). Owner-reported, not independently verified: the Dreamina film and its four delivery copies, including whether its mark may be concealed (the current Dreamina terms, updated 22 January 2026, were read and do not settle it); KAI-IMG-01 to 10 (origin and licence not documented). Concealing a watermark does not establish permission. The Suno track stays private. A share image (`og:image`) would be a new derivative and needs an approved phase.
+
 ## KAI V2.23
 
 No media file was added, changed, regenerated or uploaded. The site's film is the original commercial: `kai-midnight-desktop.mp4` (`22C54A1A…C06CFB`), `kai-midnight-mobile.mp4` (`0DC94832…22F1A2F`), `kai-film-poster.webp` (`279EA648…85B2`) and `kai-film-final.webp` (`CD73A422…7FBE`), unchanged since Phase 2; `pnpm verify:static` now fails if any of them is missing or changed. The owner accepted the film's differences from the canonical product for this fictional portfolio; its publication rights (Dreamina, user-confirmed authorisation, not independently verified, mark concealed by the CSS overlay) still need review, as do KAI-IMG-06 to 10, and the Suno track stays private. The V2.22 candidate renders remain ignored local files in `artifacts/v222-film/`. `pnpm verify:assets` passes.

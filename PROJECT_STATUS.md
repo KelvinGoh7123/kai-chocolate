@@ -2,6 +2,36 @@
 
 Updated: 2026-12-03 (Asia/Kuala_Lumpur).
 
+## KAI Phase 4A — Production quality, cinematic refinement and cross-browser audit
+
+Branch `feat/kai-phase-4a-production-quality` starts from V2.23 at `7489f30`; the tree was clean and every earlier branch is untouched. The owner asked for production quality for a luxury portfolio piece: an independent review at normal, slow and fast scroll, the Philosophy-to-Geometry handover and tablets in particular, a cross-browser and responsive audit, an accessibility audit, the root causes of the intermittent tests, performance, a sound reliability review and a publication-rights checklist. Nothing was merged, pushed, deployed, generated, uploaded or bought. Full report: `artifacts/p4a-review/KAI-PHASE-4A-REVIEW.md`.
+
+### Implemented
+
+- The cream threshold (Philosophy to Geometry). Below the copper horizon the card's foot is Geometry's cream (`.ph-horizon::after`, the stage clips it), so the peaks stand on the daylight surface the bar is then studied on; in the held card the cream rises from the foot to the horizon over the last fifth of the reading (`--dawn`, position-locked, reverses); phones, reduced motion and no-JS simply show it standing. Replaces about 70 px of espresso and a second, unrelated edge. Concepts compared: the facet-edge wipe (rejected, a generic diagonal page wipe) and a static copper rule (rejected, the held card still ends on a dark band). `tests/storytelling.spec.ts`.
+- Portrait tablets hold the closing. A new `easel` condition (at least 700 × 900) holds only the closing stage, so at 768 × 1024 and 820 × 1180 the plate is drawn whole, the camera pushes into the emboss and the page ends on the end card centred above the footer (was 209 and 277 px low). Page length +6.6% and +8.5% there; everywhere else unchanged (1440 × 900 14,279 px). `tests/closing.spec.ts`.
+- Sound: a jump through the story (a footer link to the reveal, a programmatic scroll) sounded the snap it passed, because the runtime crosses a moment before the browser dispatches the jump's scroll event. The engine now samples the scroll at each cue and keeps the jump time apart from the speed. The docked control also looks at its ground again one second after scrolling stops, so it takes dark ink on the rising cream. A hidden tab's silence is now tested.
+
+### Intermittent tests
+
+Root causes: the sound "scroll cues" test assumed command latency under the engine's 1.4 s gap (and exposed the jump defect above); the @timing sensory stagger read starts from rAF frames that a single stall can merge; the arrows and Tasting hovers could arrive while the opening or the runtime was still laying out the page. Each test now synchronises on state (one page task, positional ordering, the hero's animations finished, `data-motion=ready`); no assertion was loosened and no delay added. Evidence: `artifacts/p4a-review/flakes/`.
+
+### Audits
+
+- Cross-browser at `/` and `/kai-chocolate/`: Chrome 158, Edge 158 and Chromium 156 pass every check; Playwright WebKit 27.2 on Windows passes all but Web Audio (absent in that build, so no sound control, by design) and tabbing to links (off by default, as in Safari). Firefox 159 (Playwright build) passes every check at both bases. Not run: real Safari, physical phones.
+- Responsive: fifteen sizes from 320 × 640 to 1920 × 1080 including landscape phones, no horizontal overflow, 200% zoom reflows.
+- Accessibility (automated, WCAG 2.2 AA oriented): structure, names, 29 visible tab stops, 172 text runs at or above 4.5:1 on flat grounds, targets at least 24 px, no overflow under the text-spacing override on phones. Not verified: screen readers, contrast over photographs and film, Windows High Contrast.
+- Performance (lab, this laptop): unchanged from V2.23 (LCP 120 to 168 ms, CLS about 0.0035, frame median 6.1 ms, p99 about 12 ms, no heap growth across repeated interactions).
+- Rights: confirmed for fonts (OFL), synthesised sound, GSAP (standard no-charge licence) and build tools; owner-reported only for the Dreamina film and its concealed mark and for KAI-IMG-01 to 10. Concealing a watermark does not establish permission.
+
+### Verification
+
+`pnpm check` 0 errors, 0 warnings; `pnpm lint` and `pnpm format:check` passed; unit tests 57/57; `pnpm verify:assets` matched the seven originals and five supplied photographs. Root: build, `pnpm verify:static` 76 files and 67 references, full suite three times with retries off: 216/216, 216/216, 216/216. GitHub Pages (`BASE_PATH=/kai-chocolate`): build, `pnpm verify:static /kai-chocolate` 76 files and 67 references, full suite three times: 216/216, 216/216, 216/216. Cross-browser at both bases: Chrome, Edge, Chromium, Firefox 159 (Playwright build, downloaded with the owner's approval) and Playwright WebKit on Windows. Fling down and up and deep links into every chapter at 1440 × 900 and 768 × 1024 come to rest complete. Not run: real Safari, physical phones, screen readers.
+
+### Recommendation
+
+Technically ready for a portfolio release; not to be published until the film's terms and mark and the photographs' provenance are cleared and the iPhone and Android checklist has been run. Stop creative iteration. Next: the owner's rights review, device and screen-reader checks, the sound decision, then a deployment phase.
+
 ## KAI V2.23 — Flagship consolidation
 
 Branch `feat/kai-v2-23-flagship-consolidation` starts from V2.22 at `0de8b1d`; the tree was clean and every earlier branch is untouched. The owner kept the original cinematic commercial, accepted its differences from the canonical photographs for this fictional portfolio, and asked for an independent creative review of the whole site with only demonstrably stronger changes. Nothing was merged, pushed, deployed, generated, uploaded or bought.

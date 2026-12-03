@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 4A — Production quality and cross-browser audit
+
+On `feat/kai-phase-4a-production-quality` from V2.23 `7489f30`: baseline verification; an independent cinematic review at normal, slow and fast scroll; the Philosophy-to-Geometry handover (at least two concepts against V2.23) and tablets; reverse, fling, resize and deep-link stability; cross-browser at both base paths; fifteen responsive sizes; a WCAG 2.2 AA oriented audit; root causes of the intermittent tests and repeated full suites; lab performance against V2.23; a sound reliability review; a publication-rights checklist; portfolio metadata; evidence outside the build; local commits only; preview on port 4225. Status: done (see PROJECT_STATUS.md). Implemented: the cream threshold, the portrait-tablet closing hold, the sound jump silence and the control's settled tone. Waiting on the owner: rights, physical devices, screen readers, real Safari, the sound decision, the share image and domain, deployment.
+
 ## KAI V2.23 — Flagship consolidation
 
 On `feat/kai-v2-23-flagship-consolidation` from V2.22 `0de8b1d`: keep the original commercial and archive the V2.22 photographic experiment out of the build; an independent creative review of the whole site; implement only improvements that are demonstrably stronger, with before-and-after evidence; all checks at both base paths; documentation; local commits only; preview on port 4224. Status: done (see PROJECT_STATUS.md). Implemented: the film-retention guard and the closing's last frame.
