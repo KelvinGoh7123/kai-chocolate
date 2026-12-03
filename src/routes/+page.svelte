@@ -71,6 +71,11 @@
      in as a full-screen stage; then the break chapter rises on native scroll and the stage
      settles into its plate. Nothing interactive is ever held: the Tasting Ritual scrolls
      normally and its marks wait until the photograph is in its plate. */
+  /* V2.23: the footer passes over the foot of the closing's held screen (FinalReveal.svelte). */
+  :global(.campaign[data-plate='hold'] .site-footer) {
+    position: relative;
+    z-index: 1;
+  }
   :global(.campaign[data-cut='on'] .break-sequence) {
     position: relative;
   }

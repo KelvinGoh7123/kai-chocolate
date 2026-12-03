@@ -694,6 +694,16 @@
     height: calc(100vh + var(--plate-runway));
     margin-top: clamp(1.5rem, 3vw, 3rem);
   }
+  /* V2.23 the last frame: when the hold ends the page ends with it. The footer rises over the
+     foot of the held screen (by half its own height, measured by the motion runtime as
+     --close-tail), so at the end of the page the end card rests centred in the dark above the
+     footer instead of being carried up against, or past, the top of the screen. */
+  :global(.campaign[data-plate='hold']) .reveal {
+    padding-bottom: 0;
+  }
+  :global(.campaign[data-plate='hold']) .closing {
+    margin-bottom: calc(-1 * var(--close-tail, 0px));
+  }
   :global(.campaign[data-plate='hold']) .closing-stage {
     position: sticky;
     top: 0;

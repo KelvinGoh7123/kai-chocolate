@@ -174,6 +174,62 @@ test('wide screens hold the stage while the plate is cut and the emboss becomes 
     .toBeLessThan(mid.total);
 });
 
+// V2.23 the last frame. When the hold ends the page ends: at the bottom of the page the end card
+// rests whole and centred in the dark above the footer (V2.22 carried it up against, or past,
+// the top of the screen, cutting the KAI lockup at 1440 × 900 and 1280 × 720).
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+  [1920, 1080],
+] as const) {
+  test(`at ${width} × ${height} the page ends on the end card, centred above the footer`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await expect(page.locator('.campaign')).toHaveAttribute('data-plate', 'hold');
+    await through(page, 0.9);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(async () => (await lockup(page)).transform, { timeout: 6000 }).toBe('none');
+    await expect
+      .poll(() =>
+        page
+          .locator('#reveal-title .word')
+          .evaluateAll((words) => words.map((w) => Number(getComputedStyle(w).opacity))),
+      )
+      .toEqual([1, 1, 1, 1]);
+    const frame = await page.evaluate(() => {
+      const kai = document.querySelector('.reveal-kai')!.getBoundingClientRect();
+      const title = document.querySelector('#reveal-title')!.getBoundingClientRect();
+      const footer = document.querySelector('.site-footer')!.getBoundingClientRect();
+      return {
+        atEnd: Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) < 2,
+        top: kai.top,
+        bottom: title.bottom,
+        footer: footer.top,
+        height: innerHeight,
+      };
+    });
+    expect(frame.atEnd).toBe(true);
+    // The footer is on screen and the whole card is above it, clear of the screen's top.
+    expect(frame.footer).toBeLessThan(frame.height);
+    expect(frame.top).toBeGreaterThan(frame.height * 0.08);
+    expect(frame.bottom).toBeLessThan(frame.footer - frame.height * 0.08);
+    // Centred in the space above the footer.
+    expect(Math.abs((frame.top + frame.bottom) / 2 - frame.footer / 2)).toBeLessThan(8);
+    // The footer passes over the held screen's foot: every footer link is on top and reachable.
+    const covered = await page.locator('.site-footer a').evaluateAll(
+      (links) =>
+        links.filter((link) => {
+          const r = link.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !hit || !link.contains(hit);
+        }).length,
+    );
+    expect(covered).toBe(0);
+  });
+}
+
 test('the camera settles from a raking view to the bar face-on, the pose the static page prints', async ({
   page,
 }) => {

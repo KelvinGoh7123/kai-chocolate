@@ -62,11 +62,24 @@ describe('original preservation command', () => {
 });
 
 describe('public output boundary', () => {
+  const originalFilm = [
+    'kai-midnight-desktop.mp4',
+    'kai-midnight-mobile.mp4',
+    'kai-film-poster.webp',
+    'kai-film-final.webp',
+  ];
   function outputFixture(extra = '') {
     const directory = fixtureDirectory();
     mkdirSync(join(directory, '_app'));
     writeFileSync(join(directory, '.nojekyll'), '');
     writeFileSync(join(directory, '_app/app.js'), 'export {};');
+    // V2.23: every build must carry the original film's four delivery files, byte for byte.
+    mkdirSync(join(directory, 'media/video'), { recursive: true });
+    for (const name of originalFilm)
+      copyFileSync(
+        fileURLToPath(new URL(`../../static/media/video/${name}`, import.meta.url)),
+        join(directory, 'media/video', name),
+      );
     writeFileSync(
       join(directory, 'index.html'),
       `<title>KAI Chocolate — Midnight Caramel</title><h1>Midnight Caramel</h1><p>Crafted for the Moment.</p><script src="./_app/app.js"></script>${extra}`,
@@ -134,6 +147,19 @@ describe('public output boundary', () => {
     const result = inspect(directory);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('Unapproved or changed public media');
+  });
+
+  it.each([
+    'kai-midnight-desktop.mp4',
+    'kai-midnight-mobile.mp4',
+    'kai-film-poster.webp',
+    'kai-film-final.webp',
+  ])('rejects a build without the original film file %s', (name) => {
+    const directory = outputFixture();
+    rmSync(join(directory, 'media/video', name));
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Original commercial missing from the build');
   });
 
   it('rejects changed bytes under an approved derivative filename', () => {

@@ -2141,6 +2141,23 @@ export function mountMotion(root: HTMLElement): () => void {
             const line = first('.reveal-line');
             const title = first('#reveal-title');
             if (holdClose) root.dataset.plate = 'hold';
+            // V2.23 the last frame: the footer rises over the held screen's foot by half its
+            // own height, so at the page's end the end card is centred above the footer.
+            const footer = document.querySelector<HTMLElement>('.site-footer');
+            let tail: ResizeObserver | undefined;
+            if (holdClose && footer) {
+              const fit = () => {
+                const value = `${Math.round(footer.offsetHeight / 2)}px`;
+                if (root.style.getPropertyValue('--close-tail') === value) return false;
+                root.style.setProperty('--close-tail', value);
+                return true;
+              };
+              fit();
+              tail = new ResizeObserver(() => {
+                if (fit()) ScrollTrigger.refresh();
+              });
+              tail.observe(footer);
+            }
             const clear = () => {
               engraving.style.removeProperty('transform');
               for (const name of ['--lines', '--handover', 'visibility', 'opacity'])
@@ -2152,6 +2169,8 @@ export function mountMotion(root: HTMLElement): () => void {
             };
             cleanups.push(() => {
               delete root.dataset.plate;
+              tail?.disconnect();
+              root.style.removeProperty('--close-tail');
               send(null);
               clear();
               engrave(false);
