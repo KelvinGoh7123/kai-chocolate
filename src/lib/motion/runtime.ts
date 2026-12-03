@@ -93,6 +93,9 @@ export function mountMotion(root: HTMLElement): () => void {
     cinema: CINEMA,
     // V2.14 tall phones, where the closing shot holds while its credits pass beneath it.
     tall: '(max-width: 40rem) and (max-aspect-ratio: 1 / 2)',
+    // Phase 4A portrait tablets: tall enough to hold the closing (only the closing) on one
+    // screen, as the cinema screens do.
+    easel: '(min-width: 700px) and (min-height: 900px)',
     reduce: '(prefers-reduced-motion: reduce)',
   };
   let build: (() => void) | undefined;
@@ -124,6 +127,7 @@ export function mountMotion(root: HTMLElement): () => void {
           const mobile = Boolean(scope.conditions?.mobile);
           const wide = Boolean(scope.conditions?.wide);
           const cinema = Boolean(scope.conditions?.cinema);
+          const easel = Boolean(scope.conditions?.easel);
           const tall = Boolean(scope.conditions?.tall);
           root.dataset.motion = 'ready';
           root.dataset.motionVariant = mobile ? 'mobile' : 'desktop';
@@ -2154,7 +2158,7 @@ export function mountMotion(root: HTMLElement): () => void {
           const engraving = first('.engraving');
           const stage = first('.closing-stage');
           const lockup = first('.reveal-kai');
-          const holdClose = cinema && Boolean(engraving && stage && lockup);
+          const holdClose = (cinema || easel) && Boolean(engraving && stage && lockup);
           if (engraving && stage && lockup) {
             const send = (value: number | null) =>
               engraving.dispatchEvent(new CustomEvent('kai:plate', { detail: value }));

@@ -181,6 +181,10 @@ for (const [width, height] of [
   [1440, 900],
   [1280, 720],
   [1920, 1080],
+  // Phase 4A: portrait tablets hold the closing too (V2.23 ended them 210 px and 277 px below
+  // the centre, the plate cut by the top of the screen).
+  [768, 1024],
+  [820, 1180],
 ] as const) {
   test(`at ${width} × ${height} the page ends on the end card, centred above the footer`, async ({
     page,
