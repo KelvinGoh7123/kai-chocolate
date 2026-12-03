@@ -10,6 +10,7 @@ import canonicalImageDerivatives from '../src/lib/media/canonical-image-derivati
 import suppliedImageDerivatives from '../src/lib/media/supplied-image-derivatives.json' with { type: 'json' };
 import videoDerivatives from '../src/lib/media/video-derivatives.json' with { type: 'json' };
 import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
+import brandIcons from '../src/lib/media/brand-icons.json' with { type: 'json' };
 
 const root = process.argv[3]
   ? resolve(process.argv[3])
@@ -68,14 +69,18 @@ async function inspect(directory) {
           entry.name.endsWith('.woff2') &&
           font.sha256 === sha256,
       );
+      // Phase 4B: the browser and home-screen icons are drawn from the site's own type; each
+      // is published only with its recorded bytes.
+      const approvedIcon = brandIcons.some(
+        (icon) => icon.path === publishedPath && icon.sha256 === sha256,
+      );
       const ordinaryBuildFile =
         publishedPath === 'index.html' ||
         publishedPath === '.nojekyll' ||
-        publishedPath === 'favicon.svg' ||
         /^fonts\/(?:instrumentserif|manrope)-OFL\.txt$/.test(publishedPath) ||
         /^_app\/.*\.(?:js|css|json)$/.test(publishedPath);
       assert(
-        approvedImage || approvedFont || ordinaryBuildFile,
+        approvedImage || approvedFont || approvedIcon || ordinaryBuildFile,
         `Unapproved or changed public media: ${path}`,
       );
       if (approvedFont) {
@@ -139,6 +144,21 @@ for (const [role, film] of Object.entries(videoDerivatives)) {
     `Original commercial changed: ${role} ${film.src}`,
   );
 }
+
+// Every recorded icon ships, and the page names each one.
+for (const icon of brandIcons) {
+  const bytes = await readFile(join(root, icon.path)).catch(() => undefined);
+  assert(bytes, `Brand icon missing from the build: ${icon.path}`);
+  // Prerendered links are relative (./favicon.svg); the reference loop below resolves them.
+  assert(html.includes(`/${icon.path}"`), `Brand icon not linked: ${icon.path}`);
+}
+// Phase 4B: no share image, canonical or og:url until the owner confirms the address and an
+// approved image (src/lib/config/site.ts); a placeholder would be worse than none.
+assert.doesNotMatch(
+  html,
+  /property="og:(?:image|url)"|rel="canonical"|name="twitter:image"/,
+  'Pending share address or image published before the owner confirmed it',
+);
 
 for (const tag of html.matchAll(/<([a-z]+)\b[^>]*>/gi)) {
   for (const attribute of tag[0].matchAll(/(?:href|src)="([^"]+)"/g))

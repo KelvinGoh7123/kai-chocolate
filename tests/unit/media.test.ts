@@ -80,12 +80,36 @@ describe('public output boundary', () => {
         fileURLToPath(new URL(`../../static/media/video/${name}`, import.meta.url)),
         join(directory, 'media/video', name),
       );
+    // Phase 4B: every build carries the recorded brand icons and links them.
+    for (const name of brandIcons)
+      copyFileSync(
+        fileURLToPath(new URL(`../../static/${name}`, import.meta.url)),
+        join(directory, name),
+      );
     writeFileSync(
       join(directory, 'index.html'),
-      `<title>KAI Chocolate — Midnight Caramel</title><h1>Midnight Caramel</h1><p>Crafted for the Moment.</p><script src="./_app/app.js"></script>${extra}`,
+      `<title>KAI Chocolate — Midnight Caramel</title>${brandIcons.map((name) => `<link rel="icon" href="/${name}">`).join('')}<h1>Midnight Caramel</h1><p>Crafted for the Moment.</p><script src="./_app/app.js"></script>${extra}`,
     );
     return directory;
   }
+  const brandIcons = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'];
+
+  it('rejects a changed brand icon and a missing one', () => {
+    const changed = outputFixture();
+    writeFileSync(join(changed, 'apple-touch-icon.png'), 'unrecorded icon');
+    expect(inspect(changed).stderr).toContain('Unapproved or changed public media');
+    const missing = outputFixture();
+    rmSync(join(missing, 'favicon.ico'));
+    expect(inspect(missing).stderr).toContain('Brand icon missing');
+  });
+
+  it.each([
+    '<meta property="og:image" content="https://example.com/share.jpg">',
+    '<meta property="og:url" content="https://example.com/">',
+    '<link rel="canonical" href="https://example.com/">',
+  ])('refuses a pending address or share image published early: %s', (tag) => {
+    expect(inspect(outputFixture(tag)).stderr).toContain('Pending share address or image');
+  });
   function inspect(directory: string) {
     const command = fileURLToPath(new URL('../../scripts/verify-static.mjs', import.meta.url));
     return spawnSync(process.execPath, [command, '', directory], { encoding: 'utf8' });

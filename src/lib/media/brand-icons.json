@@ -1,0 +1,20 @@
+[
+  {
+    "path": "favicon.svg",
+    "role": "Browser tab icon: Manrope K (traced outline, weight 600) in copper on espresso, 64 x 64 viewBox",
+    "bytes": 323,
+    "sha256": "3CAED0ABA9A801E8A38138187C0015B6C1FD1A00D30DFC43CFAA12BA3897CC29"
+  },
+  {
+    "path": "favicon.ico",
+    "role": "Fallback tab icon: the same drawing rasterised by Chrome at 16 and 32 px",
+    "bytes": 917,
+    "sha256": "38470CED91568248688FE928F050D36F773D5D095EA5BB9C932A811B78D93233"
+  },
+  {
+    "path": "apple-touch-icon.png",
+    "role": "Home-screen icon, 180 x 180 opaque: KAI (Manrope 400, copper) over CHOCOLATE (Manrope 600, cream)",
+    "bytes": 3913,
+    "sha256": "8486155F0437BF815EA48AB0502E4EDC7EFEEE98366CDA3E5661D97180371C4E"
+  }
+]

@@ -12,21 +12,22 @@
   import FinalReveal from '../lib/components/sections/FinalReveal.svelte';
   import SiteFooter from '../lib/components/SiteFooter.svelte';
   import ChapterIndex from '../lib/components/ChapterIndex.svelte';
+  import { headTags, site } from '../lib/config/site';
 </script>
 
 <svelte:head>
-  <title>KAI Chocolate — Midnight Caramel</title>
-  <meta
-    name="description"
-    content="KAI Chocolate — Midnight Caramel. Crafted for the Moment. A fictional chocolate brand and personal portfolio project."
-  />
-  <meta name="theme-color" content="#160A07" />
-  <meta property="og:title" content="KAI Chocolate — Midnight Caramel" />
-  <meta
-    property="og:description"
-    content="Crafted for the Moment. A fictional chocolate brand and personal portfolio project."
-  />
-  <meta property="og:type" content="website" />
+  <title>{site.title}</title>
+  <!-- Phase 4B: canonical, og:url and the share image wait for a confirmed address and an
+       approved image (src/lib/config/site.ts); nothing is published for them until then. -->
+  {#each headTags() as tag, index (index)}
+    {#if tag.tag === 'link'}
+      <link rel={tag.rel} href={tag.href} />
+    {:else if 'property' in tag}
+      <meta property={tag.property} content={tag.content} />
+    {:else}
+      <meta name={tag.name} content={tag.content} />
+    {/if}
+  {/each}
 </svelte:head>
 
 <a class="skip-link" href="#main">Skip to content</a>
