@@ -329,6 +329,12 @@ test('the cream rises to the copper horizon as the philosophy hands over to Geom
     return Math.abs(stage.bottom - geometry.top);
   });
   expect(seam).toBeLessThan(1);
+  // The docked sound control, which the cream rose beneath after the scroll stopped, takes its
+  // dark tone (V2.23 kept its light ink on the cream until the next scroll).
+  await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute(
+    'data-tone',
+    'light',
+  );
   // Reverse lands on the same frame.
   await placePhilosophy(page, -runway * 0.4);
   expect(await beneath()).toEqual({ cream: false, dawn: 0 });

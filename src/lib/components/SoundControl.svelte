@@ -145,8 +145,16 @@
     const schedule = () => {
       scheduled ||= requestAnimationFrame(place);
     };
+    // Phase 4A: scrubbed scenes keep moving for up to a second after the scroll stops (the
+    // philosophy's cream rises beneath the docked control), so look again once they settle.
+    let settle = 0;
+    const scrolled = () => {
+      schedule();
+      clearTimeout(settle);
+      settle = window.setTimeout(schedule, 1000);
+    };
     place();
-    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('scroll', scrolled, { passive: true });
     addEventListener('resize', schedule);
 
     // Leaving the page ends the sound; coming back from the back-forward cache starts silent.
@@ -163,7 +171,8 @@
       watch.disconnect();
       cancelAnimationFrame(scheduled);
       removeEventListener(CUE_EVENT, listen);
-      removeEventListener('scroll', schedule);
+      removeEventListener('scroll', scrolled);
+      clearTimeout(settle);
       removeEventListener('resize', schedule);
       removeEventListener('pagehide', leave);
     };
