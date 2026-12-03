@@ -53,24 +53,34 @@ export function createEngine(design: Exclude<SoundDesign, 'off'>): Engine {
   let taste: { release(at: number): void } | undefined;
   const samples = new Float32Array(bus.analyser.fftSize);
 
-  // Scroll speed, sampled cheaply from scroll events (passive).
+  // Scroll speed, sampled cheaply from scroll events (passive) and again whenever a scroll cue
+  // asks, because the motion runtime can cross a moment before the browser has dispatched the
+  // scroll event that moved the page there (Phase 4A: a footer link to the reveal sounded the
+  // snap it passed).
   let speed = 0;
   let lastY = scrollY;
   let lastT = performance.now();
+  // When the page last jumped (a link, a key, a flick moving more than a screen and a half at
+  // once). Kept apart from the speed, so the small scroll events that follow a jump (the page
+  // settling at its end) cannot cut the jump's silence short.
+  let jumpedAt = -Infinity;
   const track = () => {
     const now = performance.now();
     const distance = Math.abs(scrollY - lastY);
+    if (!distance && now - lastT < 200) return;
     const dt = now - lastT;
-    // A jump (a link, a key, a flick) moves more than a screen and a half at once; otherwise
-    // the speed between two scroll events close together.
-    speed = distance > innerHeight * 1.5 ? Infinity : dt < 200 ? (distance / dt) * 1000 : 0;
+    if (distance > innerHeight * 1.5) jumpedAt = now;
+    speed = dt < 200 && dt > 0 ? (distance / dt) * 1000 : 0;
     lastY = scrollY;
     lastT = now;
   };
   // V2.17: after a jump the scrubbed timelines keep easing for up to a second and can cross a
   // moment late, so a jump keeps the moments it passed silent for 1.5 s, not 0.3 s.
-  const travelling = () =>
-    speed > FLING && performance.now() - lastT < (speed === Infinity ? 1500 : 300);
+  const travelling = () => {
+    track();
+    const now = performance.now();
+    return now - jumpedAt < 1500 || (speed > FLING && now - lastT < 300);
+  };
   addEventListener('scroll', track, { passive: true });
 
   const fade = (to: number, over: number) => {

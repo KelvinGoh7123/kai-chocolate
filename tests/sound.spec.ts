@@ -98,33 +98,78 @@ test('scroll cues sound once, keep apart, and pass in silence during fast travel
   await control(page).click();
   await expect.poll(async () => (await audio(page)).state).toBe('running');
   await page.waitForTimeout(400);
-  const fire = (name: string) =>
-    page.evaluate((n) => dispatchEvent(new CustomEvent('kai:cue', { detail: { name: n } })), name);
-  const before = (await audio(page)).buffers;
-  await fire('snap');
-  const once = (await audio(page)).buffers;
+  // Phase 4A: each sequence runs inside the page, in one task, so the gaps between cues are the
+  // gaps the rules are about (well under the 1.4 s scroll gap), not the time a loaded test
+  // machine takes to send the next command (which reached 1.7 s and let "resolve" sound
+  // legitimately).
+  const counts = await page.evaluate(() => {
+    const a = (window as unknown as { __audio: { buffers: number; oscillators: number } }).__audio;
+    const fire = (name: string) => dispatchEvent(new CustomEvent('kai:cue', { detail: { name } }));
+    const read = () => ({ buffers: a.buffers, oscillators: a.oscillators });
+    const before = read();
+    fire('snap');
+    const once = read();
+    // Repeated at once (a reverse and forward scroll), it does not play again.
+    fire('snap');
+    fire('snap');
+    const repeated = read();
+    // Another story moment straight after another stays silent too: never two at once.
+    fire('resolve');
+    return { before, once, repeated, after: read() };
+  });
   // V2.18: the snap is one buffer, and in the organic design the room's answer (a bowed
   // section) brings its own rosin noise, so at least one source starts.
-  expect(once).toBeGreaterThan(before);
-  // Repeated at once (a reverse and forward scroll), it does not play again.
-  await fire('snap');
-  await fire('snap');
-  // Another story moment straight after another stays silent too: never two at once.
-  const oscillators = (await audio(page)).oscillators;
-  await fire('resolve');
-  expect((await audio(page)).buffers).toBe(once);
-  expect((await audio(page)).oscillators).toBe(oscillators);
-  // A flung jump through the page passes moments in silence.
+  expect(counts.once.buffers).toBeGreaterThan(counts.before.buffers);
+  expect(counts.repeated).toEqual(counts.once);
+  expect(counts.after).toEqual(counts.once);
+  // A flung jump through the page passes moments in silence: the moment it crosses on arrival
+  // is cued as soon as the page has moved, before or after the browser's scroll event.
   await page.waitForTimeout(1600);
-  await page.evaluate(() => {
-    scrollTo(0, 0);
+  const jump = await page.evaluate(async () => {
+    const a = (window as unknown as { __audio: { buffers: number } }).__audio;
+    const fire = (name: string) => dispatchEvent(new CustomEvent('kai:cue', { detail: { name } }));
+    const before = a.buffers;
+    const start = performance.now();
     scrollTo(0, document.documentElement.scrollHeight);
+    fire('liquid');
+    const atOnce = a.buffers;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    fire('liquid');
+    return { before, atOnce, after: a.buffers, elapsed: performance.now() - start };
   });
-  await page.evaluate(
-    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  // The second cue is still inside the jump's 1.5 s of silence.
+  expect(jump.elapsed).toBeLessThan(1500);
+  expect(jump.atOnce).toBe(jump.before);
+  expect(jump.after).toBe(jump.before);
+});
+
+test('a link that jumps through the story passes its moments in silence', async ({ page }) => {
+  // Phase 4A: the runtime crosses the macro's crack before the browser dispatches the scroll
+  // event of the jump, so a footer link to the reveal used to sound the snap it passed.
+  await instrument(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('.campaign')).toHaveAttribute('data-motion', 'ready');
+  await control(page).click();
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    const w = window as unknown as { __cued: string[] };
+    w.__cued = [];
+    addEventListener('kai:cue', (e) => w.__cued.push((e as CustomEvent).detail.name));
+  });
+  const before = await audio(page);
+  await page.evaluate(() =>
+    document.querySelector<HTMLElement>('footer a[href$="#reveal"]')!.click(),
   );
-  await fire('liquid');
-  expect((await audio(page)).buffers).toBe(once);
+  // The moments it passed were cued (so the test exercises the rule), and none of them sounded.
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __cued: string[] }).__cued))
+    .toContain('snap');
+  await page.waitForTimeout(600);
+  const after = await audio(page);
+  expect(after.buffers).toBe(before.buffers);
+  expect(after.oscillators).toBe(before.oscillators);
 });
 
 test('tasting notes answer a choice, and a new choice replaces the last', async ({ page }) => {
