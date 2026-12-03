@@ -121,6 +121,9 @@
         // Phase 4A: the philosophy's cream threshold is the horizon's own ::after, hit only
         // where it is raised.
         if (node.matches('.ph-horizon')) return true;
+        // Phase 4B: a photograph or the film is a dark ground, whatever the section behind it
+        // (the Geometry bar fills a cream chapter, and dark ink vanished on it).
+        if (node.matches('img, video')) return false;
         const rgb = getComputedStyle(node)
           .backgroundColor.match(/[\d.]+/g)
           ?.map(Number);

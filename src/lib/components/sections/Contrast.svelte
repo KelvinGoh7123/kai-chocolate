@@ -96,6 +96,16 @@
   .contrast-mark {
     margin-bottom: -0.5rem;
   }
+  /* Phase 4B: held on wide screens, the mark stands on the photograph's own copper glow, where
+     copper letters measured about 2.4:1. There it takes the headline's cream and its soft dark
+     halo (light only taken away), as the headline above it does. */
+  :global(.campaign[data-contrast='hold']) .contrast-mark {
+    color: var(--color-cream);
+    text-shadow:
+      0 0 0.15em rgb(10 5 3 / 0.8),
+      0 0 0.4em rgb(10 5 3 / 0.9),
+      0 0 1.1em rgb(10 5 3 / 0.85);
+  }
   h2 {
     font-size: clamp(3rem, 1.4rem + 6.6vw, 10rem);
     line-height: 0.92;
