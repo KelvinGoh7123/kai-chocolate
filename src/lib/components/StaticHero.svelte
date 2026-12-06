@@ -153,17 +153,31 @@
      frame, on its two dark masked zones only: the name and tagline in the top-left corner the
      overlay darkens, the copper word and the call to action in the solid lower band. All type is
      sized from the frame's own width (cqw), so it keeps to those zones at every size. */
+  /* Phase 4C: the frame may use the header's height. Where the screen has no room above the
+     whole picture (16:9 and wider) it fills the screen's height and the header floats over its
+     top edge; where it has (16:10, 4:3) the header keeps that room, as before. The picture is
+     never cropped. The words keep their Phase 4B size and margin (the size of a frame beneath
+     the header), so a larger picture never brings the product under them, and where the frame
+     is narrower than the screen its sides feather into the espresso. */
   @media (min-width: 1024px) {
     .hero {
+      container-type: inline-size;
       padding-block: 0;
     }
     .hero-stage {
+      --head: 4.75rem;
+      /* The header's share of the screen the picture does not need (0 on 16:9 and wider). */
+      --pad: min(var(--head), max(0px, 100svh - min(100cqw, 100svh * 1.77273) / 1.77273));
+      /* The Phase 4B title size: 7.4% of a frame that stands beneath the header. */
+      --title-size: min(7.4cqw, calc((100svh - 5.25rem) * 1.77273 * 0.074));
+      /* Clear of the floating header, or 1.6% of the frame where the header has its room. */
+      --title-top: max(1.6cqw, calc(var(--head) - var(--pad) + 0.5cqw));
       container-type: inline-size;
       display: grid;
       grid-template: minmax(0, auto) auto / minmax(0, 1fr);
-      width: min(100%, calc((100svh - 5.25rem) * 1.77273));
+      width: min(100%, calc(100svh * 1.77273));
       margin-inline: auto;
-      padding-inline: 0;
+      padding: var(--pad) 0 0;
       /* Where the header's wordmark and navigation start and end, measured from the frame's
          own edge, so the words share the page's editorial margin when the frame allows. */
       --inset: clamp(
@@ -176,8 +190,8 @@
       grid-area: 1 / 1;
     }
     .hero-title {
-      font-size: 7.4cqw;
-      padding: 1.6cqw var(--inset) 1.15cqw;
+      font-size: var(--title-size);
+      padding: var(--title-top) var(--inset) 1.15cqw;
     }
     .title-caramel {
       margin-inline-end: -0.02em;
@@ -187,7 +201,8 @@
       align-self: start;
       justify-self: start;
       align-items: flex-start;
-      padding: calc(1.6cqw + 7.4cqw * 0.86 + 0.9cqw) 0 0 calc(var(--inset) + 0.2cqw);
+      padding: calc(var(--title-top) + var(--title-size) * 0.86 + 0.9cqw) 0 0
+        calc(var(--inset) + 0.2cqw);
       text-align: start;
       pointer-events: none;
     }
@@ -214,6 +229,39 @@
        signature steps aside; the band that masks the frame stays exactly as it is. */
     .hero-media :global(.film-signature) {
       visibility: hidden;
+    }
+    /* The scrim the floating header stands on: light taken away from the film's top edge only,
+       never painted onto it. Where the header has its own room it softens the frame's top edge. */
+    .hero-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgb(22 10 7 / 0.86) 0,
+        rgb(22 10 7 / 0.4) calc(var(--head) - var(--pad) + 2.2rem),
+        transparent calc(var(--head) - var(--pad) + 5.5rem)
+      );
+    }
+    /* Where the frame stops short of the screen (ultrawide), its sides feather into the
+       espresso instead of ending on a hard edge; full-width frames keep their edges. */
+    .hero-media :global(.film-rectangle) {
+      --feather: clamp(0px, (100vw - 100cqw - 24px) * 0.6, 7%);
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--feather),
+        #000 calc(100% - var(--feather)),
+        transparent 100%
+      );
+    }
+    /* The film control stands below the floating header, on the card's right margin. */
+    .hero-media :global(.playback) {
+      top: max(0.75rem, calc(var(--head) - var(--pad) + 0.5rem));
+      right: var(--inset);
+      z-index: 4;
     }
   }
   /* Below desktop the credits follow the film, so the words above and below it own their

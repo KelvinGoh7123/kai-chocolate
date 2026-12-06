@@ -84,6 +84,32 @@
       transform: translateY(0.5rem);
     }
   }
+  /* Phase 4C: on desktop the header belongs to the opening title card. It floats over the
+     film's top edge where the screen has no room above the picture (16:9 and wider) and keeps
+     the room where there is (16:10, 4:3); its margins are the card's own (StaticHero), so the
+     wordmark stands over "Midnight" and the sound control over the film control and "Caramel".
+     The hero's scrim carries it over the picture. */
+  @media (min-width: 1024px) {
+    .site-header {
+      --fw: min(100vw, 100svh * 1.77273);
+      --card-inset: clamp(
+        calc(var(--fw) * 0.032),
+        calc(
+          max(0px, (100vw - var(--content-width)) / 2) + var(--gutter) - (100vw - var(--fw)) / 2
+        ),
+        calc(var(--fw) * 0.06)
+      );
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      width: 100%;
+      margin: 0;
+      padding-inline: calc((100vw - var(--fw)) / 2 + var(--card-inset));
+      background: transparent;
+    }
+  }
   @media (max-width: 600px) {
     .site-header {
       padding-block: 1rem 0.25rem;
