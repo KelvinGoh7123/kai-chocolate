@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI Phase 4D
+
+No photograph, film file, icon or original was added, changed, regenerated or uploaded; `verify:assets` and `verify:static` (the original film's four files byte for byte) pass. Image downloads are unchanged at every size measured. Evidence is local in ignored `artifacts/p4d-review/`. Every rights item stays open.
+
 ## KAI Phase 4C
 
 No photograph, film file, icon or original was added, changed, regenerated or uploaded. The hero shows the original film's four delivery files unchanged (`verify:static` passes at both bases); only the layout around them changed. Prototype captures, recordings and comparison sheets are local files in ignored `artifacts/p4c-review/`. Every Phase 4B rights item stays open.

@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI Phase 4D — Responsive mastering
+
+- Short landscape band: `(min-width: 640px) and (max-width: 1023px) and (max-height: 500px)`. It takes the Phase 4C title card; phone rules are written as `(max-width: 639px), (max-width: …) and (min-height: 501px)` so they exclude it. Header and card take the phone gutter (1.25rem); header gaps 1rem.
+- `--site-header-height`: the header's measured height (ResizeObserver in SiteHeader); the card's `--head` falls back to 4.75rem.
+- "Midnight" halo on the title card: `0 0 0.08em rgb(22 10 7 / 0.5), 0 0 0.25em rgb(22 10 7 / 0.35)`. Light is only taken away.
+- Closing below 1024 px on screens wider than 1.3:1: the whole photograph, `width: min(100%, 100svh × 1672 / 941)`, centred; sides feathered (6%) where the screen is wider than the source.
+- Edition ledger from 40rem to 63.99rem: `minmax(0, 0.8fr) minmax(0, 1.4fr)`, name and note left, the three credits right.
+
 ## KAI Phase 4C — The expanded title card
 
 - Desktop (1024 px and wider): the header stands over the hero, `position: absolute`, transparent, its inline padding the card's own inset (`--card-inset`: the page's editorial margin measured from the frame, between 3.2% and 6% of the frame width).

@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 4D — Responsive art direction and final mastering
+
+On `feat/kai-phase-4d-responsive-mastering` from Phase 4C `033c2fe`: a whole-site responsive review at 29 sizes with automatic checks; the hero's 17.2 s contrast dip; scroll pacing, rotation, resizing and enlarged text; cross-browser at both bases; implement only demonstrated improvements with fluid, content-driven rules; verification with retries off; local commits only; preview on port 4229. Status: done (see PROJECT_STATUS.md). Next: creative and responsive freeze, then release preparation.
+
 ## KAI Phase 4C — Definitive cinematic hero
 
 On `feat/kai-phase-4c-definitive-hero` from Phase 4B `06a1a77`: capture the existing hero; prototype full-viewport cinema (B) and expanded editorial cinema (C); compare at identical film timestamps across twelve desktop sizes with cropping, contrast and recordings; review the opening journey; implement only a direction that is stronger without regressions; review the whole site; verify at both bases with retries off; local commits only; preview on port 4228. Status: done (see PROJECT_STATUS.md). Accepted: C refined (C5). Rejected: B. Next: creative freeze, then the Phase 4B owner blockers.

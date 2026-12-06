@@ -2,6 +2,35 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 4D — Responsive art direction and final mastering
+
+Branch `feat/kai-phase-4d-responsive-mastering` starts from Phase 4C `033c2fe` (verified clean; every earlier branch untouched). The owner approved Phase 4C (hero C5) as the final creative baseline. Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file or original changed. Full report: `artifacts/p4d-review/KAI-PHASE-4D-REPORT.md` (ignored, with all evidence).
+
+### Reviewed
+
+The whole site at 29 sizes (the 27 in the brief plus four landscape phones), walked at reading pace with a screenshot every 0.8 screen and automatic checks for overflow, fixed controls over content, heading breaks, line length, touch targets and empty frames; enlarged text (20, 24 and 32 px); fling, reverse and deep links; rotation while the film plays and mid-page; continuous resizing; resizing during a scrubbed animation; five browser engines at both addresses.
+
+### Implemented
+
+- Phones and small tablets on their side (640 to 1023 px wide, at most 500 px tall) open on the Phase 4C title card: the whole film fills the screen with the header floating over it on one line. Before, the screen was the header and a large "Midnight" over a sliver of the film. 568 × 320 keeps the portrait opening (its header cannot fit one line).
+- The title card reserves the header's measured height, so enlarged text no longer brings the header over "Midnight" (Phase 4C overlapped from 24 px text at 1024 wide and 32 px at 1280 to 1366).
+- "Midnight" has a soft espresso halo on the title card. Measured under the glyphs, the 17.2 s dip rose from 2.82 to 4.92:1 (below 3:1 at 3440 × 1440) to at least 4.97:1 at eight sizes; invisible over the film's dark corner.
+- On landscape screens below 1024 px the closing shows the whole photograph, centred (it stood at the left, height-capped, with an empty band beside it).
+- On tablets and landscape phones the Edition is a two-column ledger.
+- `tests/responsive.spec.ts` (its new-behaviour tests fail on Phase 4C).
+
+### Kept after review
+
+Every chapter's composition at every other size; the Edition's two-line headlines from 1024 to 1366 (consistent and deliberate); "Made for / sharing" from 1920; the small-phone heading breaks; the closing's dark holds; scroll pacing (no change of length except where a layout changed). Rejected: a firmer halo (visible glow at rest) and a local shade behind "Midnight" (4.14:1, darkens the product).
+
+### Verification
+
+`pnpm lint`, `format:check`, 69 unit tests, both builds, `verify:static` at both bases (78 files, the original film byte for byte) and `verify:assets` pass. Chrome e2e with retries off: `/` 241/241 and `/kai-chocolate` 241/241. `pnpm check` failed once in that run on a strict-index type error in the new spec; after the fix it passes with 0 errors, and the spec was rerun 11/11. Cross-browser (Chrome 158, Edge 158, Chromium 156, Firefox 159, Playwright WebKit 27.2, which is not Safari): the Phase 4B audit and a Phase 4D layout probe pass at both bases with identical geometry and no script errors. Performance against Phase 4C: the same 22 requests and image bytes, +290 bytes of script, CLS 0, equal frame pacing. Physical devices, screen readers and real Safari were not tested.
+
+### Recommendation
+
+Freeze the creative and responsive design and proceed to release preparation. The release blockers are unchanged: the rights review (film, its mark, KAI-IMG-01 to 10), physical-device, screen-reader and real Safari checks, the sound decision, the deployment address and an approved share image, and removing the unused KAI-IMG-02/03/04 derivatives.
+
 ## KAI Phase 4C — Definitive cinematic hero
 
 Branch `feat/kai-phase-4c-definitive-hero` starts from Phase 4B `06a1a77` (verified clean; every earlier branch untouched). Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file or original changed. Full report: `artifacts/p4c-review/KAI-PHASE-4C-REPORT.md` (ignored, with all evidence).
