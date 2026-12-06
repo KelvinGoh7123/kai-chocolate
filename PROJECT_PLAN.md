@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 5A — Final repository consolidation and release approval
+
+On `feat/kai-phase-5a-release-consolidation` from Phase 4E `2b124c1`, with the design frozen. Scope: verify the repository and its history; review hygiene and sensitive material; verify every production configuration; prepare owner-approval tables for rights, devices and accessibility; check metadata readiness; run full verification with retries off and compare with 4E; plan the integration into `main`; write Cloudflare deployment instructions; local commits only; preview on port 4231. Status: done (see PROJECT_STATUS.md). Next, with the owner: rights, devices, sound and address, then approval of the fast-forward of `main` and of a deployment phase.
+
 ## KAI Phase 4E — Release preparation and production candidate
 
 On `feat/kai-phase-4e-release-preparation` from Phase 4D `7994f1b`, with the creative and responsive design frozen. The scope:

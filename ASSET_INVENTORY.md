@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI Phase 5A — final consolidation
+
+No media, font or original changed. `verify:assets` and `verify:static` pass at both bases, and the output is byte-identical to Phase 4E (67 files, 15,457,542 bytes) apart from the build timestamp. Git history holds no original, master or audio file. `.gitignore` now also covers any audio format and stray root photographs and films. The Phase 4E rights table below stands unchanged, and nothing in it is approved. The owner-approval form of it is the release checklist in PROJECT_STATUS.md.
+
 ## KAI Phase 4E — release candidate and publication-rights inventory
 
 **Retired derivatives.** The twelve WebP derivatives of KAI-IMG-02, 03 and 04 (854,892 bytes) were traced through every reference: components, the media manifest, the film poster and final frame, page metadata, the no-script and reduced-motion pages, build scripts and verifiers. They are not shown anywhere on the page, and they have not been since V2.4. They left `static/`, the production output and the script bundle. Their records moved to `src/lib/media/retired-image-derivatives.json`, and `verify:static` refuses to publish or name them. `optimize-images.py` still audits the three originals but writes no derivatives for them. The three originals and every master are untouched (`verify:assets` passes).

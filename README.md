@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 5A is on `feat/kai-phase-5a-release-consolidation`: final consolidation. Development is complete, the design is frozen and the output is the Phase 4E release candidate. Every hosting and sound configuration is verified, and the Cloudflare steps are below. Public release waits for the owner: rights, sound, address, devices and screen readers. See the release checklist in PROJECT_STATUS.md.
+
 Phase 4E is on `feat/kai-phase-4e-release-preparation`: the release candidate. The design is frozen; three measured fixes (a no-script header with enlarged text, the sound control on phones on their side, 44 px touch rows), the unused photograph derivatives removed, the public address and sound design chosen at build time, licence notices shipped, and a release checklist. It is not publicly release-ready: rights, sound, address, share image, devices and screen readers wait for the owner. See PROJECT_STATUS.md.
 
 Phase 4D is on `feat/kai-phase-4d-responsive-mastering`: responsive mastering. Phones on their side now open on the full film, the closing and the Edition are composed for landscape and tablets, "Midnight" stays legible over the whole film, and enlarged text no longer collides with the opening. See PROJECT_STATUS.md.
@@ -165,6 +167,56 @@ With `SITE_URL` the page publishes a canonical link and `og:url`; without it, ne
 7. Run the device checklist on a real phone.
 
 **Rollback.** Each deployment should be a tagged commit. To roll back, redeploy the previous tag's `build/` output: on GitHub Pages, re-run the previous successful workflow or push the previous build to the publishing branch. Nothing in the site stores visitor data, so a rollback needs no migration.
+
+### Cloudflare static hosting (recommended, not configured)
+
+Cloudflare now recommends Workers with static assets for new static sites (Pages still works). No Worker script is needed: Cloudflare serves the `build/` folder as it is. Nothing below has been created; these are the values to use once the owner approves a deployment.
+
+**Settings when connecting the repository** (Workers & Pages → Create → Import a repository):
+
+| Setting        | Value                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Build command  | `pnpm install --frozen-lockfile && pnpm build`                                                                |
+| Deploy command | `npx wrangler deploy`                                                                                         |
+| Node version   | the one in `.node-version`                                                                                    |
+| `BASE_PATH`    | empty (the site sits at the root of its address)                                                              |
+| `SITE_URL`     | the confirmed address, for example `https://<your-domain>/` or `https://kai-chocolate.<account>.workers.dev/` |
+| `KAI_SOUND`    | `v218` (D), `v217-c` (C) or `off`, after the owner has listened                                               |
+
+**`wrangler.jsonc`** at the repository root, added in the deployment phase (not yet in the repository):
+
+```jsonc
+{
+  "name": "kai-chocolate",
+  "compatibility_date": "<the deployment date>",
+  "assets": {
+    "directory": "./build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+}
+```
+
+**`static/_headers`**, also added in the deployment phase. Cloudflare reads it from the output and does not publish it. `scripts/verify-static.mjs` must allow it in the same change, because the check refuses unlisted files:
+
+```text
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=86400
+/fonts/*
+  Cache-Control: public, max-age=86400
+```
+
+Without a rule, Cloudflare serves every file with `max-age=0, must-revalidate`, so the page and `_app/version.json` always revalidate. Cloudflare answers the film's range requests itself.
+
+**HTTPS** is automatic on `*.workers.dev` and on a custom domain added under the Worker's Domains & Routes. Cloudflare creates any DNS record itself, and only when the owner adds the domain.
+
+**Subdirectory hosting** (for example `https://<portfolio>/kai-chocolate/`) instead uses `BASE_PATH=/kai-chocolate` and `pnpm build:pages`. The output must then be placed at `/kai-chocolate/` on that host.
+
+**Rollback:** in the Worker's Deployments tab, choose the previous deployment and roll back, or run `npx wrangler rollback`. The site stores no visitor data, so nothing needs migrating.
+
+**Portfolio integration:** link to the KAI address from the portfolio, using the share text "KAI Chocolate — Midnight Caramel" and the fictional-brand note. Do not embed it in an iframe: the film's autoplay, the scroll choreography and the sound control are designed for a full page. Any screenshots or video shown on the portfolio inherit the pending rights of the film and photographs.
 
 ## Local network preview
 

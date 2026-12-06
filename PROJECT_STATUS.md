@@ -2,6 +2,93 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 5A — Final repository consolidation and release approval
+
+Branch `feat/kai-phase-5a-release-consolidation` starts from Phase 4E `2b124c1`, which was clean. Every earlier branch is untouched. The owner approved Phase 4E as the final technical release candidate, and the design is frozen.
+
+Nothing was merged, pushed, published, uploaded or deployed. No photograph, film, original or master changed. The production output is byte-identical to Phase 4E apart from SvelteKit's build timestamp. The full report is in `artifacts/p5a-review/KAI-PHASE-5A-REPORT.md` (ignored).
+
+### Repository
+
+- `main` is `d5a1086` (Phase 2) and is an ancestor of this branch, so integration is a fast-forward with no conflicts. There are 48 local branches and no remote.
+- 164 files are tracked. History contains no original photograph, film, audio file, environment file or credential. The largest blobs are the two delivery films (7.6 and 3.8 MB).
+- Ignored development material stays local: `artifacts/` (5.8 GB of reviews, renders and logs), the seven originals, `build/`, `test-results/`, `node_modules/` and `.taste-skill/`. The archived V2.22 tools are tracked under `archive/`, which no build reads.
+- **Hygiene fix (`2d24230`):** `.gitignore` now also keeps out stray photographs and films dropped at the root, every audio format, and local agent settings. Before, only the named originals were covered, so a new root image or an `.m4a` could have been committed by accident. No tracked file became ignored.
+- **Reported, not changed (owner decision):**
+  1. Every commit carries the author's personal email address. If the repository is ever made public, that address becomes public too. Future commits can use a GitHub no-reply address; changing the existing commits would rewrite history.
+  2. `PROJECT_STATUS.md` (seven early Phase 3 entries) and `archive/.../engine.py` name local evidence paths under the Windows user folder (`<local folder>/...`). These show a generic account name and no personal data.
+
+### Production configuration (each built, verified and inspected)
+
+| Build                                         | Result                                                       |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| Root, D (default)                             | 67 files; no canonical link, `og:url` or `og:image`          |
+| Root with `SITE_URL=https://example.invalid/` | Canonical link and `og:url` equal the address; no `og:image` |
+| `/kai-chocolate`, with and without `SITE_URL` | As above, under the base                                     |
+| Root, C (`v217-c`)                            | A different script bundle; the control is present            |
+| Root, silent (`off`)                          | No control                                                   |
+
+- **Sound in every build:** no audio context at load or while scrolling. With D or C, exactly one context starts after the visitor presses the control.
+- **Rejected settings:** an http address, an address that does not end in the base, an unknown sound design and a malformed `BASE_PATH` each stop the build.
+
+### Verification
+
+- Retries were off throughout.
+- `pnpm check` reported 0 errors. `lint`, `format:check` and the 79 unit tests passed, as did both builds, `verify:static` at both bases and `verify:assets`.
+- **Chrome e2e:** 246/246 at `/` and 246/246 at `/kai-chocolate`.
+- **Cross-browser:** Chrome 158, Edge 158, Chromium 156, Firefox 159 and Playwright WebKit 27.2 (which is not Safari). Every engine gave identical geometry at both bases, matching Phase 4E, with no script errors.
+- **Compared with Phase 4E:**
+  - the same 67 files and 15,457,542 bytes;
+  - the same 22 requests and the same image, film and script bytes;
+  - CLS 0, unchanged page heights and equal frame pacing.
+
+### Release checklist
+
+The four statuses mean:
+
+- **Verified:** checked technically here.
+- **Owner:** needs the owner's approval.
+- **External:** needs a device or person that wasn't available here.
+- **Blocking:** blocks public deployment until resolved.
+
+| Item                                                                        | Status             | What is needed                                                                                                         |
+| --------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Code, tests, both builds, static and media verification, cross-browser      | Verified           | —                                                                                                                      |
+| Production configurations (root, subdirectory, D, C, silent, address)       | Verified           | —                                                                                                                      |
+| Film (Dreamina): licence for portfolio use                                  | Owner, Blocking    | The account, plan and terms that applied on 12 November 2026                                                           |
+| Dreamina mark and AI badge (hidden by the overlay, shown in forced colours) | Owner, Blocking    | Written permission to conceal; or show the mark; or keep the overlay and say on the page that the film is AI-generated |
+| KAI-IMG-01 to 10                                                            | Owner, Blocking    | The tool, account, date and terms for each; confirmation that the artwork and the "KAI" name are the owner's           |
+| Canonical wrapper and bar masters (ImageGen)                                | Owner, Blocking    | The account, date and saved terms; a proofread of the wrapper's small print                                            |
+| Share image, concept A                                                      | Owner              | Approve the wrapper master's rights, then publish it (the site works without it)                                       |
+| Fonts, runtime libraries, synthesised sound                                 | Verified           | Licences confirmed; notices ship                                                                                       |
+| `Refined Moments.mp3`                                                       | Verified           | It never ships and is now ignored with all other audio                                                                 |
+| Sound direction (D, C or silent)                                            | Owner, Blocking    | A listening decision on a phone and on speakers                                                                        |
+| Public address and hosting                                                  | Owner, Blocking    | The domain or `workers.dev` name; `SITE_URL` and `BASE_PATH`                                                           |
+| Search indexing before rights clear                                         | Owner              | Index, or add `noindex` until cleared                                                                                  |
+| Physical iPhone with Safari                                                 | External, Blocking | Not tested: no device or evidence available                                                                            |
+| Physical Android with Chrome                                                | External, Blocking | Not tested                                                                                                             |
+| Tablet                                                                      | External           | Not tested                                                                                                             |
+| Desktop Safari                                                              | External           | Not tested (no Mac); Playwright WebKit is not Safari                                                                   |
+| NVDA                                                                        | External           | Not tested                                                                                                             |
+| VoiceOver                                                                   | External           | Not tested                                                                                                             |
+| TalkBack                                                                    | External           | Not tested                                                                                                             |
+| Sound listening                                                             | External, Owner    | Not done; see the device checklist, step 6                                                                             |
+| Wi-Fi preview for devices                                                   | Owner              | Still refused: the Wi-Fi is marked Public; settings unchanged                                                          |
+| Merge into `main`                                                           | Owner              | Fast-forward commands in the report                                                                                    |
+| Deployment                                                                  | Blocking           | Every Blocking item above, then explicit approval                                                                      |
+
+### Recommendation
+
+Development is complete. The site is technically ready for a controlled deployment, but it is **not publicly release-ready**: the rights, the sound choice, the address and physical-device checks remain open.
+
+The order from here:
+
+1. Settle the rights table.
+2. Run `artifacts/p4e-review/DEVICE-AND-SCREEN-READER-CHECKS.md` on real devices.
+3. Choose the sound and the address.
+4. Approve the fast-forward of `main`.
+5. Approve a deployment phase that adds `wrangler.jsonc` and `_headers` (README).
+
 ## KAI Phase 4E — Release preparation and production candidate
 
 Branch `feat/kai-phase-4e-release-preparation` starts from Phase 4D `7994f1b` (verified clean; every earlier branch untouched). The creative and responsive design is frozen: only demonstrated release-quality issues were changed. Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file, original or master changed. Full report: `artifacts/p4e-review/KAI-PHASE-4E-REPORT.md` (ignored, with all evidence).
