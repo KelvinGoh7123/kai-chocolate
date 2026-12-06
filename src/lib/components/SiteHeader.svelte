@@ -1,9 +1,26 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
   import SoundControl from './SoundControl.svelte';
+
+  let header: HTMLElement;
+
+  // Phase 4D: the opening title card reserves the header's real height, so a header that wraps
+  // (enlarged text) never stands over "Midnight". Without scripts the card assumes one line.
+  onMount(() => {
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty('--site-header-height', `${Math.ceil(header.offsetHeight)}px`),
+    );
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--site-header-height');
+    };
+  });
 </script>
 
-<header id="page-top" class="site-header frame" tabindex="-1">
+<header id="page-top" class="site-header frame" tabindex="-1" bind:this={header}>
   <a class="wordmark" href={resolve('/')} aria-label="KAI Chocolate home"
     ><span>KAI</span><span>Chocolate</span></a
   >
@@ -89,7 +106,7 @@
      the room where there is (16:10, 4:3); its margins are the card's own (StaticHero), so the
      wordmark stands over "Midnight" and the sound control over the film control and "Caramel".
      The hero's scrim carries it over the picture. */
-  @media (min-width: 1024px) {
+  @media (min-width: 1024px), (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
     .site-header {
       --fw: min(100vw, 100svh * 1.77273);
       --card-inset: clamp(
@@ -108,6 +125,18 @@
       margin: 0;
       padding-inline: calc((100vw - var(--fw)) / 2 + var(--card-inset));
       background: transparent;
+    }
+  }
+  /* Phase 4D: on a phone or small tablet turned on its side the title card's margins leave about
+     600 px, so the header takes the phone's own gutter and its gaps close to 1rem to keep it on
+     one line above the film (the title card takes the same gutter, so the two stay aligned). */
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+    .site-header {
+      --gutter: 1.25rem;
+      column-gap: 1rem;
+    }
+    nav {
+      column-gap: 1rem;
     }
   }
   @media (max-width: 600px) {

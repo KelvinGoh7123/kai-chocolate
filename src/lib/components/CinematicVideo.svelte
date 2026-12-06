@@ -291,7 +291,7 @@
   /* Phones: the frame is too small to share a corner with the product, so the control steps
      out of the picture to the end of the title line above it. Only its mark shows there; the
      words stay its accessible name. */
-  @media (max-width: 700px) {
+  @media (max-width: 639px), (max-width: 700px) and (min-height: 501px) {
     .playback {
       top: auto;
       bottom: 100%;

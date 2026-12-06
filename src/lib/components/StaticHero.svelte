@@ -159,13 +159,17 @@
      never cropped. The words keep their Phase 4B size and margin (the size of a frame beneath
      the header), so a larger picture never brings the product under them, and where the frame
      is narrower than the screen its sides feather into the espresso. */
-  @media (min-width: 1024px) {
+  /* Phase 4D: a phone or small tablet turned on its side (640 to 1023 px wide, at most 500 px
+     tall) is already a film-shaped screen, so it opens on the same title card instead of the
+     portrait stack, which left the film below the fold. */
+  @media (min-width: 1024px), (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
     .hero {
       container-type: inline-size;
       padding-block: 0;
     }
     .hero-stage {
-      --head: 4.75rem;
+      /* The header's height: measured (it may wrap with enlarged text), else one line. */
+      --head: var(--site-header-height, 4.75rem);
       /* The header's share of the screen the picture does not need (0 on 16:9 and wider). */
       --pad: min(var(--head), max(0px, 100svh - min(100cqw, 100svh * 1.77273) / 1.77273));
       /* The Phase 4B title size: 7.4% of a frame that stands beneath the header. */
@@ -195,6 +199,15 @@
     }
     .title-caramel {
       margin-inline-end: -0.02em;
+    }
+    /* Phase 4D: a soft halo of the espresso around the letters of "Midnight" only, so they keep
+       their edge where the rising wrapper's lit rim passes beneath them (about 17 s into the
+       film). Light is only taken away, close to the glyphs; no box, and over the film's dark
+       corner, where the word usually stands, it cannot be seen. */
+    .title-midnight .hero-word {
+      text-shadow:
+        0 0 0.08em rgb(22 10 7 / 0.5),
+        0 0 0.25em rgb(22 10 7 / 0.35);
     }
     .hero-top {
       z-index: 2;
@@ -264,10 +277,16 @@
       z-index: 4;
     }
   }
+  /* Phase 4D: the phone's own gutter on a short landscape screen, shared with the header. */
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+    .hero-stage {
+      --gutter: 1.25rem;
+    }
+  }
   /* Below desktop the credits follow the film, so the words above and below it own their
      rows outright, also with enlarged text. The film runs edge to edge on tablets as on
      phones; only the words keep the page gutter. */
-  @media (max-width: 1023px) {
+  @media (max-width: 639px), (max-width: 1023px) and (min-height: 501px) {
     .hero-stage {
       grid-template-rows: var(--line) auto var(--line) auto auto;
       padding-inline: 0;
@@ -293,7 +312,7 @@
     }
   }
   /* Phones: the film runs edge to edge between the two words. */
-  @media (max-width: 700px) {
+  @media (max-width: 639px), (max-width: 700px) and (min-height: 501px) {
     .hero {
       --title: min(23.5vw, 7rem);
       --line: calc(var(--title) * 0.9);
