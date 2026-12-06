@@ -2,6 +2,22 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 5D.3 — Approved Git history sanitisation
+
+7 December 2026, approved by the owner. The original repository and its history are kept: no new repository, no squash, no deleted branch or tag, no change to the website. Nothing was pushed or deployed.
+
+**Before:** clean tree; `main` at `2e08586` (the 5D.1/5D.2 record, committed by the owner with the no-reply identity); local identity `GohKaiBoon <225302253+KelvinGoh7123@users.noreply.github.com>`.
+
+**Backup:** every ref (49 branches, `v1.0.0-rc.1`, `refs/backup/main-before-5b`) and all objects in `artifacts/p5d3-review/kai-full-history-before-sanitising.bundle` (16.6 MB), checked with `git bundle verify` and against the full ref list before any rewrite. It lies in the Git-ignored `artifacts/` folder, is not a ref and cannot be pushed; it is not to be deleted.
+
+**Rewrite** (`artifacts/p5d2-review/sanitize-history.sh`, corrected before running: an index filter that edits Markdown blobs without a checkout, the tag recreated with its original tagger name, date and message, a bundle-versus-refs check): all 123 commits on 49 branches, the backup ref and the tag. Author, committer and tagger email changed from the personal Gmail address to the no-reply address; in Markdown only, the Gmail address became `<owner email>`, its user name `<owner>`, and `C:/Users/User/.codex` evidence paths `<local evidence folder, not in Git>/`. Kept exactly: every commit message, author and committer name and date, parent order (branch topology) and every non-Markdown blob. Every hash changed; the full map is `artifacts/p5d3-review/old-to-new.txt`. Key commits: `d5a1086` → `fe168fd` (`refs/backup/main-before-5b`), `79aa0e3` → `74d1aa0` (`v1.0.0-rc.1`), `6b9a5b5` → `f0679bd` (Cloudflare branch), `a0a5fb4` → `54cc198` (5D.0 branch), `2e08586` → `f6ca570` (`main` before this record). Hashes quoted in earlier sections of this file are the pre-sanitisation ones. The old refs remain locally under `refs/original/` (never push them; `git push --mirror` must never be used).
+
+**Audit after the rewrite** (every commit and blob reachable from `main` and the tag, and from all branches and tags): one author and committer address in all 246 metadata fields (the no-reply address) and one name; the tag's tagger is the no-reply address; no commit message names the Gmail address, its user name or a local path; no blob contains the Gmail address, its user name, a `C:/Users` path, OneDrive or "My Materials" paths, private network addresses or credential patterns; no blob matches an original media hash; no bundle, audio, `.env`, key, local settings, `artifacts/`, build or dependency path. Remaining by design: the author name `GohKaiBoon`, the upstream MIT notice's e-mail in `THIRD-PARTY-NOTICES.txt`, prose mentions of the `.codex` folder name, and the archived `engine.py`, which builds a `~/.codex` path without a user name. Audit commands must name the public refs (`--branches --tags`) or put `--exclude=refs/original/*` before `--all`; after `--all` the exclusion has no effect.
+
+**Verification on the sanitised `main`** (Windows 11, Chrome, retries off): frozen install; `pnpm check` 0 errors; lint and format pass; unit 79/79 plain and with the release variables; root build and `verify:static` (67 files); `/kai-chocolate` build with `SITE_URL=https://kelvingoh7123.github.io/kai-chocolate/` and `KAI_SOUND=v218`, `verify:static /kai-chocolate` (67 files, 69 references); `verify:assets` 7 originals and 5 photographs unchanged; full browser suite 246/246. `src/`, `static/`, the package and build files are identical to `v1.0.0-rc.1`.
+
+**Rights (unchanged, nothing approved):** display and redistribution of the Dreamina commercial (terms conditional, generally non-commercial, watermark guidance), its covered mark and any AI label, the provenance of KAI-IMG-01 to 10, and the wrapper and bar masters. The first push publishes the delivery film and photographs as files.
+
 ## KAI Phase 5D.2 — Final publication preparation (original repository)
 
 6 December 2026. The owner made `KelvinGoh7123/kai-chocolate` public; it is still empty (no refs on `origin`). The original repository is kept: no new folder or repository, no squash, no deleted branch or tag. Nothing was pushed or deployed and the website is unchanged.

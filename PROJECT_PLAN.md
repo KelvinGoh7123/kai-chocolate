@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 5D.3 — Approved Git history sanitisation
+
+Back up every ref to a verified ignored bundle, rewrite all commits and the tag to the no-reply address, clean the Markdown records of the personal email, its user name and local paths, audit everything reachable from the public refs, and re-verify `main`. Status: done locally (see PROJECT_STATUS.md). Next, with the owner: the rights decisions, listening to sound D, then the manual push, Pages setup and deployment.
+
 ## KAI Phase 5D.1 — Original repository integration and GitHub preparation
 
 Option A chosen by the owner: fast-forward `main` to the 5D.0 branch, keep every branch, tag and record, add `origin` (`KelvinGoh7123/kai-chocolate`, private), verify `main`, and hand over manual push and Pages instructions. Status: done locally (see PROJECT_STATUS.md). Next, with the owner: the no-reply identity, the push, the plan or visibility that Pages needs, the rights, and the first deployment.
