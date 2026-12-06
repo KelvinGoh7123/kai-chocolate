@@ -26,6 +26,9 @@ SUPPLIED_SOURCES = {
     'ritual': ('KAI-IMG-09 — The Midnight Ritual.png', '7C7F3A3E76A19F564722CD40218B70CAED91B79096197C7C3C87C436209E8F11'),
     'elements': ('KAI-IMG-10 — Three Elements.png', '79CA177729B2BC5C9B044CC310F6C9D97285D940A4E2E526AA7A4E30A750FFD0'),
 }
+# Phase 4E: KAI-IMG-02, 03 and 04 are no longer shown on the site. Their originals stay audited
+# (--check verifies them), but no derivative is written for them.
+RETIRED = {'packaging', 'whole', 'break'}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 parser.add_argument('--canonical-dir', type=Path, help='External folder holding both Phase 3.9A candidate masters')
@@ -58,6 +61,8 @@ from PIL import Image
 DESTINATION.mkdir(parents=True, exist_ok=True)
 records = {}
 for key, (filename, _) in SOURCES.items():
+    if key in RETIRED:
+        continue
     source = source_dir / filename
     original_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     records[key] = []

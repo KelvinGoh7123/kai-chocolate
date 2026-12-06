@@ -8,6 +8,7 @@ import { mediaManifest, suppliedPhotographs } from '../src/lib/media/manifest.ts
 import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
 import canonicalImageDerivatives from '../src/lib/media/canonical-image-derivatives.json' with { type: 'json' };
 import suppliedImageDerivatives from '../src/lib/media/supplied-image-derivatives.json' with { type: 'json' };
+import retiredImageDerivatives from '../src/lib/media/retired-image-derivatives.json' with { type: 'json' };
 import videoDerivatives from '../src/lib/media/video-derivatives.json' with { type: 'json' };
 import fontAssets from '../src/lib/media/font-assets.json' with { type: 'json' };
 import brandIcons from '../src/lib/media/brand-icons.json' with { type: 'json' };
@@ -144,6 +145,29 @@ for (const [role, film] of Object.entries(videoDerivatives)) {
     `Original commercial changed: ${role} ${film.src}`,
   );
 }
+
+// Phase 4E: the retired KAI-IMG-02, 03 and 04 derivatives (never shown since V2.4) are never
+// published, nor named by the page or its scripts.
+const retiredNames = Object.values(retiredImageDerivatives)
+  .flat()
+  .map((image) => image.src.slice(image.src.lastIndexOf('/') + 1));
+for (const image of Object.values(retiredImageDerivatives).flat()) {
+  const bytes = await readFile(join(root, image.src.slice(1))).catch(() => undefined);
+  assert(!bytes, `Retired derivative published: ${image.src}`);
+}
+/** @param {string} directory */
+async function refusesRetired(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) await refusesRetired(path);
+    else if (['.html', '.js', '.css', '.json'].includes(extname(path))) {
+      const content = await readFile(path, 'utf8');
+      for (const name of retiredNames)
+        assert(!content.includes(name), `Retired derivative named in ${relative(root, path)}`);
+    }
+  }
+}
+await refusesRetired(root);
 
 // Every recorded icon ships, and the page names each one.
 for (const icon of brandIcons) {

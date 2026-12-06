@@ -148,12 +148,12 @@ describe('public output boundary', () => {
 
   it('accepts an exact approved WebP derivative and its responsive reference', () => {
     const directory = outputFixture(
-      '<img alt="KAI packaging" src="/media/images/kai-packaging-480.webp" srcset="/media/images/kai-packaging-480.webp 480w" width="480" height="270">',
+      '<img alt="KAI master" src="/media/images/kai-master-480.webp" srcset="/media/images/kai-master-480.webp 480w" width="480" height="270">',
     );
     mkdirSync(join(directory, 'media/images'), { recursive: true });
     copyFileSync(
-      fileURLToPath(new URL('../../static/media/images/kai-packaging-480.webp', import.meta.url)),
-      join(directory, 'media/images/kai-packaging-480.webp'),
+      fileURLToPath(new URL('../../static/media/images/kai-master-480.webp', import.meta.url)),
+      join(directory, 'media/images/kai-master-480.webp'),
     );
     expect(inspect(directory).status).toBe(0);
   });
@@ -186,11 +186,23 @@ describe('public output boundary', () => {
     expect(result.stderr).toContain('Original commercial missing from the build');
   });
 
+  it('rejects a script that still names a retired derivative', () => {
+    const directory = outputFixture();
+    mkdirSync(join(directory, '_app'), { recursive: true });
+    writeFileSync(
+      join(directory, '_app/stale.js'),
+      'export const src = "/media/images/kai-whole-480.webp";',
+    );
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Retired derivative named');
+  });
+
   it('rejects changed bytes under an approved derivative filename', () => {
     const directory = outputFixture();
     mkdirSync(join(directory, 'media/images'), { recursive: true });
     writeFileSync(
-      join(directory, 'media/images/kai-packaging-480.webp'),
+      join(directory, 'media/images/kai-master-480.webp'),
       'corrupted derivative fixture',
     );
     const result = inspect(directory);

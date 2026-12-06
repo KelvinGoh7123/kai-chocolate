@@ -279,7 +279,9 @@ export const suppliedPhotographs = [
   publicBuildApproved: false as const,
 }));
 
-/** Deliberate WebP derivatives. No original metadata is used by the route. */
+/** Deliberate WebP derivatives. No original metadata is used by the route.
+ * Phase 4E: the KAI-IMG-02, 03 and 04 derivatives were never shown after V2.4 and are retired
+ * (records kept in retired-image-derivatives.json; verify:static refuses to publish them). */
 export const productImages = {
   canonicalWrapper: {
     sources: canonicalImageDerivatives['canonical-wrapper'],
@@ -289,21 +291,6 @@ export const productImages = {
   canonicalBar: {
     sources: canonicalImageDerivatives['canonical-bar'],
     alt: 'An intact dark chocolate bar with eight diagonally scored panels and a KAI emboss.',
-    focal: '50% 50%',
-  },
-  packaging: {
-    sources: imageDerivatives.packaging,
-    alt: 'Copper-lettered KAI Midnight Caramel packaging standing upright on a dark stone surface.',
-    focal: '63% 50%',
-  },
-  whole: {
-    sources: imageDerivatives.whole,
-    alt: 'An unwrapped dark chocolate bar with angular, faceted segments catching warm light.',
-    focal: '58% 60%',
-  },
-  break: {
-    sources: imageDerivatives.break,
-    alt: 'Two broken chocolate pieces reveal a bridge of caramel and roasted almonds inside.',
     focal: '50% 50%',
   },
   liquid: {
