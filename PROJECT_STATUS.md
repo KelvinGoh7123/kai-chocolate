@@ -2,6 +2,61 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 4E — Release preparation and production candidate
+
+Branch `feat/kai-phase-4e-release-preparation` starts from Phase 4D `7994f1b` (verified clean; every earlier branch untouched). The creative and responsive design is frozen: only demonstrated release-quality issues were changed. Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file, original or master changed. Full report: `artifacts/p4e-review/KAI-PHASE-4E-REPORT.md` (ignored, with all evidence).
+
+### Findings and fixes (each measured before and after)
+
+- **No-script header with enlarged text.** Without scripts nothing measures the header, so the 4.75rem reserve was too small once the reader's text was enlarged: in Phase 4D (Firefox) the header covered "Midnight" from 20 px text on landscape phones, from 24 px up to 1024 wide and from 32 px up to 1366. Fix: under `(scripting: none) and (max-width: 63.99em)` the header stands in the page's flow and the title card reserves nothing. After: no overlap at any of 13 sizes × 4 text sizes. With scripts, and wider screens at the reader's text size, nothing changed. Trade-off: a no-script landscape phone at default text now shows the header above the film (the film starts 76 px down).
+- **Sound control on short landscape screens.** With sound off, the docked control sat over passing words at 76 to 105 of every 216 to 264 scroll steps (667 × 375 to 1000 × 450). It now docks on screens at most 500 px tall only while sound is on, as on portrait phones: 0 overlaps. Desktop unchanged.
+- **Touch comfort.** The wordmark's touch area grew from 37 to 44 px and, on coarse pointers, the chapter-index rows from 32 to 44 px, without visual change. Other controls already met 44 px; the remaining low readings were measurement artifacts at the screen's edge.
+- **Unused derivatives.** The twelve KAI-IMG-02/03/04 WebP files (854,892 bytes) were traced through every reference and removed from `static/` and the output; `verify:static` refuses to publish or name them. Originals and masters untouched. See ASSET_INVENTORY.md.
+- **Public address.** `SITE_URL` at build time (https, ending in `BASE_PATH`) is the only source of the canonical link and `og:url`; no domain is in the code. Unset, neither is published. `og:image` stays refused.
+- **Sound per build.** `KAI_SOUND` chooses `v218` (D, default), `v217-c` (C) or `off`; an unknown value stops the build.
+- **Licence notices.** `static/THIRD-PARTY-NOTICES.txt` (Svelte, SvelteKit, devalue, clsx, esm-env; MIT), written by `pnpm notices` and required by `verify:static`.
+- `tests/release-candidate.spec.ts` (5 tests).
+
+### Rejected or left alone
+
+Every creative and responsive choice of Phase 4D; a `robots.txt` (crawlers ignore it under a project path); a `noindex` tag (an owner decision); hiding the film overlay's mark in forced colours (a rights decision); any change to network or firewall settings for the Wi-Fi preview (it still refuses because the Wi-Fi is marked Public).
+
+### Sound options
+
+D (`v218`) and C (`v217-c`) behave identically: off by default, no audio context at load or while scrolling, one only after the visitor's press, silent on hidden tabs and chapter jumps. `off` builds have no control and no audio context. No audio file ships. The choice is the owner's; listening steps are in the device checklist.
+
+### Verification
+
+Retries off throughout. `pnpm check` (0 errors), `lint`, `format:check`, 79 unit tests, both builds, `verify:static` at both bases (67 files, the original film byte for byte) and `verify:assets` pass. Chrome e2e: `/` 246/246 and `/kai-chocolate` 246/246. Cross-browser (Chrome 158, Edge 158, Chromium 156, Firefox 159, Playwright WebKit 27.2, which is not Safari): the Phase 4B audit and the Phase 4D layout probe pass at both bases with identical geometry in every engine and no script errors; the only failed request is the film's aborted range request in Chromium-based browsers (normal), and WebKit has no Web Audio, so it shows no sound control, as before. Accessibility audits (structure, 30 tab stops with visible focus, reflow, text spacing, contrast, contrast over media, forced colours, Tasting announcements) match Phase 4D. Against Phase 4D (Chrome, six sizes): the same 22 requests, the same image bytes (1,405,202 at 1920 × 1080) and film, page heights unchanged, CLS 0, equal frame pacing, 2,219 fewer script bytes; the output fell from 78 files and 16,307,682 bytes to 67 files and 15,457,542 bytes (CSS +306 bytes). Physical devices, screen readers and real Safari were not tested.
+
+### Release checklist
+
+Labels: **Verified** (checked here), **Owner approval required**, **External verification required** (needs a device, person or service not available here), **Blocked** (cannot proceed until an earlier item is done).
+
+| Item                                                                                 | Status                                                 |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Type check, lint, formatting, 79 unit tests                                          | Verified                                               |
+| Builds at `/` and `/kai-chocolate`; `verify:static` and `verify:assets`              | Verified                                               |
+| Chrome e2e with retries off: 246/246 at both bases                                   | Verified                                               |
+| Cross-browser (Chrome, Edge, Chromium, Firefox, Playwright WebKit)                   | Verified (emulated; WebKit is not Safari)              |
+| No-script, reduced motion, enlarged text, forced colours, reflow, contrast, keyboard | Verified (automated; not a compliance claim)           |
+| Unused derivatives removed; originals and the film byte for byte                     | Verified                                               |
+| Licence notices ship (code and fonts)                                                | Verified                                               |
+| Film and its Dreamina mark and AI badge: rights and labelling                        | Owner approval required                                |
+| KAI-IMG-01 to 10 and the canonical masters: rights                                   | Owner approval required                                |
+| Sound: D, C or silent                                                                | Owner approval required                                |
+| Hosting and public address (`SITE_URL`, `BASE_PATH`)                                 | Owner approval required                                |
+| Share image (concept A)                                                              | Blocked (needs the wrapper master's rights)            |
+| Search indexing before rights clear (`noindex` or not)                               | Owner approval required                                |
+| Physical iPhone, Android and tablet                                                  | External verification required                         |
+| Real Safari (iOS and macOS)                                                          | External verification required                         |
+| NVDA, VoiceOver and TalkBack                                                         | External verification required                         |
+| Deployment and post-deployment checks (README)                                       | Blocked (needs every item above and explicit approval) |
+
+### Recommendation
+
+The site is a release candidate in code, not publicly release-ready: the rights decisions, the sound choice, the address and the share image need the owner, and devices, real Safari and screen readers need checks on real hardware. Next: the owner works through `artifacts/p4e-review/DEVICE-AND-SCREEN-READER-CHECKS.md` and the rights table in ASSET_INVENTORY.md; then an approved deployment phase.
+
 ## KAI Phase 4D — Responsive art direction and final mastering
 
 Branch `feat/kai-phase-4d-responsive-mastering` starts from Phase 4C `033c2fe` (verified clean; every earlier branch untouched). The owner approved Phase 4C (hero C5) as the final creative baseline. Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file or original changed. Full report: `artifacts/p4d-review/KAI-PHASE-4D-REPORT.md` (ignored, with all evidence).

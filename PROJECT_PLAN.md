@@ -1,5 +1,25 @@
 # Project implementation plan
 
+## KAI Phase 4E — Release preparation and production candidate
+
+On `feat/kai-phase-4e-release-preparation` from Phase 4D `7994f1b`, with the creative and responsive design frozen. The scope:
+
+- a no-script fallback for the header over the title card with enlarged text;
+- a review of the docked sound control on short landscape screens;
+- touch comfort measured as usable area;
+- tracing and removing the unused KAI-IMG-02/03/04 derivatives;
+- a publication-rights inventory;
+- sound release options (D, C, silent) without a redesign;
+- search and social metadata with a build-time address and no invented domain;
+- device and screen-reader checklists, and a Wi-Fi preview within the existing safeguards;
+- automated accessibility checks;
+- full verification at both bases with retries off, cross-browser, and a comparison with 4D;
+- deployment instructions without deploying;
+- a release checklist;
+- local commits only, with a preview on port 4230.
+
+Status: done (see PROJECT_STATUS.md). Next, all with the owner: the rights decisions, physical devices and real Safari, screen readers, the sound choice, the hosting address, and approval of the share image. Then deployment, which needs explicit approval.
+
 ## KAI Phase 4D — Responsive art direction and final mastering
 
 On `feat/kai-phase-4d-responsive-mastering` from Phase 4C `033c2fe`: a whole-site responsive review at 29 sizes with automatic checks; the hero's 17.2 s contrast dip; scroll pacing, rotation, resizing and enlarged text; cross-browser at both bases; implement only demonstrated improvements with fluid, content-driven rules; verification with retries off; local commits only; preview on port 4229. Status: done (see PROJECT_STATUS.md). Next: creative and responsive freeze, then release preparation.

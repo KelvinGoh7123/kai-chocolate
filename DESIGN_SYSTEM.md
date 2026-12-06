@@ -2,6 +2,12 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI Phase 4E — Release candidate (no visual change on the designed screens)
+
+- **No-script header.** Under `(scripting: none) and (max-width: 63.99em)` the header is `position: static` on espresso, and the title card's `--head` is 0. In em, the rule follows the reader's own text size, so on wider screens at the default size the floating header stays. Browsers without the `scripting` media feature keep the floating header.
+- **Docked sound control.** A phone on its side (`max-height: 500px`) docks the control only while sound is on, like an upright phone (`max-width: 600px`).
+- **Touch areas.** The wordmark has a 44 px tall area (0.25rem padding, cancelled by negative margin). On `(pointer: coarse)` each chapter-index row is 44 px tall; the ticks keep their size and only their spacing opens. A mouse keeps the 32 px rule.
+
 ## KAI Phase 4D — Responsive mastering
 
 - Short landscape band: `(min-width: 640px) and (max-width: 1023px) and (max-height: 500px)`. It takes the Phase 4C title card; phone rules are written as `(max-width: 639px), (max-width: …) and (min-height: 501px)` so they exclude it. Header and card take the phone gutter (1.25rem); header gaps 1rem.

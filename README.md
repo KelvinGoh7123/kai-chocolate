@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+Phase 4E is on `feat/kai-phase-4e-release-preparation`: the release candidate. The design is frozen; three measured fixes (a no-script header with enlarged text, the sound control on phones on their side, 44 px touch rows), the unused photograph derivatives removed, the public address and sound design chosen at build time, licence notices shipped, and a release checklist. It is not publicly release-ready: rights, sound, address, share image, devices and screen readers wait for the owner. See PROJECT_STATUS.md.
+
 Phase 4D is on `feat/kai-phase-4d-responsive-mastering`: responsive mastering. Phones on their side now open on the full film, the closing and the Edition are composed for landscape and tablets, "Midnight" stays legible over the whole film, and enlarged text no longer collides with the opening. See PROJECT_STATUS.md.
 
 Phase 4C is on `feat/kai-phase-4c-definitive-hero`: the definitive opening. On desktop the film now fills the height of 16:9 and wider screens with the header standing over its top edge, without cropping the picture; full-viewport cinema was compared and rejected because it crops the product. See PROJECT_STATUS.md.
@@ -118,23 +120,55 @@ git diff --cached --check
 
 Playwright uses an already-installed Google Chrome (`channel: chrome`), so no browser download was needed here. Browser coverage is a smoke check, not a full cross-browser audit. On a machine without Chrome, install an approved browser or deliberately adjust this configuration. Screenshots, traces, and results are ignored by Git.
 
-## Future GitHub Pages build (no deployment configured)
+## Deployment (prepared, not performed)
 
-For a project named `kai-chocolate`:
+Nothing has been deployed, no remote or hosting service is configured, and no domain is chosen. These are the steps once the owner has cleared the release blockers (PROJECT_STATUS.md, Phase 4E) and chosen where to host.
+
+**Build command.** `pnpm install --frozen-lockfile`, then `pnpm build` for a site at the root of its address, or `pnpm build:pages` for a GitHub Pages project site under `/kai-chocolate/`. The output directory is `build/`: upload its **contents** only, never the project root, `.svelte-kit/` or the originals.
+
+**Base path.** `BASE_PATH` is empty (or `/`) for root hosting, or a prefix such as `/kai-chocolate` (leading slash, no trailing slash) for a subdirectory. `build:pages` sets `/kai-chocolate` unless `BASE_PATH` says otherwise. Every page, image, font and film reference follows it.
+
+**Public address.** Set `SITE_URL` to the confirmed https address, ending in the base and a slash, when building and verifying. It is the only place the address is given:
 
 ```powershell
-pnpm build:pages
-pnpm verify:static /kai-chocolate
-$env:BASE_PATH = '/kai-chocolate'
-pnpm test:e2e
-Remove-Item Env:BASE_PATH
+$env:SITE_URL = 'https://<your-host>/'                   # root hosting
+pnpm build
+pnpm verify:static
+Remove-Item Env:SITE_URL
 ```
 
-`build:pages` defaults to `/kai-chocolate`. To build for a different repository, set `BASE_PATH` before `pnpm build`. Empty or `/` means root; a project prefix must begin with `/` and have no trailing slash, traversal segments, query, or fragment. This is a process environment variable; no global configuration or .env loading is required.
+```powershell
+$env:SITE_URL = 'https://<user>.github.io/kai-chocolate/' # GitHub Pages project site
+pnpm build:pages
+pnpm verify:static /kai-chocolate
+Remove-Item Env:SITE_URL
+```
 
-The same prefix must be used for production build, static verification, and preview/browser checks. Remove it before returning to local root development. Deploy the **contents of `build/`** to the eventual Pages artifact; do not nest another `kai-chocolate` directory inside the artifact. `static/.nojekyll` preserves `_app` on Jekyll-based publishing routes. A future authorized workflow must install development dependencies for the build, run frozen installation and checks, set the actual repository prefix, and upload only `build/`. Never upload the project root or `.svelte-kit/output/server`.
+With `SITE_URL` the page publishes a canonical link and `og:url`; without it, neither. The build stops if the address is not https, carries a query, or does not end in the base path. The share image stays off until its rights are approved; then set `shareImage` in `src/lib/config/site.ts`, add the file and its hash, and allow it in `scripts/verify-static.mjs`.
 
-Future internal links should use SvelteKit path helpers; future static media URLs must include the configured base. Client-side animations may enhance the prerendered HTML later, with reduced-motion support and no server-only requirements. No deployment workflow has been created or run.
+**Sound.** `KAI_SOUND` chooses the sound design for a build: `v218` (direction D, the default when unset), `v217-c` (direction C) or `off` (a silent release with no control). Other designs from `src/lib/sound/config.ts` are accepted too; any unknown value stops the build.
+
+**HTTPS.** Serve only over https (GitHub Pages: tick "Enforce HTTPS"). The film plays muted and inline either way, but the address in `SITE_URL` must be https.
+
+**Robots and indexing.** The page carries no `noindex`, so search engines may index it once public. No `robots.txt` ships: on a GitHub Pages project site it would sit under `/kai-chocolate/`, where crawlers never read it, and a sitemap needs the confirmed address. If the owner wants the site kept out of search until the rights review is complete, that is a one-line `robots` meta tag to add in a later approved change.
+
+**Caching.** Files under `_app/immutable/` are named by content hash and can be cached for a year (`Cache-Control: public, max-age=31536000, immutable`). `index.html` and `_app/version.json` should be revalidated on every visit (`no-cache`). The film, photographs, fonts and icons keep fixed names; cache them for hours, not forever, unless their names change with their bytes. GitHub Pages applies its own short cache (about ten minutes) to everything and offers no header control; that is acceptable here.
+
+**Deployment verification.** On the deployed address:
+
+1. The page loads over https with no console errors.
+2. The film plays muted and inline, and its control pauses and resumes it.
+3. A chapter link, such as `#geometry`, lands on its chapter.
+4. View the page source. The canonical link and `og:url` equal `SITE_URL`, and there is no `og:image` until approved.
+5. `<address>/THIRD-PARTY-NOTICES.txt` and `<address>/fonts/manrope-OFL.txt` open.
+6. A link-preview tester shows the title "KAI Chocolate — Midnight Caramel" and the fictional disclosure.
+7. Run the device checklist on a real phone.
+
+**Rollback.** Each deployment should be a tagged commit. To roll back, redeploy the previous tag's `build/` output: on GitHub Pages, re-run the previous successful workflow or push the previous build to the publishing branch. Nothing in the site stores visitor data, so a rollback needs no migration.
+
+## Local network preview
+
+`pnpm preview:lan` shows the last build to phones and tablets on the same **trusted** Wi-Fi (see `scripts/preview-lan.ps1`). It refuses Public networks and never changes the firewall, the router or any network setting.
 
 ## Source structure
 
