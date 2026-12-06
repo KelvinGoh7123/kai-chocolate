@@ -2,6 +2,19 @@
 /KAI-IMG-*.png
 /dreamina-*.mp4
 /Refined Moments.mp3
+# Phase 5A: any other media dropped at the root, and any audio anywhere, stays local too.
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.mp4
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.oga
+*.flac
+*.opus
 
 # Dependencies and generated application output.
 node_modules/
@@ -40,6 +53,7 @@ Thumbs.db
 .superpowers/
 .taste-skill/
 .worktrees/
+.claude/settings.local.json
 /tmp/
 /media-work/
 /private-media/
