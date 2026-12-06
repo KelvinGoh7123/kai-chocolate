@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 4C — Definitive cinematic hero
+
+On `feat/kai-phase-4c-definitive-hero` from Phase 4B `06a1a77`: capture the existing hero; prototype full-viewport cinema (B) and expanded editorial cinema (C); compare at identical film timestamps across twelve desktop sizes with cropping, contrast and recordings; review the opening journey; implement only a direction that is stronger without regressions; review the whole site; verify at both bases with retries off; local commits only; preview on port 4228. Status: done (see PROJECT_STATUS.md). Accepted: C refined (C5). Rejected: B. Next: creative freeze, then the Phase 4B owner blockers.
+
 ## KAI Phase 4B — Release readiness
 
 On `feat/kai-phase-4b-release-readiness` from Phase 4A `aa4d1ea`: baseline verification and screenshots; three share card concepts from approved photographs (A recommended, kept local); favicon, touch icon and metadata with the address and share image held pending; a slow-network investigation (kept Phase 4A's loading, measured rejections); sound behaviour review and release options A (keep D), B (restore C), C (off); an accessibility review with measured contrast over photographs and film, forced colours, text size and Tasting announcements; a Wi-Fi-only device preview and checklist; an owner provenance checklist; a portfolio case-study draft; release-candidate verification at both bases with retries off. Next: the owner's rights review, device and screen-reader checks, the sound decision, the deployment address and share image, and removing the unused KAI-IMG-02/03/04 derivatives.

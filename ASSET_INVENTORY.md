@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI Phase 4C
+
+No photograph, film file, icon or original was added, changed, regenerated or uploaded. The hero shows the original film's four delivery files unchanged (`verify:static` passes at both bases); only the layout around them changed. Prototype captures, recordings and comparison sheets are local files in ignored `artifacts/p4c-review/`. Every Phase 4B rights item stays open.
+
 ## KAI Phase 4B
 
 No photograph, film file or original was added, changed, regenerated or uploaded. New public files are three browser icons drawn in the project from Manrope (SIL OFL 1.1): `favicon.svg` (323 bytes, `3CAED0AB…7CC29`, replaces the earlier SVG), `favicon.ico` (917 bytes, `38470CED…93233`) and `apple-touch-icon.png` (3,913 bytes, `8486155F…71C4E`); full hashes in `src/lib/media/brand-icons.json`, enforced by `verify:static`. The three share card concepts (1200 × 630, from the kai-canonical-wrapper, kai-master and kai-canonical-bar WebP derivatives) are local review files in ignored `artifacts/p4b-review/share/`, not in `static/` or any build: they inherit their sources' pending rights. Finding: the WebP derivatives of KAI-IMG-02, 03 and 04 (12 files, 854,892 bytes) ship in every build but are never displayed; removing them needs an approved phase. In forced colours the film overlay's gradients drop and the Dreamina mark and AI badge show; this was left for the owner's rights decision. Owner checklist: `artifacts/p4b-review/RIGHTS-AND-PROVENANCE.md`. `Refined Moments.mp3` stays private.

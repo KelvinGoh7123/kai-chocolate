@@ -2,6 +2,36 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 4C — Definitive cinematic hero
+
+Branch `feat/kai-phase-4c-definitive-hero` starts from Phase 4B `06a1a77` (verified clean; every earlier branch untouched). Nothing was merged, pushed, deployed, uploaded or published; no photograph, film file or original changed. Full report: `artifacts/p4c-review/KAI-PHASE-4C-REPORT.md` (ignored, with all evidence).
+
+### Compared
+
+Three openings on the original film, captured at the same seven film moments (wrapper, whole bar, break, caramel, liquid, ensemble, final frame) at twelve desktop sizes from 1024 × 768 to 3440 × 1440, prototyped as CSS on a copy of the Phase 4B build:
+
+- A, Phase 4B editorial (baseline): the frame sits under a solid header; on a 16:9 screen it covers 84.8% of the screen (1920 × 1080), 63.6% on 2560 × 1080.
+- B, full-viewport cinema: rejected. Cover-fitting the film crops the product on every screen that is not 16:9 (4.9% a side at 1440 × 900, 12.4% a side at 1024 × 768, 15% off the top at 3440 × 1440, the wrapper's top at 1920 × 940), enlarges it to 2.76× the source on ultrawide, and puts "Midnight" and "Caramel" over the wrapper and bar.
+- C, expanded editorial: accepted after five refinements (C5). C2's larger type and C4's 9cqw inset pushed "Midnight" and the tagline over the wrapper (2.4:1 and 1.45:1) and were rejected.
+
+### Implemented
+
+- On desktop the header belongs to the title card: it shares the card's margins (the wordmark over "Midnight", the sound control over the film control and "Caramel") and stands on a scrim over the film's top edge that only takes light away. On 16:9 and wider screens the whole picture now fills the screen's height (99.7% of the screen at 1920 × 1080, 1366 × 768 and 1280 × 720); on 16:10 and 4:3 the header keeps its room and nothing changes. Ultrawide frames feather into the espresso. Phones and tablets are unchanged. `tests/hero.spec.ts` (its five 16:9 and ultrawide tests fail on the Phase 4B code).
+
+### Findings
+
+- Readability (contrast with the film paused every 0.5 s): every header run stays at or above 4.5:1 over the film (nav at least 6.78, sound 6.52, KAI copper 5.37); tagline at least 5.36, "Caramel" 5.36, description and call to action about 15. "Midnight" is equal or better than Phase 4B at every size. A pre-existing dip remains at about 17.2 s, when the rising wrapper passes under "Midnight" for under a second (A about 1.5:1 at most sizes, C 1.6 to 2.8:1, 6.5 to 6.9:1 at 1280, 1366 and 1536 wide): documented, not fixed.
+- Performance: the same 22 requests and media; FCP/LCP 120 to 152 ms on the local server for both; CLS 0; page length unchanged within 8 px.
+- Whole-site review: no chapter needed a change. Observation: passing from The art of contrast into Golden on 16:9 desktop, the upper 40% of the screen is espresso for a moment before the pour arrives (scrubbed, not a resting state).
+
+### Verification
+
+`pnpm check`, `lint`, `format:check` (after formatting the new spec), 69 unit tests, both builds, `verify:static` at both bases (78 files) and `verify:assets` pass. Chrome e2e with retries off: `/` 231/231 and `/kai-chocolate` 231/231.
+
+### Recommendation
+
+Creative freeze. The opening is final; the remaining release blockers are unchanged from Phase 4B: the rights review (film, its mark, KAI-IMG-01 to 10), physical-device, screen-reader and real Safari checks, the sound decision, the deployment address and an approved share image.
+
 ## KAI Phase 4B — Release readiness
 
 Branch `feat/kai-phase-4b-release-readiness` starts from Phase 4A `aa4d1ea` (verified clean; every earlier branch untouched). Nothing was merged, pushed, deployed, uploaded, bought or published; no photograph, film file or original changed. Full report: `artifacts/p4b-review/KAI-PHASE-4B-REPORT.md` (ignored, with all evidence).

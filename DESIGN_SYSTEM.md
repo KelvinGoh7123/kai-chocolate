@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI Phase 4C — The expanded title card
+
+- Desktop (1024 px and wider): the header stands over the hero, `position: absolute`, transparent, its inline padding the card's own inset (`--card-inset`: the page's editorial margin measured from the frame, between 3.2% and 6% of the frame width).
+- Frame: `width: min(100%, 100svh × 1.77273)`, top padding `--pad` = the header's 4.75rem only where the screen has room above the whole picture (16:10, 4:3), otherwise 0. Never cover-fit, never cropped.
+- Scrim under the header: `rgb(22 10 7 / 0.86)` to `/ 0.4` at the header's foot plus 2.2rem, transparent by 5.5rem. Light is only taken away.
+- Type: `--title-size` = the Phase 4B size (7.4% of a frame beneath the header), inset capped at 6cqw; the title clears the floating header.
+- Ultrawide: the frame's sides feather into the espresso (`--feather`, at most 7%).
+
 ## KAI Phase 4B — Browser identity and legibility over photographs
 
 - Favicon: the KAI K in Manrope 600 (the variable font's heaviest weight, so it holds at 16 px), traced to a path, copper `#C67C48` on espresso `#160A07`, 64-unit viewBox (`static/favicon.svg`); `favicon.ico` carries 16 and 32 px frames rendered from it. Touch icon (180 px, opaque): KAI in Manrope 400 copper over CHOCOLATE in Manrope 600 cream on espresso, the end card's lockup. No new mark.
