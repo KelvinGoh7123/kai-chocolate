@@ -277,6 +277,14 @@
       z-index: 4;
     }
   }
+  /* Phase 4E: without scripts the header's height cannot be measured, so where enlarged text
+     could wrap it (the landscape band at any text size, wider screens once 64em no longer fit)
+     it stands in the page's flow above the card (SiteHeader) and the card reserves nothing. */
+  @media (scripting: none) and (max-width: 63.99em) {
+    .hero-stage {
+      --head: 0px;
+    }
+  }
   /* Phase 4D: the phone's own gutter on a short landscape screen, shared with the header. */
   @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
     .hero-stage {

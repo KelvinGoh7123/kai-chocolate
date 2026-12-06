@@ -188,6 +188,13 @@
     text-decoration: none;
     transition: color 240ms ease-out;
   }
+  /* Phase 4E: on a touch screen wide and tall enough for the index (a tablet on its side) each
+     chapter gets a full 44 px row; the ticks keep their size, only their spacing opens. */
+  @media (pointer: coarse) {
+    a {
+      min-height: 44px;
+    }
+  }
   .tick {
     position: relative;
     flex: 0 0 auto;

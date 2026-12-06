@@ -50,6 +50,9 @@
     max-width: 100%;
     align-items: baseline;
     gap: 0.7rem;
+    /* Phase 4E: a 44 px tall touch area around the 37 px lockup, without moving it. */
+    padding-block: 0.25rem;
+    margin-block: -0.25rem;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -152,6 +155,17 @@
     }
     nav a {
       gap: 0.35rem;
+    }
+  }
+  /* Phase 4E: without scripts nothing measures the header, and enlarged text wraps it onto two or
+     three lines over "Midnight" (from 20 px text on a phone on its side, from 24 px at 1024 wide,
+     from 32 px at 1366). Where that can happen (in the landscape band, or below 64em of
+     the reader's own text size) it stays in the page's flow, on espresso, above the title card.
+     With scripts, and on wider screens, it keeps floating over the film. */
+  @media (scripting: none) and (max-width: 63.99em) {
+    .site-header {
+      position: static;
+      background: var(--color-espresso);
     }
   }
 </style>

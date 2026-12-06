@@ -9,7 +9,7 @@
   // starts it. The control is the wrapper's copper horizon: silent, its peaks lie almost flat;
   // on, they rise and move with what is actually playing, a level meter in the brand's own
   // line. It begins in the header and, once the header and the film have left the screen,
-  // waits at the lower left of the page (on phones only while sound is on), taking the tone
+  // waits at the lower left of the page (on phones, upright or on their side, only while sound is on), taking the tone
   // of what lies beneath it. It needs
   // scripts and Web Audio, so without them it never appears (the slot keeps its place).
   let supported = $state(false);
@@ -141,7 +141,9 @@
       // The footer's links are never covered: the docked control rests on its top edge.
       const footerTop = footer ? footer.getBoundingClientRect().top : innerHeight;
       button?.style.setProperty('--above', `${Math.max(0, innerHeight - footerTop)}px`);
-      narrow = matchMedia('(max-width: 600px)').matches;
+      // Phase 4E: a phone on its side has no more room beneath the words than one upright, so it
+      // too docks the control only while sound is on.
+      narrow = matchMedia('(max-width: 600px), (max-height: 500px)').matches;
       if (lingerAt !== null && Math.abs(scrollY - lingerAt) > 160) lingerAt = null;
       tone = away && lightBeneath() ? 'light' : 'dark';
     };
