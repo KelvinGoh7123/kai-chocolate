@@ -86,6 +86,11 @@ describe('public output boundary', () => {
         fileURLToPath(new URL(`../../static/${name}`, import.meta.url)),
         join(directory, name),
       );
+    // Phase 4E: every build carries the runtime code's third-party notices.
+    copyFileSync(
+      fileURLToPath(new URL('../../static/THIRD-PARTY-NOTICES.txt', import.meta.url)),
+      join(directory, 'THIRD-PARTY-NOTICES.txt'),
+    );
     writeFileSync(
       join(directory, 'index.html'),
       `<title>KAI Chocolate — Midnight Caramel</title>${brandIcons.map((name) => `<link rel="icon" href="/${name}">`).join('')}<h1>Midnight Caramel</h1><p>Crafted for the Moment.</p><script src="./_app/app.js"></script>${extra}`,
@@ -184,6 +189,14 @@ describe('public output boundary', () => {
     const result = inspect(directory);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('Original commercial missing from the build');
+  });
+
+  it('rejects a build without the third-party notices', () => {
+    const directory = outputFixture();
+    rmSync(join(directory, 'THIRD-PARTY-NOTICES.txt'));
+    const result = inspect(directory);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Third-party notice missing');
   });
 
   it('rejects a script that still names a retired derivative', () => {

@@ -23,7 +23,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "verify:assets": "node scripts/verify-originals.mjs",
-    "verify:static": "node scripts/verify-static.mjs"
+    "verify:static": "node scripts/verify-static.mjs",
+    "notices": "node scripts/third-party-notices.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

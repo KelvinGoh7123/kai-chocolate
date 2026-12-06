@@ -79,6 +79,7 @@ async function inspect(directory) {
       const ordinaryBuildFile =
         publishedPath === 'index.html' ||
         publishedPath === '.nojekyll' ||
+        publishedPath === 'THIRD-PARTY-NOTICES.txt' ||
         /^fonts\/(?:instrumentserif|manrope)-OFL\.txt$/.test(publishedPath) ||
         /^_app\/.*\.(?:js|css|json)$/.test(publishedPath);
       assert(
@@ -169,6 +170,16 @@ async function refusesRetired(directory) {
   }
 }
 await refusesRetired(root);
+
+// Phase 4E: the MIT notices of the runtime code in the bundle ship beside it
+// (scripts/third-party-notices.mjs).
+const notices = await readFile(join(root, 'THIRD-PARTY-NOTICES.txt'), 'utf8').catch(() => '');
+for (const name of ['svelte', '@sveltejs/kit', 'devalue'])
+  assert(
+    notices.includes(`
+${name} `),
+    `Third-party notice missing: ${name}`,
+  );
 
 // Every recorded icon ships, and the page names each one.
 for (const icon of brandIcons) {
