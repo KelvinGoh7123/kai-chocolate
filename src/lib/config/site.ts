@@ -4,16 +4,21 @@
  * Two values are deliberately pending and must stay null until the owner confirms them:
  *
  *   url         the public address the site is deployed at, ending in a slash, for example the
- *               GitHub Pages address with its /kai-chocolate/ base. While null, no canonical
- *               link and no og:url are published (a guessed address would be worse than none).
+ *               GitHub Pages address with its /kai-chocolate/ base. Phase 4E: it is supplied at
+ *               build time as SITE_URL (validated against BASE_PATH in site-url.js), never
+ *               written here. While unset, no canonical link and no og:url are published (a
+ *               guessed address would be worse than none).
  *   shareImage  an approved share card published with the site, as a path relative to `url`.
  *               While null, no og:image or twitter:image is published. The recommended card
  *               (artifacts/p4b-review/share/) is a derivative of an approved photograph whose
  *               publication rights are still under review, so it is not in static/.
  *
- * Once both are known: set them here, add the image file to static/ and to
+ * Once the share image's rights are approved: set shareImage here, add the image file to static/ and to
  * src/lib/media/brand-icons.json (the static check refuses unlisted files), and rebuild.
  */
+// Defined by vite.config.ts from SITE_URL; absent where Vite does not build the page (unit tests).
+declare const __KAI_SITE_URL__: string | null | undefined;
+
 export type ShareImage = { path: string; width: number; height: number; alt: string };
 export type SiteIdentity = {
   name: string;
@@ -33,7 +38,7 @@ export const site: SiteIdentity = {
   shareDescription:
     'Crafted for the Moment. A fictional chocolate brand and personal portfolio project.',
   themeColor: '#160A07',
-  url: null,
+  url: typeof __KAI_SITE_URL__ === 'string' ? __KAI_SITE_URL__ : null,
   shareImage: null,
 };
 

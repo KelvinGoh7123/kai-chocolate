@@ -4,6 +4,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeBasePath } from '../src/lib/config/base-path.js';
+import { siteUrlFor } from '../src/lib/config/site-url.js';
 import { mediaManifest, suppliedPhotographs } from '../src/lib/media/manifest.ts';
 import imageDerivatives from '../src/lib/media/image-derivatives.json' with { type: 'json' };
 import canonicalImageDerivatives from '../src/lib/media/canonical-image-derivatives.json' with { type: 'json' };
@@ -178,15 +179,32 @@ for (const icon of brandIcons) {
 }
 // Phase 4B: no share image, canonical or og:url until the owner confirms the address and an
 // approved image (src/lib/config/site.ts); a placeholder would be worse than none.
+// Phase 4E: the address comes only from SITE_URL at build time, so the check takes the same
+// value; the share image stays refused until its rights are approved.
+const siteUrl = siteUrlFor(process.env.SITE_URL, base);
 assert.doesNotMatch(
   html,
-  /property="og:(?:image|url)"|rel="canonical"|name="twitter:image"/,
+  siteUrl
+    ? /property="og:image"|name="twitter:image"/
+    : /property="og:(?:image|url)"|rel="canonical"|name="twitter:image"/,
   'Pending share address or image published before the owner confirmed it',
 );
+if (siteUrl) {
+  assert(
+    html.includes(`rel="canonical" href="${siteUrl}"`),
+    'Canonical link missing or not SITE_URL',
+  );
+  assert(html.includes(`property="og:url" content="${siteUrl}"`), 'og:url missing or not SITE_URL');
+}
 
 for (const tag of html.matchAll(/<([a-z]+)\b[^>]*>/gi)) {
   for (const attribute of tag[0].matchAll(/(?:href|src)="([^"]+)"/g))
-    await verifyReference(attribute[1], 'index.html', tag[1] === 'a');
+    await verifyReference(
+      attribute[1],
+      'index.html',
+      tag[1] === 'a' ||
+        (siteUrl !== null && attribute[1] === siteUrl && /rel="canonical"/.test(tag[0])),
+    );
 }
 for (const match of html.matchAll(/import\("([^"]+)"\)/g)) await verifyReference(match[1]);
 for (const match of html.matchAll(/srcset="([^"]+)"/g)) {
