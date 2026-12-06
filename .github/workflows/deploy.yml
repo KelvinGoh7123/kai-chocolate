@@ -1,0 +1,102 @@
+# KAI Phase 5D.0: build, verify and publish the static site to GitHub Pages.
+# Runs only when started by hand (Actions → "Deploy to GitHub Pages" → Run workflow); a push
+# never publishes. The public address and base path come from GitHub Pages itself
+# (configure-pages), so no domain is written here. Actions are pinned to release commits.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      sound:
+        description: Sound design for this release (off by default for visitors in every case)
+        type: choice
+        options:
+          - v218
+          - v217-c
+          - 'off'
+        default: v218
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js (version from .node-version)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install from the frozen lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Read the GitHub Pages address
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Type check
+        run: pnpm check
+
+      - name: Lint and formatting
+        run: |
+          pnpm lint
+          pnpm format:check
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          KAI_SOUND: ${{ inputs.sound }}
+        run: pnpm build
+
+      # Published media integrity: every image, film, font and icon must match its recorded
+      # SHA-256, the original film's four files must be byte for byte, and no original,
+      # audio, retired derivative or unapproved share image may ship. (The originals
+      # themselves are never in the repository; `pnpm verify:assets` runs on the owner's copy.)
+      - name: Verify the static output
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+        run: pnpm verify:static "$BASE_PATH"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # Add required reviewers to this environment (Settings → Environments → github-pages)
+    # so every release waits for the owner's approval as well.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

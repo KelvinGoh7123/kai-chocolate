@@ -117,7 +117,12 @@ describe('public output boundary', () => {
   });
   function inspect(directory: string) {
     const command = fileURLToPath(new URL('../../scripts/verify-static.mjs', import.meta.url));
-    return spawnSync(process.execPath, [command, '', directory], { encoding: 'utf8' });
+    // Phase 5D.0: the fixtures are root builds without an address, so a SITE_URL or BASE_PATH
+    // left in the shell (a release build) must not reach the verifier.
+    const env = { ...process.env };
+    delete env.SITE_URL;
+    delete env.BASE_PATH;
+    return spawnSync(process.execPath, [command, '', directory], { encoding: 'utf8', env });
   }
 
   it('accepts a text-only fixture with resolvable application assets', () => {

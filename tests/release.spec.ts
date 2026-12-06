@@ -20,9 +20,20 @@ test('the page names its icons and holds back the address and share image', asyn
   for (const href of icons) expect((await request.get(href)).status()).toBe(200);
   const touch = await request.get(icons.find((h) => h.endsWith('apple-touch-icon.png'))!);
   expect(touch.headers()['content-type']).toContain('image/png');
-  // The deployment address and an approved share image are pending: none is published.
-  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.locator('meta[property="og:url"], meta[property="og:image"]')).toHaveCount(0);
+  // The share image is pending its rights: never published. Phase 5D.0: the address is published
+  // exactly when the build was given SITE_URL (the GitHub Pages workflow always gives it), and
+  // then canonical and og:url must both be that address.
+  await expect(page.locator('meta[property="og:image"], meta[name="twitter:image"]')).toHaveCount(
+    0,
+  );
+  const siteUrl = process.env.SITE_URL;
+  if (siteUrl) {
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', siteUrl);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', siteUrl);
+  } else {
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  }
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
     'content',
