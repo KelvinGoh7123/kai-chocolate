@@ -2,6 +2,45 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 5D.0 — GitHub Pages release preparation
+
+6 December 2026, on `feat/kai-phase-5d-github-pages-release` from `main` `79aa0e3`. The owner moved hosting from Cloudflare to GitHub Pages through GitHub Actions: repository `kai-chocolate`, base `/kai-chocolate`, proposed address `https://<owner>.github.io/kai-chocolate/` (unconfirmed), HTTPS, no custom domain, no backend. The website is unchanged. Nothing was pushed, no repository or remote was created and nothing was deployed.
+
+**Baseline (verified):** clean tree on `main` `79aa0e3`; `v1.0.0-rc.1` on `79aa0e3`; `refs/backup/main-before-5b` on `d5a1086`; the Cloudflare branch `feat/kai-phase-5c-production-configuration` (`c89a090`, `6b9a5b5`) kept as an alternative and not merged; no remotes; 49 branches with this one.
+
+**Workflow** (`.github/workflows/deploy.yml`): `workflow_dispatch` only, with a sound input (`v218` default, `v217-c`, `off`); `contents: read` for the build job, `pages: write` and `id-token: write` only for the publish job; concurrency group `github-pages` without cancelling a running deployment. Steps: checkout (no persisted credentials), pnpm from `packageManager`, Node from `.node-version` with the pnpm cache, `pnpm install --frozen-lockfile`, `actions/configure-pages` (gives `base_path` and `base_url`), check, lint, format, unit, build with `BASE_PATH`, `SITE_URL` and `KAI_SOUND`, `verify:static "$BASE_PATH"` (exact bytes of every published file), upload of `build/` only, then `actions/deploy-pages` in the `github-pages` environment, which should get a required reviewer. Actions pinned to release commits: checkout v7.0.1, pnpm/action-setup v6.1.1, setup-node v7.2.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1 (resolved from their tags on 6 December 2026). `verify:assets` cannot run in CI because the originals are not in Git; it stays an owner-side check. Validity: Prettier and a YAML parse pass; actionlint was not available, and the workflow has not run on GitHub.
+
+**Compatibility:** no `.nojekyll` needed with Actions (the upload skips hidden files; `static/.nojekyll` still ships for other hosts), no custom 404 or SPA fallback (one prerendered page, `#` anchors). Every asset, font, image, film copy, icon and notice resolves under `/kai-chocolate/` (`verify:static`: 67 files, 69 references). With `SITE_URL` the canonical link and `og:url` are the address; `og:image` and `twitter:image` stay absent; title and the fictional-brand description unchanged.
+
+**Test changes:** `tests/release.spec.ts` now checks the canonical link and `og:url` equal `SITE_URL` when a build is given one, and their absence otherwise (was: always absent), because the Pages workflow always gives the address. `tests/unit/media.test.ts` runs the verifier fixtures without the shell's `SITE_URL` and `BASE_PATH`, which otherwise leaked into the root-build fixtures and failed 7 tests in a release shell.
+
+**Verification** (Windows 11, Chrome, retries off, `BASE_PATH=/kai-chocolate`, `SITE_URL=https://<owner>.github.io/kai-chocolate/`, `KAI_SOUND=v218`): frozen offline install; `pnpm check` 0 errors; lint and format pass; unit 79/79 (with and without the release variables); build; `verify:static /kai-chocolate` pass; `verify:assets` 7 originals and 5 photographs unchanged; full browser suite 246/246 at `/kai-chocolate/`; a build without `SITE_URL` passes the release suite (5/5). Unverified: physical phones and tablets, Safari, Firefox, screen readers, and the workflow on GitHub itself.
+
+**Privacy audit.**
+
+- History: 120 commits on all refs, every one authored and committed as `GohKaiBoon <<owner email>>`; 96 also carry the `Co-Authored-By` line for Claude. The only other email is the upstream author's in `THIRD-PARTY-NOTICES.txt` (MIT notice, required).
+- Local paths: seven early Phase 3 evidence paths in this file named the local `.codex` folder under the Windows user folder; they are now `<local evidence folder, not in Git>/` (history still holds them). `archive/v222-photographic-commercial/scripts/engine.py` builds the same folder from `~` and is archived unchanged.
+- No secrets, tokens, `.env` files, Wi-Fi or machine names, LAN addresses, originals, masters, audio or share-image sources were ever committed. `artifacts/` and builds are ignored.
+- Internal material that would become public: AGENTS.md (agent boundaries), the full phase history in this file, the archived V2.22 tools, the 5C branch's Cloudflare address naming `<owner>`, and in history the retired KAI-IMG-02/03/04 derivatives and earlier derivative sets.
+- Size: 164 tracked files, delivery media about 15 MB, history about 23 MB unpacked.
+
+**Options compared.**
+
+|                                 | A: existing repository and history | B: new clean public repository                     | C: only the built site in a Pages repository |
+| ------------------------------- | ---------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| Email exposure                  | All 120 commits                    | None (one commit with the GitHub no-reply address) | None (one commit)                            |
+| Internal records, retired media | Public                             | Owner chooses the files                            | None                                         |
+| Shows engineering to recruiters | Yes, with noise                    | Yes, clean                                         | No source                                    |
+| Workflow and checks             | Run on GitHub                      | Run on GitHub                                      | Built locally; no CI checks                  |
+| Media redistributed             | All, including retired             | Current delivery media                             | Current delivery media                       |
+| Local history                   | Pushed                             | Untouched                                          | Untouched                                    |
+
+**Recommendation: B.** It shows the code and the verified workflow, exposes no email or internal record, and keeps the full development history local. Pushing the existing history (A) cannot be fully undone once public. Every option on free Pages needs a public repository, so the delivery media is redistributed in all three.
+
+**Rights (carried forward, nothing approved):** displaying the film and photographs on a website and redistributing their files in a public repository are separate permissions, and the free Pages plan needs both. A fictional portfolio does not by itself make publication unrestricted. The Dreamina mark and attribution question, the photographs' provenance, the masters and the share image (concept A, kept out) stay with the owner (Phase 4E table, ASSET_INVENTORY.md). Sound keeps D (`v218`, preferred pending listening), C and silent; off by default; no audio files.
+
+**Owner decisions for Phase 5D.1:** repository option and visibility; the GitHub user name (the address); the no-reply commit address (to be read from GitHub settings, never invented); the author name in the README; display and redistribution rights; sound; indexing; the share image; then approval to create the repository, push, enable Pages and deploy. Instructions: `artifacts/p5d-review/GITHUB-SETUP-GUIDE.md` (local). No `v1.0.0` until the live site is verified.
+
 ## KAI Phase 5B — Main integration and release-candidate lock
 
 The owner approved the local fast-forward of `main` and a local release-candidate tag. Pushing, remotes, Cloudflare and deployment remain unapproved, and none was done. The creative and technical work is frozen: no website content, appearance, dependency or media changed. The full report is in `artifacts/p5b-review/KAI-PHASE-5B-REPORT.md` (ignored).

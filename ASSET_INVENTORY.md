@@ -4,6 +4,10 @@ Audit and preservation baseline: 2026-11-12. All seven originals remain at the p
 
 All five images are RGB PNG, 1672 x 941 pixels, without embedded ICC profiles. Their publication/provenance records still need review before public use.
 
+## KAI Phase 5D.0 — GitHub Pages and repository distribution
+
+No media, font or original changed; the build under `/kai-chocolate` passes `verify:static` and `verify:assets`. GitHub Pages on the free plan serves only public repositories, so publishing the site this way also **distributes the delivery media through a public source repository**: the four film copies, the WebP photographs, the icons and the fonts. That is a separate permission from showing them on a website, and each rights decision in the Phase 4E table must cover both. The Git history additionally holds the retired KAI-IMG-02/03/04 (packaging, whole, break) derivatives and earlier derivative sets; a fresh public repository (option B) would carry only the current approved delivery files. No original, master, share-image source or audio file has ever been committed. Nothing in the rights table is approved.
+
 ## KAI Phase 5A — final consolidation
 
 No media, font or original changed. `verify:assets` and `verify:static` pass at both bases, and the output is byte-identical to Phase 4E (67 files, 15,457,542 bytes) apart from the build timestamp. Git history holds no original, master or audio file. `.gitignore` now also covers any audio format and stray root photographs and films. The Phase 4E rights table below stands unchanged, and nothing in it is approved. The owner-approval form of it is the release checklist in PROJECT_STATUS.md.
