@@ -10,7 +10,14 @@
  *   'off'     No sound at all: the control is not shown and no audio context is ever made
  *
  * Every design keeps the same rules (off by default, explicit control, cue restraint).
+ *
+ * Phase 4E: for the owner's comparison a build may choose the design without editing this
+ * file, as KAI_SOUND=v218 (direction D), KAI_SOUND=v217-c (direction C) or KAI_SOUND=off (a
+ * silent release). vite.config.ts refuses any other value; unset, the line below decides.
  */
 export type SoundDesign = 'v218' | 'v217-a' | 'v217-b' | 'v217-c' | 'v216' | 'off';
 
-export const SOUND_DESIGN: SoundDesign = 'v218';
+// Defined by vite.config.ts from KAI_SOUND; absent in unit tests and when unset.
+declare const __KAI_SOUND__: SoundDesign | null | undefined;
+
+export const SOUND_DESIGN: SoundDesign = typeof __KAI_SOUND__ === 'string' ? __KAI_SOUND__ : 'v218';
