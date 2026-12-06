@@ -2,6 +2,46 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 5B — Main integration and release-candidate lock
+
+The owner approved the local fast-forward of `main` and a local release-candidate tag. Pushing, remotes, Cloudflare and deployment remain unapproved, and none was done. The creative and technical work is frozen: no website content, appearance, dependency or media changed. The full report is in `artifacts/p5b-review/KAI-PHASE-5B-REPORT.md` (ignored).
+
+### Integration
+
+- **Before:**
+  - `main` was at `d5a1086`.
+  - The release branch `feat/kai-phase-5a-release-consolidation` was at `3b21251`, with a clean tree.
+  - `d5a1086` was the common ancestor, with 111 commits ahead and none behind.
+  - There were 47 local branches, including `main`, and no remotes. The Phase 5A report said 48; that was my miscount, and no branch had been deleted.
+  - There were no tags.
+- **Recovery reference:** `refs/backup/main-before-5b` points to `d5a1086`.
+- **Result:** `git merge --ff-only` moved `main` from `d5a1086` to `3b21251` with no merge commit. Every branch is preserved.
+- **Tag:** `v1.0.0-rc.1`, annotated, on the documentation commit that records this phase on `main`. There is no `v1.0.0` tag.
+
+### Verification on `main`
+
+Retries were off, and dependencies were installed from the existing lockfile with `pnpm install --frozen-lockfile --offline`.
+
+- `pnpm check` reported 0 errors. `lint`, `format:check` and the 79 unit tests passed.
+- Both builds, `verify:static` at both bases and `verify:assets` passed.
+- **Chrome e2e:** 246/246 at `/` and 246/246 at `/kai-chocolate`.
+- **Cross-browser:** Chrome 158, Edge 158, Chromium 156, Firefox 159 and Playwright WebKit 27.2 ran at both bases, with no script errors. Geometry was identical in every engine, as in Phase 5A.
+- **Configurations:** root and subdirectory, D, C and silent, with and without `SITE_URL`, all build and verify. Invalid settings still stop the build. Sound starts only after the visitor's press.
+- **Against Phase 5A:**
+  - 67 files: 15,457,544 bytes against 15,457,542. The 2 bytes are SvelteKit's build-specific variable name and timestamp.
+  - the same 22 requests, the same image, film and script bytes, CLS 0 and unchanged page heights.
+  - First paint was 40 to 60 ms slower for both builds in that run, because the laptop was busier. Both e2e suites also took 5.2 minutes against 3.6, so this is not a regression.
+
+### Rollback
+
+Before anything is pushed: `git switch main`, then `git reset --hard refs/backup/main-before-5b`. After a deployment, redeploy the previous tagged build (README, Rollback).
+
+### Remaining
+
+Every item in the Phase 5A release checklist that needs owner approval, external verification or blocks deployment is still open. Nothing has been approved: the rights for the film, the Dreamina mark and AI badge, KAI-IMG-01 to 10, the masters and the share image; the sound; the public address; indexing; physical iPhone and Android; real Safari; screen readers; and deployment. An AI-generated disclosure does not replace permission or any attribution the provider's terms require. Known limitation: every commit carries the author's personal email, which matters only if the repository is ever made public.
+
+**Next step:** the owner gathers the rights evidence and runs the device and screen-reader checklist (`artifacts/p4e-review/DEVICE-AND-SCREEN-READER-CHECKS.md`). Then the owner chooses the sound and the address, and approves a deployment phase.
+
 ## KAI Phase 5A — Final repository consolidation and release approval
 
 Branch `feat/kai-phase-5a-release-consolidation` starts from Phase 4E `2b124c1`, which was clean. Every earlier branch is untouched. The owner approved Phase 4E as the final technical release candidate, and the design is frozen.

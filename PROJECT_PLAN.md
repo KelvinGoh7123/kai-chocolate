@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 5B — Main integration and release-candidate lock
+
+Fast-forward `main` to the Phase 5A release candidate after the safety checks, with no merge commit, keeping every branch and a backup reference to the old `main`. Verify everything on `main` with retries off, compare it with 5A, update the docs, tag `v1.0.0-rc.1` and preview on port 4232. Status: done (see PROJECT_STATUS.md). Next, with the owner: rights, devices, sound and address, then an approved deployment phase.
+
 ## KAI Phase 5A — Final repository consolidation and release approval
 
 On `feat/kai-phase-5a-release-consolidation` from Phase 4E `2b124c1`, with the design frozen. Scope: verify the repository and its history; review hygiene and sensitive material; verify every production configuration; prepare owner-approval tables for rights, devices and accessibility; check metadata readiness; run full verification with retries off and compare with 4E; plan the integration into `main`; write Cloudflare deployment instructions; local commits only; preview on port 4231. Status: done (see PROJECT_STATUS.md). Next, with the owner: rights, devices, sound and address, then approval of the fast-forward of `main` and of a deployment phase.

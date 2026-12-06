@@ -6,6 +6,8 @@ A fictional chocolate brand and personal portfolio project. This is a cinematic 
 
 ## Current state
 
+`main` holds the release candidate, tagged `v1.0.0-rc.1` (Phase 5B). Development is complete and the design is frozen. Public release waits for the owner: rights, sound, address, physical devices, screen readers and deployment approval. See PROJECT_STATUS.md.
+
 Phase 5A is on `feat/kai-phase-5a-release-consolidation`: final consolidation. Development is complete, the design is frozen and the output is the Phase 4E release candidate. Every hosting and sound configuration is verified, and the Cloudflare steps are below. Public release waits for the owner: rights, sound, address, devices and screen readers. See the release checklist in PROJECT_STATUS.md.
 
 Phase 4E is on `feat/kai-phase-4e-release-preparation`: the release candidate. The design is frozen; three measured fixes (a no-script header with enlarged text, the sound control on phones on their side, 44 px touch rows), the unused photograph derivatives removed, the public address and sound design chosen at build time, licence notices shipped, and a release checklist. It is not publicly release-ready: rights, sound, address, share image, devices and screen readers wait for the owner. See PROJECT_STATUS.md.
