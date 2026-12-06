@@ -2,9 +2,43 @@
 
 Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
+## KAI Phase 5D.2 — Final publication preparation (original repository)
+
+6 December 2026. The owner made `KelvinGoh7123/kai-chocolate` public; it is still empty (no refs on `origin`). The original repository is kept: no new folder or repository, no squash, no deleted branch or tag. Nothing was pushed or deployed and the website is unchanged.
+
+**State:** `main` at `a0a5fb4` with the 5D.1 and 5D.2 records staged; `origin` is the only remote; 49 branches, `v1.0.0-rc.1`, `refs/backup/main-before-5b` and the Cloudflare branch preserved. A repository-local identity now uses the owner's GitHub no-reply address (`<id>+KelvinGoh7123@users.noreply.github.com`, from the account's numeric id) for every new commit; the global identity is untouched.
+
+**History audit (all 122 commits on all refs):** every author and committer, and the tagger of `v1.0.0-rc.1`, is the owner's personal Gmail address. File contents: the Gmail address in one document commit (5D.0, `a0a5fb4`), the Gmail user name in two (`a0a5fb4`, 5C `6b9a5b5`), local `.codex` evidence paths under the Windows user folder in 10 commits plus the archived `engine.py`. Commit messages carry no personal data. No secrets, originals, masters or audio in any commit. Internal records (AGENTS.md, this file, PROJECT_PLAN.md, DESIGN_SYSTEM.md, ASSET_INVENTORY.md) are in every version.
+
+**Publication blocker:** with GitHub's email privacy protection ("Block command line pushes that expose my email") on, pushing any of these commits is refused; with it off the Gmail address becomes public. The owner keeps the protection on, so the history must be sanitised before the first push. A `.mailmap` would not help: it changes only how Git displays names, not the addresses stored in the commits GitHub receives.
+
+**Sanitisation plan (not run; needs the owner's explicit approval):** a full backup bundle of every ref first; then one rewrite of all refs with Git's built-in `filter-branch` that changes only the author, committer and tagger email to the no-reply address and replaces the Gmail address, the Gmail user name and the `.codex` paths in file contents with neutral text. Every commit, message, date, branch, tag name and file is kept; every commit hash changes, and `v1.0.0-rc.1` is recreated on its rewritten commit (an exception to "never move a tag" that the approval must cover). The original history stays restorable from the bundle.
+
+**Rights review (nothing approved):** Dreamina's official terms grant ownership of outputs only on compliance with its terms, describe the service as generally for non-commercial use with commercial use subject to additional terms, and its safety guide asks users to keep the watermark when sharing; the film's mark is covered by the site's overlay. OpenAI's terms assign its rights in output to the user "if any", subject to its terms. The provenance of KAI-IMG-01 to 10 (owner-supplied) is undocumented. A public repository also redistributes the delivery film and photographs, so the owner must confirm display and redistribution for each; neither is established by this review, which is not legal advice.
+
+**Release configuration:** sound D (`v218`) is already the build and workflow default, pending the owner's listening; C (`v217-c`) and silent (`off`) remain selectable. The workflow's six actions were re-resolved: each pinned commit still equals its release tag. With a public repository, GitHub Free supports Pages and required reviewers on the `github-pages` environment.
+
+## KAI Phase 5D.1 — Original repository integration and GitHub preparation
+
+6 December 2026. The owner reversed the 5D.0 recommendation and chose option A: keep the original repository, its history, branches, tags and records, and publish it to the empty **private** GitHub repository `KelvinGoh7123/kai-chocolate`. The clean `kai-chocolate-public` folder prepared in Phase 5D.1A (a sibling of this project, no commits) is no longer the publication route and is left untouched until the owner approves its deletion. Nothing was pushed or deployed and the repository's visibility was not touched.
+
+**Audit before integration:** on `feat/kai-phase-5d-github-pages-release` at `a0a5fb4`, clean tree; `main` at `79aa0e3` (= `v1.0.0-rc.1`), an ancestor of the 5D.0 branch; 49 branches; tag `v1.0.0-rc.1`; `refs/backup/main-before-5b` at `d5a1086`; Cloudflare alternative `feat/kai-phase-5c-production-configuration` at `6b9a5b5`; no remotes.
+
+**Integration:** `main` fast-forwarded from `79aa0e3` to `a0a5fb4` (no merge commit), then this record. Between the release candidate and `main` only the workflow, the two test adjustments and the documents changed; `src/`, `static/`, the package files and the build configuration are byte-identical to `v1.0.0-rc.1`, so the website is unchanged. Every branch, the tag, the backup reference and the Cloudflare branch are preserved; no history was rewritten. In this record the owner's Gmail address and the old proposed address were replaced by descriptions (the earlier commits still hold them).
+
+**Remote:** with no remote present, `origin` was added as `https://github.com/KelvinGoh7123/kai-chocolate.git`. No fetch or push. The global Git identity uses the owner's Gmail address; a repository-local identity with the GitHub no-reply address waits for the owner to provide it, and historical authors are not rewritten.
+
+**Verification on `main`** (Windows 11, Chrome, retries off): frozen offline install; `pnpm check` 0 errors; lint and format pass; unit 79/79 plain and with the release variables; root build and `verify:static` (67 files); build with `BASE_PATH=/kai-chocolate`, `SITE_URL=https://kelvingoh7123.github.io/kai-chocolate/` and `KAI_SOUND=v218`, `verify:static /kai-chocolate` (67 files, 69 references); `verify:assets` 7 originals and 5 photographs unchanged; full browser suite 246/246 at `/kai-chocolate/`. The workflow is unchanged from 5D.0 (YAML valid, actions pinned, manual dispatch only); it has not run on GitHub.
+
+**Private repository limits:** on GitHub Free, Pages cannot publish from a private repository and environment required reviewers are only available on public repositories; Pages from a private repository needs a paid plan (Pro or above), and required reviewers on a private repository need GitHub Enterprise. The workflow's manual start remains the gate either way.
+
+**What a push of `main` (all 120 commits) exposes to anyone who can read the repository:** the owner's Gmail address as author and committer of every commit; `Co-Authored-By` lines for Claude on 96 commits; AGENTS.md, PROJECT_STATUS.md, PROJECT_PLAN.md, DESIGN_SYSTEM.md and ASSET_INVENTORY.md with the full phase history, rights audit and original-media hashes; local evidence paths under the Windows user folder in 11 commits; the archived V2.22 tools; the retired KAI-IMG-02/03/04 and earlier derivative sets; the delivery film and photographs. Pushing other branches adds their commits (the 5C branch's documents name the Gmail user name in a proposed Cloudflare address). While the repository is private only invited collaborators see it; making it public later exposes all of it, permanently in practice. No secrets, tokens, originals, masters or audio are in any commit.
+
+**Rights:** unchanged and separate from this technical preparation; nothing in the rights table is approved.
+
 ## KAI Phase 5D.0 — GitHub Pages release preparation
 
-6 December 2026, on `feat/kai-phase-5d-github-pages-release` from `main` `79aa0e3`. The owner moved hosting from Cloudflare to GitHub Pages through GitHub Actions: repository `kai-chocolate`, base `/kai-chocolate`, proposed address `https://<owner>.github.io/kai-chocolate/` (unconfirmed), HTTPS, no custom domain, no backend. The website is unchanged. Nothing was pushed, no repository or remote was created and nothing was deployed.
+6 December 2026, on `feat/kai-phase-5d-github-pages-release` from `main` `79aa0e3`. The owner moved hosting from Cloudflare to GitHub Pages through GitHub Actions: repository `kai-chocolate`, base `/kai-chocolate`, a proposed address under the owner's then-unconfirmed GitHub user name (superseded in Phase 5D.1), HTTPS, no custom domain, no backend. The website is unchanged. Nothing was pushed, no repository or remote was created and nothing was deployed.
 
 **Baseline (verified):** clean tree on `main` `79aa0e3`; `v1.0.0-rc.1` on `79aa0e3`; `refs/backup/main-before-5b` on `d5a1086`; the Cloudflare branch `feat/kai-phase-5c-production-configuration` (`c89a090`, `6b9a5b5`) kept as an alternative and not merged; no remotes; 49 branches with this one.
 
@@ -14,14 +48,14 @@ Updated: 2026-12-06 (Asia/Kuala_Lumpur).
 
 **Test changes:** `tests/release.spec.ts` now checks the canonical link and `og:url` equal `SITE_URL` when a build is given one, and their absence otherwise (was: always absent), because the Pages workflow always gives the address. `tests/unit/media.test.ts` runs the verifier fixtures without the shell's `SITE_URL` and `BASE_PATH`, which otherwise leaked into the root-build fixtures and failed 7 tests in a release shell.
 
-**Verification** (Windows 11, Chrome, retries off, `BASE_PATH=/kai-chocolate`, `SITE_URL=https://<owner>.github.io/kai-chocolate/`, `KAI_SOUND=v218`): frozen offline install; `pnpm check` 0 errors; lint and format pass; unit 79/79 (with and without the release variables); build; `verify:static /kai-chocolate` pass; `verify:assets` 7 originals and 5 photographs unchanged; full browser suite 246/246 at `/kai-chocolate/`; a build without `SITE_URL` passes the release suite (5/5). Unverified: physical phones and tablets, Safari, Firefox, screen readers, and the workflow on GitHub itself.
+**Verification** (Windows 11, Chrome, retries off, `BASE_PATH=/kai-chocolate`, `SITE_URL` set to the proposed `github.io` address, `KAI_SOUND=v218`): frozen offline install; `pnpm check` 0 errors; lint and format pass; unit 79/79 (with and without the release variables); build; `verify:static /kai-chocolate` pass; `verify:assets` 7 originals and 5 photographs unchanged; full browser suite 246/246 at `/kai-chocolate/`; a build without `SITE_URL` passes the release suite (5/5). Unverified: physical phones and tablets, Safari, Firefox, screen readers, and the workflow on GitHub itself.
 
 **Privacy audit.**
 
-- History: 120 commits on all refs, every one authored and committed as `GohKaiBoon <<owner email>>`; 96 also carry the `Co-Authored-By` line for Claude. The only other email is the upstream author's in `THIRD-PARTY-NOTICES.txt` (MIT notice, required).
+- History: 120 commits on all refs, every one authored and committed under the owner's name and personal Gmail address; 96 also carry the `Co-Authored-By` line for Claude. The only other email is the upstream author's in `THIRD-PARTY-NOTICES.txt` (MIT notice, required).
 - Local paths: seven early Phase 3 evidence paths in this file named the local `.codex` folder under the Windows user folder; they are now `<local evidence folder, not in Git>/` (history still holds them). `archive/v222-photographic-commercial/scripts/engine.py` builds the same folder from `~` and is archived unchanged.
 - No secrets, tokens, `.env` files, Wi-Fi or machine names, LAN addresses, originals, masters, audio or share-image sources were ever committed. `artifacts/` and builds are ignored.
-- Internal material that would become public: AGENTS.md (agent boundaries), the full phase history in this file, the archived V2.22 tools, the 5C branch's Cloudflare address naming `<owner>`, and in history the retired KAI-IMG-02/03/04 derivatives and earlier derivative sets.
+- Internal material that would become public: AGENTS.md (agent boundaries), the full phase history in this file, the archived V2.22 tools, the 5C branch's proposed Cloudflare address (which names the Gmail user name), and in history the retired KAI-IMG-02/03/04 derivatives and earlier derivative sets.
 - Size: 164 tracked files, delivery media about 15 MB, history about 23 MB unpacked.
 
 **Options compared.**

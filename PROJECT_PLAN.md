@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 5D.1 — Original repository integration and GitHub preparation
+
+Option A chosen by the owner: fast-forward `main` to the 5D.0 branch, keep every branch, tag and record, add `origin` (`KelvinGoh7123/kai-chocolate`, private), verify `main`, and hand over manual push and Pages instructions. Status: done locally (see PROJECT_STATUS.md). Next, with the owner: the no-reply identity, the push, the plan or visibility that Pages needs, the rights, and the first deployment.
+
 ## KAI Phase 5D.0 — GitHub Pages release preparation
 
 On `feat/kai-phase-5d-github-pages-release` from `main` `79aa0e3`, with the website unchanged. Scope: a hand-started GitHub Actions workflow that verifies, builds under `/kai-chocolate` with the Pages address and publishes only `build/`; base-path and metadata compatibility; a privacy audit of the tracked files and full history, comparing publication options A (existing repository), B (clean public repository) and C (static output only); the rights distinction between display and repository distribution; a recruiter-friendly README; GitHub setup and rollback instructions; local commits only. Status: done (see PROJECT_STATUS.md). Next, with the owner: choose the repository option and visibility, the GitHub account and its no-reply address, the rights decisions, the sound, and approve the creation, push and first deployment (Phase 5D.1).

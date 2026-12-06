@@ -4,7 +4,7 @@ Crafted for the Moment.
 
 **KAI Chocolate is a fictional brand.** This is a personal portfolio project: a cinematic, single-page advertisement for an imagined chocolate bar, Midnight Caramel. Nothing is for sale, and the site makes no real product claims (no ingredient origins, nutrition, certifications, prices or reviews).
 
-**Live site:** _not yet published_ (planned: GitHub Pages, `https://<github-user>.github.io/kai-chocolate/`, once the owner approves publication).
+**Live site:** _not yet published_ (planned: GitHub Pages at `https://kelvingoh7123.github.io/kai-chocolate/`, once the owner approves publication).
 
 ## Overview
 
