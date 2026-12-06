@@ -535,6 +535,24 @@
       color: rgb(245 230 211 / 0.86);
     }
   }
+  /* Phase 4D: tablets and phones on their side. The edition's name and its note stand on the
+     left like a title card's credit; the three entries run down the right, so the ledger uses
+     the width instead of a phone's single column. A media query in rem, so enlarged text falls
+     back to the single column. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .edition {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+      column-gap: clamp(2rem, 5vw, 3.5rem);
+      align-items: start;
+    }
+    .edition-head {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+    }
+    .edition-entry {
+      grid-column: 2;
+    }
+  }
   /* Wide screens: each entry stands beneath its object. The entry's copper register mark sits
      exactly under the object's centre (--ex, in percent of the screen), so the photograph and
      its credits are read as one composition. */
@@ -805,6 +823,22 @@
   @media (max-width: 63.99rem) {
     .reveal-image {
       aspect-ratio: 1.3;
+    }
+  }
+  /* Phase 4D: on a screen wider than that crop (a phone or small tablet on its side) the crop
+     was capped by the screen's height and stood at the left with an empty band beside it. There
+     the whole photograph is shown instead, centred, its sides falling away into the room as on
+     the wide screens. */
+  @media (max-width: 63.99rem) and (min-aspect-ratio: 13 / 10) {
+    .reveal-image {
+      aspect-ratio: 1672 / 941;
+      width: min(100%, calc(100svh * 1672 / 941));
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 63.99rem) and (min-aspect-ratio: 1672 / 941) {
+    .reveal-image {
+      mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
     }
   }
   @container (min-width: 30.01rem) {
