@@ -2,6 +2,14 @@
 
 Brand: KAI Chocolate. Product: Midnight Caramel. Tagline: Crafted for the Moment.
 
+## KAI Phase 4B — Browser identity and legibility over photographs
+
+- Favicon: the KAI K in Manrope 600 (the variable font's heaviest weight, so it holds at 16 px), traced to a path, copper `#C67C48` on espresso `#160A07`, 64-unit viewBox (`static/favicon.svg`); `favicon.ico` carries 16 and 32 px frames rendered from it. Touch icon (180 px, opaque): KAI in Manrope 400 copper over CHOCOLATE in Manrope 600 cream on espresso, the end card's lockup. No new mark.
+- Theme colour `#160A07`. Title "KAI Chocolate — Midnight Caramel"; the description names only the wrapper's facts and says the brand is fictional.
+- Docked sound control: a photograph beneath it is a dark ground (light ink), whatever chapter it stands in. Forced colours: the docked control takes a Canvas plate with a CanvasText hairline.
+- The art of contrast mark: copper on espresso (phones); held on wide screens over the photograph's copper glow it takes the headline's cream and halo.
+- Share card (not published): 1200 × 630, the canonical wrapper on espresso, centred so a square crop keeps the pack, "Crafted for the Moment." and a small fictional-brand line in the site's fonts.
+
 ## KAI Phase 4A — The cream threshold and the easel
 
 - Philosophy to Geometry: the copper horizon is the cream's edge. `.ph-horizon::after` paints `var(--color-cream)` from the horizon to below the card's foot, full width (`left: calc(50% - 50vw); width: 100vw`), clipped by `.philosophy-stage { overflow: clip }`; `clip-path: inset(calc((1 - var(--dawn, 1)) * 100%) 0 0 0)`. Held card: `--dawn` 0 → 1 over the last fifth of the reading, `power2.inOut`, scrubbed. Everywhere else it stands at 1. The seam with Geometry is under 1 px. Rejected: a diagonal facet-edge wipe, a static copper rule.

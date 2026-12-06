@@ -1,6 +1,34 @@
 # Project status
 
-Updated: 2026-12-03 (Asia/Kuala_Lumpur).
+Updated: 2026-12-06 (Asia/Kuala_Lumpur).
+
+## KAI Phase 4B — Release readiness
+
+Branch `feat/kai-phase-4b-release-readiness` starts from Phase 4A `aa4d1ea` (verified clean; every earlier branch untouched). Nothing was merged, pushed, deployed, uploaded, bought or published; no photograph, film file or original changed. Full report: `artifacts/p4b-review/KAI-PHASE-4B-REPORT.md` (ignored, with all evidence).
+
+### Implemented
+
+- Browser identity: a copper Manrope 600 K favicon (SVG, and `favicon.ico` at 16/32), a 180 px KAI / CHOCOLATE touch icon, a description that names only the wrapper's facts and the fictional brand, and metadata built by `headTags()` in `src/lib/config/site.ts`. The deployment address and the share image stay `null`, so no canonical, `og:url` or `og:image` is published; `verify:static` fails a build that publishes them early and pins the icons' hashes.
+- Legibility: the docked sound control takes light ink over any photograph (was about 1:1 over the Geometry bar); the held contrast mark takes cream with a halo (was 2.41:1 median on the copper glow); in forced colours the docked control stands on a plate. `tests/release.spec.ts` (two of its tests fail on the Phase 4A code).
+- Sound: chapter-index jumps and back-forward returns stay silent (two new tests in `tests/sound.spec.ts`).
+- `pnpm preview:lan`: the last build on the laptop's Wi-Fi only, port 4227, refusing Public networks, never touching the firewall or router. Instructions and a 16-point device checklist: `artifacts/p4b-review/DEVICE-TESTING.md`. The current Wi-Fi is marked Public, so it has not been run; no device testing has happened.
+
+### Findings and decisions
+
+- Share cards: three 1200 × 630 concepts from approved photographs; A (the wrapper on espresso) recommended, kept local because its source master's rights are pending.
+- Slow network (gzip, cold cache, 4× CPU): Slow 4G desktop FCP 1.79 s, poster 1.91 s, film 3.96 s; phone FCP 1.49 s, poster 1.78 s. Phase 4A's 4.1 s LCP came from an uncompressed server and the film frame. Phase 4A's loading is kept: lazy sound, a poster preload, preload and font changes gave no measured gain. A dropped connection falls back to the poster after the 15 s watchdog.
+- Sound options: A keep D, B restore C (13/13 sound tests pass on it), C off (no control, no AudioContext). Recommendation: keep D only if it holds up on a phone speaker and headphones, otherwise launch with sound off.
+- Accessibility: 0 of 32 desktop text runs over photographs fail; hero title over film at worst 8:1; no overflow at 20 and 24 px browser text; no control under 24 px at 390 px. In forced colours the film overlay's gradients drop and the Dreamina mark and AI badge show: left for the owner's rights decision. Screen readers, physical devices and real Safari are pending; no WCAG conformance is claimed.
+- Rights: owner checklist in `artifacts/p4b-review/RIGHTS-AND-PROVENANCE.md`. The KAI-IMG-02/03/04 derivatives (12 files, 854,892 bytes) ship unused.
+- Portfolio case study draft: `artifacts/p4b-review/PORTFOLIO-CASE-STUDY.md` (nothing added to the site).
+
+### Verification
+
+`pnpm check`, `lint`, `format:check`, 69 unit tests, both builds, `verify:static` at both bases (78 files) and `verify:assets` pass. Chrome e2e with retries off: `/` 222/222 twice; `/kai-chocolate` 221/222 then 222/222 (the @timing sensory stagger failed once in the first run and passed 20/20 on its own and in the full re-run; no assertion changed). Chromium, Chrome, Edge, Firefox 159 and WebKit 27.2 cross-browser checks pass at both bases (WebKit has no Web Audio, by design). The canonical masters still match `149A338C…D13A2` and `ED30433D…1D394`.
+
+### Recommendation
+
+A release candidate for the code. Not releasable to the public until the rights review, device and screen-reader checks, the sound decision and the address and share image are done.
 
 ## KAI Phase 4A — Production quality, cinematic refinement and cross-browser audit
 

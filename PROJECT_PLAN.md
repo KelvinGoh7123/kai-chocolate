@@ -1,5 +1,9 @@
 # Project implementation plan
 
+## KAI Phase 4B — Release readiness
+
+On `feat/kai-phase-4b-release-readiness` from Phase 4A `aa4d1ea`: baseline verification and screenshots; three share card concepts from approved photographs (A recommended, kept local); favicon, touch icon and metadata with the address and share image held pending; a slow-network investigation (kept Phase 4A's loading, measured rejections); sound behaviour review and release options A (keep D), B (restore C), C (off); an accessibility review with measured contrast over photographs and film, forced colours, text size and Tasting announcements; a Wi-Fi-only device preview and checklist; an owner provenance checklist; a portfolio case-study draft; release-candidate verification at both bases with retries off. Next: the owner's rights review, device and screen-reader checks, the sound decision, the deployment address and share image, and removing the unused KAI-IMG-02/03/04 derivatives.
+
 ## KAI Phase 4A — Production quality and cross-browser audit
 
 On `feat/kai-phase-4a-production-quality` from V2.23 `7489f30`: baseline verification; an independent cinematic review at normal, slow and fast scroll; the Philosophy-to-Geometry handover (at least two concepts against V2.23) and tablets; reverse, fling, resize and deep-link stability; cross-browser at both base paths; fifteen responsive sizes; a WCAG 2.2 AA oriented audit; root causes of the intermittent tests and repeated full suites; lab performance against V2.23; a sound reliability review; a publication-rights checklist; portfolio metadata; evidence outside the build; local commits only; preview on port 4225. Status: done (see PROJECT_STATUS.md). Implemented: the cream threshold, the portrait-tablet closing hold, the sound jump silence and the control's settled tone. Waiting on the owner: rights, physical devices, screen readers, real Safari, the sound decision, the share image and domain, deployment.
